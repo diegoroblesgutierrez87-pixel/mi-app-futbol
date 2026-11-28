@@ -1155,7 +1155,20 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                         pass
                     return f"J{jj}"
                 j_str = ", ".join([_j_btts(j) for j in jors_r]) if jors_r else ""
-                header_html += f"<div style='margin-left:10px;color:#000'>{team_r} {ok_r}/{tot_r} -> {j_str} {pct_r:.0f}%</div>"
+                _gg = 0; _ee = 0; _pp = 0
+                for _, _rr in df_f.iterrows():
+                    if str(_rr.get('HomeTeam','')).upper() != str(team_r).upper() and str(_rr.get('AwayTeam','')).upper() != str(team_r).upper():
+                        continue
+                    try:
+                        _hh = int(float(_rr.get('FTHG',0) or 0)); _aa = int(float(_rr.get('FTAG',0) or 0))
+                        _gf = _hh if str(_rr.get('HomeTeam','')).upper() == str(team_r).upper() else _aa
+                        _gc = _aa if str(_rr.get('HomeTeam','')).upper() == str(team_r).upper() else _hh
+                        if _gf > _gc: _gg += 1
+                        elif _gf == _gc: _ee += 1
+                        else: _pp += 1
+                    except: pass
+                _pg = (_gg/tot_r*100) if tot_r else 0; _pe = (_ee/tot_r*100) if tot_r else 0; _pd = (_pp/tot_r*100) if tot_r else 0
+                header_html += f"<div style='margin-left:10px;color:#000'>{team_r} {ok_r}/{tot_r} -> {j_str} {pct_r:.0f}% | G {_pg:.0f}% E {_pe:.0f}% P {_pd:.0f}%</div>"
         header_html += "</div>"
         html_partidos = ""
         for team, loc_cond, pct, total, ok, jors in calificados:
