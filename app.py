@@ -2979,6 +2979,8 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                 _ca = "#00c800" if ag>0 else "#888"
                                 res_txt = f"[<span style='color:{_ch};font-weight:900'>{hg}</span>-<span style='color:{_ca};font-weight:900'>{ag}</span>]"
                                 letra = "G" if ag>hg else "E" if ag==hg else "P"
+                            _flecha_00 = "<span style='color:#fff;font-weight:900'> -></span>" if hg==0 and ag==0 else ""
+                            res_txt = res_txt + _flecha_00
                             if letra == "G":
                                 badge = "<span style='background:#00c800;color:#fff;padding:0 4px;border-radius:3px;font-size:9px;font-weight:900'>G</span>"
                             elif letra == "E":
