@@ -644,6 +644,7 @@ with c7:
     filtro_pct = st.number_input("% mínimo", min_value=0, max_value=100, value=60, step=5, key="filtro_pct")
 with c8:
     modo_stats = st.selectbox("Detalle stats", ["ON","OFF"], key="modo_stats")
+mostrar_partidos_filtro = st.selectbox("Mostrar partidos", ["NO","SI"], key="mostrar_partidos_filtro")
 
 c9,c_min1,c_min2 = filtros.columns([1,1,1])
 with c9:
@@ -1171,7 +1172,8 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                 header_html += f"<div style='margin-left:10px;color:#000'>{team_r} {ok_r}/{tot_r} -> {j_str} {pct_r:.0f}% | G {_pg:.0f}% E {_pe:.0f}% P {_pd:.0f}%</div>"
         header_html += "</div>"
         html_partidos = ""
-        for team, loc_cond, pct, total, ok, jors in calificados:
+        _cal_part = calificados if mostrar_partidos_filtro == "SI" else []
+        for team, loc_cond, pct, total, ok, jors in _cal_part:
             d_team_full = filtrar_equipo(df_f, team, loc_cond)
             d_team_cumple = d_team_full[d_team_full.apply(lambda rr: cumple(rr.to_dict(), normaliza(team)), axis=1)]
             d_team_cumple = d_team_cumple.sort_values(['Jornada','Date'], ascending=[False, False]).head(20)
@@ -1191,7 +1193,7 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                 html_partidos += _html_tmp.replace("<div style='font-family:monospace;font-size:11px;padding:6px 4px;border-bottom:2px solid #333;line-height:1.2;max-width:380px;margin:0 auto;background:#111;color:#fff'", "<div style='font-family:monospace;font-size:11px;padding:6px 4px;border-bottom:2px solid #D2C4A3;line-height:1.2;max-width:380px;margin:0 auto;background:#F5E6C8;color:#000'")
         html = header_html + html_partidos
         # --- FIX COPIAR FILTRO - SOLO PARTIDOS ---
-        if html_partidos:
+        if header_html:
             import streamlit.components.v1 as components
             bloque_copy_filtro = f"""
             <div>
