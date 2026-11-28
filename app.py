@@ -1150,8 +1150,13 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                         _d = df_f[pd.to_numeric(df_f['Jornada'], errors='coerce') == jj]
                         _d = _d[(_d['HomeTeam'].astype(str).str.upper() == str(team_r).upper()) | (_d['AwayTeam'].astype(str).str.upper() == str(team_r).upper())]
                         for _, _rr in _d.iterrows():
-                            if int(float(_rr.get('FTHG', 0) or 0)) > 0 and int(float(_rr.get('FTAG', 0) or 0)) > 0:
-                                return f"J{jj}*"
+                            _hg = int(float(_rr.get('FTHG', 0) or 0)); _ag = int(float(_rr.get('FTAG', 0) or 0))
+                            _es_loc = str(_rr.get('HomeTeam','')).upper() == str(team_r).upper()
+                            _gf = _hg if _es_loc else _ag; _gc = _ag if _es_loc else _hg
+                            _col = "#0f8105" if _gf > _gc else "#DAA520" if _gf == _gc else "#f31818"
+                            _txt = "white" if _gf != _gc else "black"
+                            _star = "*" if (_hg > 0 and _ag > 0) else ""
+                            return f"<span style='background:{_col};color:{_txt};padding:0 4px;border-radius:3px;font-weight:900'>J{jj}{_star}</span>"
                     except:
                         pass
                     return f"J{jj}"
