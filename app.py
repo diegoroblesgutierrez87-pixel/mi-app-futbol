@@ -5162,11 +5162,7 @@ with st.expander("JUGADORES - GOLES Y ASISTENCIAS", expanded=False):
 ##################################################### ##################################################### ##################################################### #####################################################
 ##################################################### ##################################################### ##################################################### #####################################################
 ##################################################### ##################################################### ##################################################### #####################################################
-          if st.button("Ocultar partidos 2" if st.session_state.show_partidos else "Mostrar partidos 2", key="toggle_partidos_2", use_container_width=True):
-    st.session_state.show_partidos = not st.session_state.show_partidos
-    st.rerun()
-
-# --- BLOQUE NUEVO: BUSCAR % STATS - solo lee Estadisticas-Por-Equipo.csv ---
+         # --- BLOQUE NUEVO: BUSCAR % STATS - solo lee Estadisticas-Por-Equipo.csv ---
 with st.expander("BUSCAR % STATS", expanded=False):
     _f_stats = None
     for _p in [pathlib.Path(__file__).parent.resolve() / "Estadisticas-Por-Equipo.csv", pathlib.Path("/mnt/data/Estadisticas-Por-Equipo.csv"), pathlib.Path(".").resolve() / "Estadisticas-Por-Equipo.csv"]:
