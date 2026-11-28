@@ -1158,7 +1158,7 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                 header_html += f"<div style='margin-left:10px;color:#000'>{team_r} {ok_r}/{tot_r} -> {j_str} {pct_r:.0f}%</div>"
         header_html += "</div>"
         html_partidos = ""
-        for team, loc_cond, pct, total, ok, jors in calificados:
+        for team, loc_cond, pct, total, ok, jors, _g2, _e2, _p2 in calificados:
             d_team_full = filtrar_equipo(df_f, team, loc_cond)
             d_team_cumple = d_team_full[d_team_full.apply(lambda rr: cumple(rr.to_dict(), normaliza(team)), axis=1)]
             d_team_cumple = d_team_cumple.sort_values(['Jornada','Date'], ascending=[False, False]).head(20)
