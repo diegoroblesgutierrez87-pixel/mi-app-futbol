@@ -2979,14 +2979,14 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                 _ca = "#00c800" if ag>0 else "#888"
                                 res_txt = f"[<span style='color:{_ch};font-weight:900'>{hg}</span>-<span style='color:{_ca};font-weight:900'>{ag}</span>]"
                                 letra = "G" if ag>hg else "E" if ag==hg else "P"
-                            _flecha_00 = "<span style='color:#fff;font-weight:900'> -></span>" if hg==0 and ag==0 else ""
-                            res_txt = res_txt + _flecha_00
+                            _flecha_00 = "<span style='color:#fff;font-weight:900'>-&gt; </span>" if hg==0 and ag==0 else ""
                             if letra == "G":
                                 badge = "<span style='background:#00c800;color:#fff;padding:0 4px;border-radius:3px;font-size:9px;font-weight:900'>G</span>"
                             elif letra == "E":
                                 badge = "<span style='background:#ffcc00;color:#000;padding:0 4px;border-radius:3px;font-size:9px;font-weight:900'>E</span>"
                             else:
                                 badge = "<span style='background:#ff2a2a;color:#fff;padding:0 4px;border-radius:3px;font-size:9px;font-weight:900'>P</span>"
+                            badge = _flecha_00 + badge
                                     # --- FILTRO GOLES PARTE PARA RESUMEN + HT REAL FIX ---
                             goles_parte_f = st.session_state.get("goles_parte_fix2", "Todo")
                             mins_1p = []
