@@ -644,7 +644,6 @@ with c7:
     filtro_pct = st.number_input("% mínimo", min_value=0, max_value=100, value=60, step=5, key="filtro_pct")
 with c8:
     modo_stats = st.selectbox("Detalle stats", ["ON","OFF"], key="modo_stats")
-mostrar_partidos_filtro = st.selectbox("Mostrar partidos", ["NO","SI"], key="mostrar_partidos_filtro")
 
 c9,c_min1,c_min2 = filtros.columns([1,1,1])
 with c9:
@@ -1172,8 +1171,7 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                 header_html += f"<div style='margin-left:10px;color:#000'>{team_r} {ok_r}/{tot_r} -> {j_str} {pct_r:.0f}% | G {_pg:.0f}% E {_pe:.0f}% P {_pd:.0f}%</div>"
         header_html += "</div>"
         html_partidos = ""
-        _cal_part = calificados if mostrar_partidos_filtro == "SI" else []
-        for team, loc_cond, pct, total, ok, jors in _cal_part:
+        for team, loc_cond, pct, total, ok, jors in calificados:
             d_team_full = filtrar_equipo(df_f, team, loc_cond)
             d_team_cumple = d_team_full[d_team_full.apply(lambda rr: cumple(rr.to_dict(), normaliza(team)), axis=1)]
             d_team_cumple = d_team_cumple.sort_values(['Jornada','Date'], ascending=[False, False]).head(20)
