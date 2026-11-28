@@ -3113,8 +3113,8 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             except:
                                 inner, es_loc = filt_por_j[jn]
                                 badge = ""
-                            _color_marco = "#FFFFFF"
-                            _borde_j = f"border:1px solid {_color_marco}" if _hay_filtro_fix2 else "border-top:2px solid #888;border-left:none;border-right:none;border-bottom:none"
+                            _color_marco = "#00c800"
+                            _borde_j = f"border:2.5px solid {_color_marco};box-shadow:0 0 8px #00c80055" if _hay_filtro_fix2 else "border-top:2px solid #888;border-left:none;border-right:none;border-bottom:none"
                             if es_loc:
                                 lista_loc_plain.append(f"<div style='margin:7px 0;padding:2px 6px;line-height:1.15;background:#000;{_borde_j};border-radius:6px'>{badge} {j_tag} {inner}</div>")
                             else:
@@ -3187,7 +3187,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                     vs_txt = f" <span style='color:#888;font-size:7px;font-weight:400'>{_h0} {int(rh.get('Pos',0))}º vs {_a0} {int(ra.get('Pos',0))}º</span>"
                                 else:
                                     vs_txt = f" <span style='color:#888;font-size:7px;font-weight:400'>{_h0} vs {_a0}</span>"
-                                _txt = f"<div style='margin:1px 0;padding:2px 6px;line-height:1.15;background:#000;border:none;border-radius:6px'>{_badge} <span style='color:#888;font-weight:900;font-size:8px'>J{jn}</span> <span style='font-size:7px'>[{_hg_c}-{_ag_c}] [{_hthg_c}-{_htag_c}]{vs_txt}</span></div>"
+                                _txt = f"<div style='margin:0;padding:1px 6px;line-height:1.1;background:#000;border:none;border-radius:6px;opacity:0.45'>{_badge} <span style='color:#888;font-weight:900;font-size:8px'>J{jn}</span> <span style='font-size:7px'>[{_hg_c}-{_ag_c}] [{_hthg_c}-{_htag_c}]{vs_txt}</span></div>"
                             except:
                                 es_loc_base = True
                                 _txt = f"{j_tag}(<span style='color:#888;font-weight:900'>_</span>)"
