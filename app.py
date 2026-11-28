@@ -555,7 +555,8 @@ with filtros:
         st.session_state.show_partidos = not st.session_state.show_partidos
         st.rerun()
 
-ligas = [l for l in ligas if "TUNIS" not in str(l).upper() and "TUNEZ" not in str(l).upper() and "TUNISIA" not in str(l).upper() and "LIGUE 1 TUN" not in str(l).upper()]
+ligas = sorted(df['League'].dropna().unique()) if 'League' in df.columns else []
+ligas = [l for l in ligas if "TUNIS" not in str(l).upper() and "TUNEZ" not in str(l).upper() and "TUNISIA" not in str(l).upper()]
 c1,c2,c3,c4d = filtros.columns(4)
 with c1: liga_sel = st.selectbox("Liga", ["Todas"] + ligas)
 df_f = df_f[~df_f['League'].astype(str).str.upper().str.contains("TUNIS|TUNEZ|TUNISIA", na=False)]
