@@ -3113,8 +3113,8 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             except:
                                 inner, es_loc = filt_por_j[jn]
                                 badge = ""
-                            _color_marco = "#00c800"
-                            _borde_j = f"border:2.5px solid {_color_marco};box-shadow:0 0 8px #00c80055" if _hay_filtro_fix2 else "border-top:2px solid #888;border-left:none;border-right:none;border-bottom:none"
+                            _color_marco = "#5A9E6F"
+                            _borde_j = f"border:2px solid {_color_marco};box-shadow:0 0 4px #5A9E6F33" if _hay_filtro_fix2 else "border-top:2px solid #888;border-left:none;border-right:none;border-bottom:none"
                             if es_loc:
                                 lista_loc_plain.append(f"<div style='margin:7px 0;padding:2px 6px;line-height:1.15;background:#000;{_borde_j};border-radius:6px'>{badge} {j_tag} {inner}</div>")
                             else:
