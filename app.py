@@ -2819,7 +2819,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                     _mask_local_filt = df_filtrada_real_fix2['HomeTeam'].apply(lambda x: normaliza(str(x))==norm_eq_fix2) if not df_filtrada_real_fix2.empty else _mask_local_total[:0]
                     local_filt = int(_mask_local_filt.sum())
                     visitante_filt = filt_fix2 - local_filt
-                    desglose = f" [L:{local_filt}/{local_total} V:{visitante_filt}/{visitante_total}]"
+                    desglose = f" [Local:{local_filt}/{local_total} Visitante:{visitante_filt}/{visitante_total}]"
                 except:
                     desglose = ""
 
@@ -3190,7 +3190,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                         _clas_txt = f" <span style='color:#888;font-size:10px;font-weight:400'>{_pos_self}º</span>" if _pos_self is not None else ""
                     except:
                         _clas_txt = ""
-                    linea_res = f"{nombre_eq_fix2.upper()}: {filt_fix2}/{total_fix2} <span style='color:#A020F0;font-weight:900'>_Jornada {last_j_fix2}</span>{_clas_txt}<br><br>L:{local_filt}/{local_total}<br>{j_loc_plain_txt}<br>V:{visitante_filt}/{visitante_total}<br>{j_vis_plain_txt}"
+                    linea_res = f"{nombre_eq_fix2.upper()}: {filt_fix2}/{total_fix2} <span style='color:#A020F0;font-weight:900'>_Jornada {last_j_fix2}</span>{_clas_txt}<br><br>Local:{local_filt}/{local_total}<br>{j_loc_plain_txt}<br>Visitante:{visitante_filt}/{visitante_total}<br>{j_vis_plain_txt}"
                     linea_res = linea_res.replace(" vs ", " <span style='color:#888'>vs</span> ")
                     lista_resumen_fix2.append(linea_res)
                 except Exception as e:
@@ -3206,7 +3206,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                 j_vis.append(f"J{jn}")
                         j_loc_txt = ", ".join(sorted(j_loc, key=lambda x: int(x[1:]) if x[1:].isdigit() else 999)) if j_loc else "-"
                         j_vis_txt = ", ".join(sorted(j_vis, key=lambda x: int(x[1:]) if x[1:].isdigit() else 999)) if j_vis else "-"
-                        linea_res = f"{nombre_eq_fix2.upper()}: {filt_fix2}/{total_fix2} | L:{local_filt}/{local_total} [{j_loc_txt}] | V:{visitante_filt}/{visitante_total} [{j_vis_txt}]"
+                        linea_res = f"{nombre_eq_fix2.upper()}: {filt_fix2}/{total_fix2} | Local:{local_filt}/{local_total} [{j_loc_txt}] | Visitante:{visitante_filt}/{visitante_total} [{j_vis_txt}]"
                         lista_resumen_fix2.append(linea_res)
                     except:
                         pass
