@@ -2418,6 +2418,11 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
     equipos_manuales_1_fix2 = list(st.session_state.eq_manual_1_fix2)
 
     if equipos_manuales_1_fix2:
+        if st.button("🗑 BORRAR TODOS LOS EQUIPOS", key="del_todos_eq1_fix2", use_container_width=True):
+            st.session_state.eq_manual_1_fix2 = []
+            st.rerun()
+
+    if equipos_manuales_1_fix2:
         cols_quitar = st.columns(len(equipos_manuales_1_fix2))
         for i, eq in enumerate(equipos_manuales_1_fix2):
             with cols_quitar[i]:
