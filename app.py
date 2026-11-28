@@ -5162,4 +5162,70 @@ with st.expander("JUGADORES - GOLES Y ASISTENCIAS", expanded=False):
 ##################################################### ##################################################### ##################################################### #####################################################
 ##################################################### ##################################################### ##################################################### #####################################################
 ##################################################### ##################################################### ##################################################### #####################################################
-          
+          if st.button("Ocultar partidos 2" if st.session_state.show_partidos else "Mostrar partidos 2", key="toggle_partidos_2", use_container_width=True):
+    st.session_state.show_partidos = not st.session_state.show_partidos
+    st.rerun()
+
+# --- BLOQUE NUEVO: BUSCAR % STATS - solo lee Estadisticas-Por-Equipo.csv ---
+with st.expander("BUSCAR % STATS", expanded=False):
+    _f_stats = None
+    for _p in [pathlib.Path(__file__).parent.resolve() / "Estadisticas-Por-Equipo.csv", pathlib.Path("/mnt/data/Estadisticas-Por-Equipo.csv"), pathlib.Path(".").resolve() / "Estadisticas-Por-Equipo.csv"]:
+        if _p.exists():
+            _f_stats = _p
+            break
+    if _f_stats is None:
+        st.info("No está Estadisticas-Por-Equipo.csv en el repo")
+    else:
+        try:
+            _df_s = pd.read_csv(_f_stats, on_bad_lines='skip')
+        except:
+            _df_s = pd.DataFrame()
+        if _df_s.empty:
+            st.info("CSV de stats vacío")
+        else:
+            _c1, _c2, _c3, _c4 = st.columns([2, 1, 1, 1])
+            with _c1:
+                _met = st.selectbox("Métrica", ["BTTS SI", "BTTS NO", "HT 0,5", "Over 2,5", "Under 2,5", "Over 1,5 2ª", "Under 1,5 2ª"], key="stats_met")
+            with _c2:
+                _cond = st.selectbox("Condición", ["Total", "Local", "Visitante"], key="stats_cond")
+            with _c3:
+                _pct_min = st.number_input("% mínimo", min_value=0, max_value=100, value=70, step=5, key="stats_pct")
+            with _c4:
+                _min_p = st.number_input("Mín partidos", min_value=1, max_value=30, value=5, step=1, key="stats_minp")
+            _liga_s = st.selectbox("Liga stats", ["Todas"] + sorted(_df_s['Liga'].dropna().astype(str).unique().tolist()), key="stats_liga")
+            _txt_s = st.text_input("Buscar equipo", "", key="stats_txt")
+            _map_base = {"BTTS SI": "BTTS_SI", "BTTS NO": "BTTS_SI", "HT 0,5": "HT_Over05", "Over 2,5": "Over25", "Under 2,5": "Over25", "Over 1,5 2ª": "Over15_2P", "Under 1,5 2ª": "Over15_2P"}
+            _base = _map_base[_met]
+            _col_xy = f"{_base}_{_cond}"
+            _col_pc = f"{_base}_{_cond}_%"
+            _rows = []
+            _df_f2 = _df_s if _liga_s == "Todas" else _df_s[_df_s['Liga'].astype(str) == _liga_s]
+            if _txt_s.strip():
+                _df_f2 = _df_f2[_df_f2['Equipo'].astype(str).str.contains(_txt_s.strip(), case=False, na=False)]
+            for _, _r in _df_f2.iterrows():
+                if _col_xy not in _df_s.columns or _col_pc not in _df_s.columns:
+                    continue
+                try:
+                    _a, _b = str(_r[_col_xy]).split('/')
+                    _sal, _tot = int(_a), int(_b)
+                    _pct = float(_r[_col_pc])
+                except:
+                    continue
+                if _tot < _min_p:
+                    continue
+                if _met in ("BTTS NO", "Under 2,5", "Under 1,5 2ª"):
+                    _pct_show = round(100 - _pct, 1)
+                    _sal_show = _tot - _sal
+                else:
+                    _pct_show = _pct
+                    _sal_show = _sal
+                if _pct_show < _pct_min:
+                    continue
+                _rows.append((_pct_show, str(_r['Equipo']), str(_r['Liga']), _sal_show, _tot))
+            _rows = sorted(_rows, reverse=True)
+            if not _rows:
+                st.info(f"Ningún equipo cumple {_met} {_cond} >= {_pct_min}%")
+            else:
+                st.markdown(f"<div style='font-family:monospace;font-weight:900;background:#0A2342;color:#fff;padding:4px 6px'>{_met} {_cond} >= {_pct_min}% ({len(_rows)} equipos)</div>", unsafe_allow_html=True)
+                for _pct2, _eq2, _lg2, _s2, _t2 in _rows[:100]:
+                    st.markdown(f"<div style='font-family:monospace;font-size:11px;padding:3px 6px;border-bottom:1px solid #ddd'>{_eq2} - {_lg2} | {_met} {_cond} {_pct2:.1f}% ({_s2}/{_t2})</div>", unsafe_allow_html=True)
