@@ -2292,17 +2292,8 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
             else:
                 _min_extra_fix2 = 0
             df_g['m'] = (_min_base_fix2 + _min_extra_fix2).astype(int)
-            # GOLES EN BLOQUE: misma lista que antes, sin ir gol a gol
-            df_g['team'] = df_g.get('equipo', '').astype(str)
-            df_g['tipo'] = df_g.get('tipo', '').astype(str)
-            df_g['goleador'] = df_g.get('goleador', '').astype(str)
-            df_g['asistente'] = df_g.get('asistente', '').astype(str)
-            ev = (
-                df_g[['fid_str', 'm', 'team', 'tipo', 'goleador', 'asistente']]
-                .groupby('fid_str', sort=False)
-                .apply(lambda x: x[['m', 'team', 'tipo', 'goleador', 'asistente']].to_dict('records'), include_groups=False)
-                .to_dict()
-            )
+            for fid, sub in df_g.groupby('fid_str'):
+                ev[fid] = [{'m': int(r.get('m', 0)), 'team': str(r.get('equipo','')), 'tipo': str(r.get('tipo','')), 'goleador': str(r.get('goleador','')), 'asistente': str(r.get('asistente',''))} for _, r in sub.iterrows()]
         return df_e, ev
 
     df_europa_fix2, eventos_europa_fix2 = cargar_base_europa_fix2_v2()
