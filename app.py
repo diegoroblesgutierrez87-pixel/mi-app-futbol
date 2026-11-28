@@ -738,7 +738,12 @@ def fmt_rapido(r, eq_refs_norm, current_eq_norm, current_eq_orig):
         fid = str(r.get('fixture_id','')).split('.')[0]
         home_abbr_fix = str(r.get('HomeAbbr','')).strip().upper()
         h_norm = str(r.get('HomeTeam','')).upper().strip(); a_norm = str(r.get('AwayTeam','')).upper().strip()
-        for ev in eventos.get(fid, []):
+        _evs_fid = eventos.get(fid, [])
+        _tot_ev = len([e for e in _evs_fid if 'Missed' not in str(e.get('tipo',''))])
+        _todos_cero = len(_evs_fid) > 1 and all(int(e.get('m', 0)) == 0 for e in _evs_fid)
+        if _tot_ev != hg + ag or _todos_cero:
+            _evs_fid = []
+        for ev in _evs_fid:
             m = ev['m']; team = ev['team']
             gol = ev.get('gol',''); asi = ev.get('asi','')
             if team == h_norm:
@@ -765,13 +770,7 @@ def fmt_rapido(r, eq_refs_norm, current_eq_norm, current_eq_orig):
                         marc_h += 1
                     else:
                         marc_a += 1
-            # PARCHE REAL MADRID: si goles no cuadran con final, no muestres marcador progresivo
-            total_real = hg + ag
-            total_ev = len([e for e in eventos.get(fid, []) if 'Missed' not in e.get('tipo','')])
-            if total_ev != total_real:
-                alterador = ""
-            else:
-                alterador = f" {marc_h}-{marc_a}"
+            alterador = f" {marc_h}-{marc_a}"
             if es_fallado:
                 alterador = (alterador + " [PEN FALLADO]") if alterador else " [PEN FALLADO]"
 
