@@ -2951,7 +2951,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                 r_opp = {'Pos': _po, 'Pts': _pts_o} if _po is not None else None
                                 # POS AL LADO DEL NOMBRE: 13ºTEAM
                                 def _pos_celeste(rec):
-                                    return f"<span style='color:#00BFFF;font-size:9px;font-weight:900'>{int(rec.get('Pos',0))}º</span>" if rec is not None else ""
+                                    return f"<span style='color:#00BFFF;font-size:12px;font-weight:900'>{int(rec.get('Pos',0))}º</span>" if rec is not None else ""
                                 pos_self_html = _pos_celeste(r_self)
                                 pos_opp_html = _pos_celeste(r_opp)
                                 pts_self_html = ""
@@ -3187,7 +3187,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             _pos_self = _cn3(_r0_self.get('HomeClasPos'))
                         else:
                             _pos_self = _cn3(_r0_self.get('AwayClasPos'))
-                        _clas_txt = f" <span style='color:#888;font-size:10px;font-weight:400'>{_pos_self}º</span>" if _pos_self is not None else ""
+                        _clas_txt = f" <span style='color:#888;font-size:12px;font-weight:400'>{_pos_self}º</span>" if _pos_self is not None else ""
                     except:
                         _clas_txt = ""
                     linea_res = f"<span style='color:#fff;font-weight:900;background:#808080;padding:0 4px;border-radius:2px'>{nombre_eq_fix2.upper()}</span>: {filt_fix2}/{total_fix2} <span style='color:#A020F0;font-weight:900'>_Jornada {last_j_fix2}</span>{_clas_txt}<br><br>Local:{local_filt}/{local_total}<br>{j_loc_plain_txt}<br>Visitante:{visitante_filt}/{visitante_total}<br>{j_vis_plain_txt}"
