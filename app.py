@@ -560,7 +560,8 @@ ligas = [l for l in ligas if "TUNIS" not in str(l).upper() and "TUNEZ" not in st
 c1,c2,c3,c4d = filtros.columns(4)
 with c1: liga_sel = st.selectbox("Liga", ["Todas"] + ligas)
 df_f = df if liga_sel == "Todas" else df[df['League'] == liga_sel]
-df_f = df_f[~df_f['League'].astype(str).str.upper().str.contains("TUNIS|TUNEZ|TUNISIA", na=False)]
+_TUNIS_EQ = {"STADE TUNISIEN","ES METLAOUI","ES HAMMAM SOUSSE","US MONASTIRIENNE","CS SFAXIEN","ES TUNIS","OLYMPIQUE BEJA","AS MARSA","JEUNESSE SPORTIVE OMRANE","ES SAHEL","CA BIZERTIN","PROGRES SAKIET EDDAIER","US BEN GUERDANE","CLUB AFRICAIN"}
+df_f = df_f[~df_f['HomeTeam'].astype(str).str.upper().isin(_TUNIS_EQ) & ~df_f['AwayTeam'].astype(str).str.upper().isin(_TUNIS_EQ)]
 # FIX TEMPORADA NUEVA J1/J2 - solo J-League empieza 07/08/2026 (K League NO)
 if not df_f.empty and 'Date' in df_f.columns:
     try:
@@ -833,16 +834,7 @@ def fmt_rapido(r, eq_refs_norm, current_eq_norm, current_eq_orig):
     except: pass
 
     if not mins_1t and not mins_2t:
-        ms = re.findall(r"(\d+)'", str(r.get('Goles_Todo_HTML','') or ''))
-        for x in ms:
-            try:
-                m_int = int(x)
-                if m_int <= 45:
-                    mins_1t.append(f"<span style='color:#fff'>{x}'</span>")
-                else:
-                    mins_2t.append(f"<span style='color:#fff'>{x}'</span>")
-            except:
-                mins_1t.append(f"<span style='color:#fff'>{x}'</span>")
+        pass
 
     # separador 1T/2T linea continua gris flojita ancho completo
     sep_1t = "<div style='display:flex;align-items:center;gap:8px;margin:6px 0'><div style='flex:1;height:1px;background:#D3D3D3'></div><span style='color:#A9A9A9;font-weight:900;font-size:9px;white-space:nowrap'>1T</span><div style='flex:1;height:1px;background:#D3D3D3'></div></div>"
