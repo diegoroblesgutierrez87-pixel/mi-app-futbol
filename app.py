@@ -3092,9 +3092,9 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             _color_marco = "#FFFFFF"
                             _borde_j = f"border:1px solid {_color_marco}" if _hay_filtro_fix2 else "border-top:2px solid #888;border-left:none;border-right:none;border-bottom:none"
                             if es_loc:
-                                lista_loc_plain.append(f"<div style='margin:1px 0;padding:2px 6px;line-height:1.15;background:#000;{_borde_j};border-radius:6px'>{badge} {j_tag} {inner}</div>")
+                                lista_loc_plain.append(f"<div style='margin:7px 0;padding:2px 6px;line-height:1.15;background:#000;{_borde_j};border-radius:6px'>{badge} {j_tag} {inner}</div>")
                             else:
-                                lista_vis_plain.append(f"<div style='margin:1px 0;padding:2px 6px;line-height:1.15;background:#000;{_borde_j};border-radius:6px'>{badge} {j_tag} {inner}</div>")
+                                lista_vis_plain.append(f"<div style='margin:7px 0;padding:2px 6px;line-height:1.15;background:#000;{_borde_j};border-radius:6px'>{badge} {j_tag} {inner}</div>")
                         else:
                             # HUECO - [E]J9([1-1][0-1]) + EQUIPO vs EQUIPO + PUNTOS - VERDE FILTRADO ROJO RIVAL 0 GRIS
                             try:
