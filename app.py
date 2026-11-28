@@ -2113,6 +2113,20 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
         return pd.DataFrame(columns=['League_CSV','Date','HomeTeam','AwayTeam','fixture_id'])
 
     df_futuro_fix2 = cargar_futuro_fix2()
+
+    @st.cache_data(show_spinner=False)
+    def cargar_stats_equipo_fix2():
+        for _base in [pathlib.Path("Estadisticas-Por-Equipo.csv"), pathlib.Path(__file__).parent.resolve() / "Estadisticas-Por-Equipo.csv", pathlib.Path("/mnt/data") / "Estadisticas-Por-Equipo.csv"]:
+            if _base.exists():
+                try:
+                    _d = pd.read_csv(_base, on_bad_lines="skip")
+                    _d["Equipo_UP"] = _d["Equipo"].astype(str).str.upper().str.strip()
+                    return _d.set_index("Equipo_UP").to_dict("index")
+                except:
+                    return {}
+        return {}
+
+    STATS_EQUIPO_FIX2 = cargar_stats_equipo_fix2()
 ############
 
     import json, time
@@ -2825,6 +2839,9 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
 
                 cabecera_txt = f"{nombre_eq_fix2.upper()} {filt_fix2}/{total_fix2} FIX2{desglose}"
                 st.markdown(f"<div style='font-family:monospace;font-weight:900;background:#FFFFFF;color:#000;padding:2px 6px;margin:6px 0 2px 0;font-size:10px;border:1px solid #000'>{cabecera_txt}</div>", unsafe_allow_html=True)
+                _st_fix2 = STATS_EQUIPO_FIX2.get(nombre_eq_fix2.upper().strip(), {})
+                if _st_fix2:
+                    st.markdown(f"<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>BTTS SI: Total {_st_fix2.get('BTTS_SI_Total','-')} ({_st_fix2.get('BTTS_SI_Total_%','-')}%) | Local {_st_fix2.get('BTTS_SI_Local','-')} ({_st_fix2.get('BTTS_SI_Local_%','-')}%) | Visitante {_st_fix2.get('BTTS_SI_Visitante','-')} ({_st_fix2.get('BTTS_SI_Visitante_%','-')}%)<br>HT 0,5: Total {_st_fix2.get('HT_Over05_Total','-')} ({_st_fix2.get('HT_Over05_Total_%','-')}%) | Local {_st_fix2.get('HT_Over05_Local','-')} ({_st_fix2.get('HT_Over05_Local_%','-')}%) | Visitante {_st_fix2.get('HT_Over05_Visitante','-')} ({_st_fix2.get('HT_Over05_Visitante_%','-')}%)<br>Over 2,5: Total {_st_fix2.get('Over25_Total','-')} ({_st_fix2.get('Over25_Total_%','-')}%) | Local {_st_fix2.get('Over25_Local','-')} ({_st_fix2.get('Over25_Local_%','-')}%) | Visitante {_st_fix2.get('Over25_Visitante','-')} ({_st_fix2.get('Over25_Visitante_%','-')}%)<br>Local G/E/P: {_st_fix2.get('Local_Gana','-')}/{_st_fix2.get('Local_Empata','-')}/{_st_fix2.get('Local_Pierde','-')} ({_st_fix2.get('Local_Total','-')}) | Visitante G/E/P: {_st_fix2.get('Visitante_Gana','-')}/{_st_fix2.get('Visitante_Empata','-')}/{_st_fix2.get('Visitante_Pierde','-')} ({_st_fix2.get('Visitante_Total','-')})</div>", unsafe_allow_html=True)
                 partidos_pred_copy_fix2.append(cabecera_txt)
                 # --- GENERA RESUMEN L/V CON JORNADAS + RESULTADO FILTRADO CORREGIDO: 1P MUESTRA HT ---
                 try:
