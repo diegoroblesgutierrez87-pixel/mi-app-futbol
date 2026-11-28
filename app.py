@@ -3311,7 +3311,8 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                         except:
                             txt_hueco = f"J{int(j_fix2)} sin datos"
                         partidos_pred_copy_fix2.append(f"{txt_hueco} (NO CUMPLE)")
-                        st.markdown(f"<div style='font-family:monospace; text-align:center; padding:5px; max-width:480px; margin:2px auto; background:#0a0a0a; border-radius:6px; border:1px dashed #555;'><div style='color:#888; font-weight:700; font-size:11px;'>{txt_hueco}</div></div><div style='height:2.5px;background:#333;margin:4px auto 10px auto; max-width:480px;'></div>", unsafe_allow_html=True)
+                        if st.session_state.get("show_partidos_fix2", False):
+                            st.markdown(f"<div style='font-family:monospace; text-align:center; padding:5px; max-width:480px; margin:2px auto; background:#0a0a0a; border-radius:6px; border:1px dashed #555;'><div style='color:#888; font-weight:700; font-size:11px;'>{txt_hueco}</div></div><div style='height:2.5px;background:#333;margin:4px auto 10px auto; max-width:480px;'></div>", unsafe_allow_html=True)
                         continue
                     d_j_fix2 = d_j_ok_fix2
                     html_lineas_fix2 = ""
