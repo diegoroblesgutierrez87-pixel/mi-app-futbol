@@ -1120,7 +1120,7 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                     except: pass
             pct = (c_ok / len(d_team_valid) * 100) if len(d_team_valid)>0 else 0
             if pct >= filtro_pct:
-                calificados.append((team, loc_cond, pct, len(d_team_valid), c_ok, sorted(set(jornadas_ok))))
+                calificados.append((team, loc_cond, pct, len(d_team_valid), c_ok, sorted(jornadas_ok)))
 
         calificados = sorted(calificados, key=lambda x: x[2], reverse=True)
 
