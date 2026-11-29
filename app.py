@@ -1130,6 +1130,7 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
         # --- PRECALCULO RAPIDO FILTROS: 1 sola pasada por df_f, no 1 por equipo ---
         _MAP_J_FILTROS = {}
         _GEP_FILTROS = {}
+        _GEP_LV_FILTROS = {}
         _BTTS_FILTROS = {}
         _OVER_FILTROS = {}
         _LIGA_COUNT_FILTROS = {}
@@ -1146,6 +1147,30 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                     elif _gf0 == _gc0: _g0[1] += 1
                     else: _g0[2] += 1
                     _GEP_FILTROS[_tm0] = _g0
+                    _glv = _GEP_LV_FILTROS.get(_tm0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+                    if _tm0 == _h0:
+                        _glv[9] += 1
+                    else:
+                        _glv[10] += 1
+                    if _gf0 > _gc0:
+                        _glv[0] += 1
+                        if _tm0 == _h0:
+                            _glv[3] += 1
+                        else:
+                            _glv[6] += 1
+                    elif _gf0 == _gc0:
+                        _glv[1] += 1
+                        if _tm0 == _h0:
+                            _glv[4] += 1
+                        else:
+                            _glv[7] += 1
+                    else:
+                        _glv[2] += 1
+                        if _tm0 == _h0:
+                            _glv[5] += 1
+                        else:
+                            _glv[8] += 1
+                    _GEP_LV_FILTROS[_tm0] = _glv
                     _b0 = _BTTS_FILTROS.get(_tm0, [0, 0, 0, 0, 0, 0])
                     _b0[1] += 1
                     if _hg0 > 0 and _ag0 > 0:
@@ -1198,8 +1223,13 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                         pass
                     return f"J{jj}"
                 j_str = ", ".join([_j_btts(j) for j in jors_r]) if jors_r else ""
-                _gg, _ee, _pp = _GEP_FILTROS.get(str(team_r).upper(), [0, 0, 0])
-                _pg = (_gg/tot_r*100) if tot_r else 0; _pe = (_ee/tot_r*100) if tot_r else 0; _pd = (_pp/tot_r*100) if tot_r else 0
+                _glv = _GEP_LV_FILTROS.get(str(team_r).upper(), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+                _n_tot = _glv[9] + _glv[10]
+                _pg = (_glv[0]/_n_tot*100) if _n_tot else 0; _pe = (_glv[1]/_n_tot*100) if _n_tot else 0; _pd = (_glv[2]/_n_tot*100) if _n_tot else 0
+                _pg_loc = (_glv[3]/_glv[9]*100) if _glv[9] else 0; _pg_vis = (_glv[6]/_glv[10]*100) if _glv[10] else 0
+                _pe_loc = (_glv[4]/_glv[9]*100) if _glv[9] else 0; _pe_vis = (_glv[7]/_glv[10]*100) if _glv[10] else 0
+                _pd_loc = (_glv[5]/_glv[9]*100) if _glv[9] else 0; _pd_vis = (_glv[8]/_glv[10]*100) if _glv[10] else 0
+                _gep_txt = f" | G {_pg:.0f}% (L {_pg_loc:.0f}% / V {_pg_vis:.0f}%) E {_pe:.0f}% (L {_pe_loc:.0f}% / V {_pe_vis:.0f}%) P {_pd:.0f}% (L {_pd_loc:.0f}% / V {_pd_vis:.0f}%)"
                 _bt = _BTTS_FILTROS.get(str(team_r).upper(), [0, 0, 0, 0, 0, 0])
                 _p_bt_tot = (_bt[0]/_bt[1]*100) if _bt[1] else 0
                 _p_bt_loc = (_bt[2]/_bt[3]*100) if _bt[3] else 0
@@ -1210,7 +1240,7 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                 _p_ov_loc = (_ov[2]/_ov[3]*100) if _ov[3] else 0
                 _p_ov_vis = (_ov[4]/_ov[5]*100) if _ov[5] else 0
                 _over_txt = f" | Over 2.5 {_p_ov_tot:.0f}% (L {_p_ov_loc:.0f}% / V {_p_ov_vis:.0f}%)" if filtro_tipo == "Ambos SI" else ""
-                header_html += f"<div style='margin-left:10px;color:#000'>{team_r} {ok_r}/{tot_r} -> {j_str} {pct_r:.0f}% | G {_pg:.0f}% E {_pe:.0f}% P {_pd:.0f}%{_btts_txt}{_over_txt}</div>"
+                header_html += f"<div style='margin-left:10px;color:#000'>{team_r} {ok_r}/{tot_r} -> {j_str} {pct_r:.0f}%{_gep_txt}{_btts_txt}{_over_txt}</div>"
         header_html += "</div>"
         html_partidos = ""
         _cal_part = calificados if mostrar_partidos_filtro == "SI" else []
