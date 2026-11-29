@@ -639,7 +639,7 @@ with c5: eq2_loc = st.selectbox("Eq2 Condición", ["Todos","Local","Visitante"],
 # --- BUSCADOR POR % ---
 c6,c7,c8 = filtros.columns([2,1,1])
 with c6:
-    filtro_tipo = st.selectbox("Filtro %", ["Ninguno","Ambos SI","Ambos NO","Over 2.5","Under 2.5","Corners Over 9.5","Corners Under 9.5","Amarillas Over 4.5","Amarillas Under 4.5","Tiros Puerta Over 8.5","Tiros Puerta Under 8.5","Tiros Totales Over 24.5","Tiros Totales Under 24.5","Faltas Over 24.5","Faltas Under 24.5","Gana","Pierde","Empata","GanaEmpata","GanaPierde","PierdeEmpata"], key="filtro_tipo")
+    filtro_tipo = st.selectbox("Filtro %", ["Ninguno","Ambos SI","Ambos NO","Over 2.5","Under 2.5","HT Over 0.5","Corners Over 9.5","Corners Under 9.5","Amarillas Over 4.5","Amarillas Under 4.5","Tiros Puerta Over 8.5","Tiros Puerta Under 8.5","Tiros Totales Over 24.5","Tiros Totales Under 24.5","Faltas Over 24.5","Faltas Under 24.5","Gana","Pierde","Empata","GanaEmpata","GanaPierde","PierdeEmpata"], key="filtro_tipo")
 with c7:
     filtro_pct = st.number_input("% mínimo", min_value=0, max_value=100, value=60, step=5, key="filtro_pct")
 with c8:
@@ -1027,6 +1027,8 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
     def cumple(r, team_norm=None):
         try: hg = int(float(r.get('FTHG',0) or 0)); ag = int(float(r.get('FTAG',0) or 0))
         except: hg=0; ag=0
+        try: hthg = int(float(r.get('HTHG',0) or 0)); htag = int(float(r.get('HTAG',0) or 0))
+        except: hthg=0; htag=0
         hc = get_val(r, ['HC']) or 0; ac = get_val(r, ['AC']) or 0
         tot_c = get_val(r, ['Corners','TotalCorners'])
         if tot_c is None: tot_c = hc + ac
@@ -1046,6 +1048,7 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
         if filtro_tipo == "Ambos NO": return not (hg>0 and ag>0)
         if filtro_tipo == "Over 2.5": return (hg+ag) > 2.5
         if filtro_tipo == "Under 2.5": return (hg+ag) < 2.5
+        if filtro_tipo == "HT Over 0.5": return (hthg+htag) > 0.5
         if filtro_tipo == "Corners Over 9.5": return tot_c > 9.5
         if filtro_tipo == "Corners Under 9.5": return tot_c < 9.5 and tot_c>0
         if filtro_tipo == "Amarillas Over 4.5": return tot_y > 4.5
