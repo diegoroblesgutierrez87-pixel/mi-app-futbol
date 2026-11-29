@@ -1136,6 +1136,7 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
         _GEP_LV_FILTROS = {}
         _BTTS_FILTROS = {}
         _OVER_FILTROS = {}
+        _HT_FILTROS = {}
         _LIGA_COUNT_FILTROS = {}
         for _, _rr0 in df_f.iterrows():
             try:
@@ -1200,6 +1201,21 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                         if _hg0 + _ag0 > 2.5:
                             _o0[4] += 1
                     _OVER_FILTROS[_tm0] = _o0
+                    _ht0 = _HT_FILTROS.get(_tm0, [0, 0, 0, 0, 0, 0])
+                    _ht0[1] += 1
+                    try: _hthg0 = int(float(_rr0.get('HTHG',0) or 0)); _htag0 = int(float(_rr0.get('HTAG',0) or 0))
+                    except: _hthg0 = 0; _htag0 = 0
+                    if _hthg0 + _htag0 > 0.5:
+                        _ht0[0] += 1
+                    if _tm0 == _h0:
+                        _ht0[3] += 1
+                        if _hthg0 + _htag0 > 0.5:
+                            _ht0[2] += 1
+                    else:
+                        _ht0[5] += 1
+                        if _hthg0 + _htag0 > 0.5:
+                            _ht0[4] += 1
+                    _HT_FILTROS[_tm0] = _ht0
                     _dc0 = _LIGA_COUNT_FILTROS.setdefault(_tm0, {})
                     _dc0[_lg0] = _dc0.get(_lg0, 0) + 1
             except:
@@ -1243,6 +1259,11 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                 _p_ov_loc = (_ov[2]/_ov[3]*100) if _ov[3] else 0
                 _p_ov_vis = (_ov[4]/_ov[5]*100) if _ov[5] else 0
                 _over_txt = f" | Over 2.5 {_p_ov_tot:.0f}% (L {_p_ov_loc:.0f}% / V {_p_ov_vis:.0f}%)" if filtro_tipo == "Ambos SI" else ""
+                _ht = _HT_FILTROS.get(str(team_r).upper(), [0, 0, 0, 0, 0, 0])
+                _p_ht_tot = (_ht[0]/_ht[1]*100) if _ht[1] else 0
+                _p_ht_loc = (_ht[2]/_ht[3]*100) if _ht[3] else 0
+                _p_ht_vis = (_ht[4]/_ht[5]*100) if _ht[5] else 0
+                _ht_txt = f" | HT Over 0.5 {_p_ht_tot:.0f}% (L {_p_ht_loc:.0f}% / V {_p_ht_vis:.0f}%)" if filtro_tipo == "HT Over 0.5" else ""
                 header_html += f"<div style='margin-left:10px;color:#000'>{team_r} {ok_r}/{tot_r} -> {j_str} {pct_r:.0f}%{_gep_txt}{_btts_txt}{_over_txt}</div>"
         header_html += "</div>"
         html_partidos = ""
