@@ -1127,14 +1127,32 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
     if not calificados:
         st.info(f"Ningún equipo cumple {filtro_tipo} >= {filtro_pct}%")
     else:
-        # --- HEADER RESUMEN POR LIGA ---
+        # --- PRECALCULO RAPIDO FILTROS: 1 sola pasada por df_f, no 1 por equipo ---
+        _MAP_J_FILTROS = {}
+        _GEP_FILTROS = {}
+        _LIGA_COUNT_FILTROS = {}
+        for _, _rr0 in df_f.iterrows():
+            try:
+                _h0 = str(_rr0.get('HomeTeam','')).upper(); _a0 = str(_rr0.get('AwayTeam','')).upper()
+                _hg0 = int(float(_rr0.get('FTHG',0) or 0)); _ag0 = int(float(_rr0.get('FTAG',0) or 0))
+                _j0 = int(float(_rr0.get('Jornada',0) or 0))
+                _lg0 = str(_rr0.get('League',''))
+                for _tm0, _gf0, _gc0 in ((_h0, _hg0, _ag0), (_a0, _ag0, _hg0)):
+                    _MAP_J_FILTROS[(_tm0, _j0)] = (_hg0, _ag0, _tm0 == _h0)
+                    _g0 = _GEP_FILTROS.get(_tm0, [0, 0, 0])
+                    if _gf0 > _gc0: _g0[0] += 1
+                    elif _gf0 == _gc0: _g0[1] += 1
+                    else: _g0[2] += 1
+                    _GEP_FILTROS[_tm0] = _g0
+                    _dc0 = _LIGA_COUNT_FILTROS.setdefault(_tm0, {})
+                    _dc0[_lg0] = _dc0.get(_lg0, 0) + 1
+            except:
+                pass
+        _LIGA_FILTROS = {k: max(v, key=v.get) for k, v in _LIGA_COUNT_FILTROS.items()}
         from collections import defaultdict
         resumen = defaultdict(list)
         for team, loc_cond, pct, total, ok, jors_list in calificados:
-            try:
-                liga_r = df_f[(df_f['HomeTeam']==team)|(df_f['AwayTeam']==team)]['League'].mode().iloc[0]
-            except:
-                liga_r = liga_sel
+            liga_r = _LIGA_FILTROS.get(str(team).upper(), liga_sel)
             resumen[liga_r].append((team, pct, ok, total, jors_list))
         header_html = "<div style='font-family:monospace;background:#fff;color:#000;padding:8px;border-radius:6px;margin:6px 0;font-size:11px;border:1px solid #000'>"
         for liga_name in sorted(resumen.keys()):
@@ -1142,32 +1160,17 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
             for team_r, pct_r, ok_r, tot_r, jors_r in sorted(resumen[liga_name], key=lambda x: x[1], reverse=True):
                 def _j_btts(jj):
                     try:
-                        _d = df_f[pd.to_numeric(df_f['Jornada'], errors='coerce') == jj]
-                        _d = _d[(_d['HomeTeam'].astype(str).str.upper() == str(team_r).upper()) | (_d['AwayTeam'].astype(str).str.upper() == str(team_r).upper())]
-                        for _, _rr in _d.iterrows():
-                            _hg = int(float(_rr.get('FTHG', 0) or 0)); _ag = int(float(_rr.get('FTAG', 0) or 0))
-                            _es_loc = str(_rr.get('HomeTeam','')).upper() == str(team_r).upper()
-                            _gf = _hg if _es_loc else _ag; _gc = _ag if _es_loc else _hg
-                            _col = "#0f8105" if _gf > _gc else "#DAA520" if _gf == _gc else "#f31818"
-                            _txt = "white" if _gf != _gc else "black"
-                            _star = "*" if (_hg > 0 and _ag > 0) else ""
-                            return f"<span style='background:{_col};color:{_txt};padding:0 4px;border-radius:3px;font-weight:900'>J{jj}{_star}</span>"
+                        _hg, _ag, _es_loc = _MAP_J_FILTROS[(str(team_r).upper(), int(jj))]
+                        _gf = _hg if _es_loc else _ag; _gc = _ag if _es_loc else _hg
+                        _col = "#0f8105" if _gf > _gc else "#DAA520" if _gf == _gc else "#f31818"
+                        _txt = "white" if _gf != _gc else "black"
+                        _star = "*" if (_hg > 0 and _ag > 0) else ""
+                        return f"<span style='background:{_col};color:{_txt};padding:0 4px;border-radius:3px;font-weight:900'>J{jj}{_star}</span>"
                     except:
                         pass
                     return f"J{jj}"
                 j_str = ", ".join([_j_btts(j) for j in jors_r]) if jors_r else ""
-                _gg = 0; _ee = 0; _pp = 0
-                for _, _rr in df_f.iterrows():
-                    if str(_rr.get('HomeTeam','')).upper() != str(team_r).upper() and str(_rr.get('AwayTeam','')).upper() != str(team_r).upper():
-                        continue
-                    try:
-                        _hh = int(float(_rr.get('FTHG',0) or 0)); _aa = int(float(_rr.get('FTAG',0) or 0))
-                        _gf = _hh if str(_rr.get('HomeTeam','')).upper() == str(team_r).upper() else _aa
-                        _gc = _aa if str(_rr.get('HomeTeam','')).upper() == str(team_r).upper() else _hh
-                        if _gf > _gc: _gg += 1
-                        elif _gf == _gc: _ee += 1
-                        else: _pp += 1
-                    except: pass
+                _gg, _ee, _pp = _GEP_FILTROS.get(str(team_r).upper(), [0, 0, 0])
                 _pg = (_gg/tot_r*100) if tot_r else 0; _pe = (_ee/tot_r*100) if tot_r else 0; _pd = (_pp/tot_r*100) if tot_r else 0
                 header_html += f"<div style='margin-left:10px;color:#000'>{team_r} {ok_r}/{tot_r} -> {j_str} {pct_r:.0f}% | G {_pg:.0f}% E {_pe:.0f}% P {_pd:.0f}%</div>"
         header_html += "</div>"
