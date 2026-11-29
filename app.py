@@ -1130,6 +1130,7 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
         # --- PRECALCULO RAPIDO FILTROS: 1 sola pasada por df_f, no 1 por equipo ---
         _MAP_J_FILTROS = {}
         _GEP_FILTROS = {}
+        _BTTS_FILTROS = {}
         _LIGA_COUNT_FILTROS = {}
         for _, _rr0 in df_f.iterrows():
             try:
@@ -1144,6 +1145,19 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                     elif _gf0 == _gc0: _g0[1] += 1
                     else: _g0[2] += 1
                     _GEP_FILTROS[_tm0] = _g0
+                    _b0 = _BTTS_FILTROS.get(_tm0, [0, 0, 0, 0, 0, 0])
+                    _b0[1] += 1
+                    if _hg0 > 0 and _ag0 > 0:
+                        _b0[0] += 1
+                    if _tm0 == _h0:
+                        _b0[3] += 1
+                        if _hg0 > 0 and _ag0 > 0:
+                            _b0[2] += 1
+                    else:
+                        _b0[5] += 1
+                        if _hg0 > 0 and _ag0 > 0:
+                            _b0[4] += 1
+                    _BTTS_FILTROS[_tm0] = _b0
                     _dc0 = _LIGA_COUNT_FILTROS.setdefault(_tm0, {})
                     _dc0[_lg0] = _dc0.get(_lg0, 0) + 1
             except:
@@ -1172,7 +1186,12 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                 j_str = ", ".join([_j_btts(j) for j in jors_r]) if jors_r else ""
                 _gg, _ee, _pp = _GEP_FILTROS.get(str(team_r).upper(), [0, 0, 0])
                 _pg = (_gg/tot_r*100) if tot_r else 0; _pe = (_ee/tot_r*100) if tot_r else 0; _pd = (_pp/tot_r*100) if tot_r else 0
-                header_html += f"<div style='margin-left:10px;color:#000'>{team_r} {ok_r}/{tot_r} -> {j_str} {pct_r:.0f}% | G {_pg:.0f}% E {_pe:.0f}% P {_pd:.0f}%</div>"
+                _bt = _BTTS_FILTROS.get(str(team_r).upper(), [0, 0, 0, 0, 0, 0])
+                _p_bt_tot = (_bt[0]/_bt[1]*100) if _bt[1] else 0
+                _p_bt_loc = (_bt[2]/_bt[3]*100) if _bt[3] else 0
+                _p_bt_vis = (_bt[4]/_bt[5]*100) if _bt[5] else 0
+                _btts_txt = f" | BTTS SI {_p_bt_tot:.0f}% (L {_p_bt_loc:.0f}% / V {_p_bt_vis:.0f}%)" if filtro_tipo in ("Over 2.5", "Under 2.5") else ""
+                header_html += f"<div style='margin-left:10px;color:#000'>{team_r} {ok_r}/{tot_r} -> {j_str} {pct_r:.0f}% | G {_pg:.0f}% E {_pe:.0f}% P {_pd:.0f}%{_btts_txt}</div>"
         header_html += "</div>"
         html_partidos = ""
         _cal_part = calificados if mostrar_partidos_filtro == "SI" else []
