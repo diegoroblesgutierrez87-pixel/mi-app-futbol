@@ -2087,15 +2087,21 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
 
     @st.cache_data(show_spinner=False)
     def cargar_stats_equipo_fix2():
-        for _base in [pathlib.Path(__file__).parent.resolve() / "Estadisticas-Por-Equipo-Goles80.csv", pathlib.Path("Estadisticas-Por-Equipo-Goles80.csv"), pathlib.Path("/mnt/data") / "Estadisticas-Por-Equipo-Goles80.csv", pathlib.Path(__file__).parent.resolve() / "Estadisticas-Por-Equipo.csv", pathlib.Path("Estadisticas-Por-Equipo.csv"), pathlib.Path("/mnt/data") / "Estadisticas-Por-Equipo.csv"]:
-            if _base.exists():
-                try:
-                    _d = pd.read_csv(_base, on_bad_lines="skip")
-                    _d["Equipo_UP"] = _d["Equipo"].astype(str).str.upper().str.strip()
-                    return _d.set_index("Equipo_UP").to_dict("index")
-                except:
-                    return {}
-        return {}
+        _todo = {}
+        for _nombre in ["Estadisticas-Por-Equipo.csv", "Estadisticas-Por-Equipo-Goles80.csv"]:
+            for _base in [pathlib.Path(__file__).parent.resolve() / _nombre, pathlib.Path(_nombre), pathlib.Path("/mnt/data") / _nombre]:
+                if _base.exists():
+                    try:
+                        _d = pd.read_csv(_base, on_bad_lines="skip")
+                        _d["Equipo_UP"] = _d["Equipo"].astype(str).str.upper().str.strip()
+                        for _k, _v in _d.set_index("Equipo_UP").to_dict("index").items():
+                            if _k not in _todo:
+                                _todo[_k] = {}
+                            _todo[_k].update(_v)
+                    except:
+                        pass
+                    break
+        return _todo
 
     STATS_EQUIPO_FIX2 = cargar_stats_equipo_fix2()
 ############
