@@ -1727,9 +1727,11 @@ with st.expander("BLOQUE PATRONES - 0-0 HASTA 80' + GOL 80-90'", expanded=False)
                         conteo[eq].append(j)
             if conteo:
                 resumen_eq_html += f"<div style='background:#0A2342;color:#fff;padding:6px 8px;margin-top:10px;font-weight:900;font-family:monospace'>LIGA: {liga2}</div>"
+                _tot_j_pat = len(df_liga2['Jornada_Liga'].dropna().unique()) if 'Jornada_Liga' in df_liga2.columns else 0
                 for eq, jornadas in sorted(conteo.items(), key=lambda x: (-len(x[1]), x[0])):
                     js = " ".join([f"J{j}" for j in sorted(jornadas, key=lambda x: int(x) if x.isdigit() else 999)])
-                    resumen_eq_html += f"<div style='font-family:monospace;font-size:11px;padding:2px 8px;background:#e8ffe8;border-bottom:1px solid #ccc'><b>{eq}</b>: {js} ({len(jornadas)})</div>"
+                    _pct_pat = (len(jornadas)/_tot_j_pat*100 if _tot_j_pat else 0)
+                    resumen_eq_html += f"<div style='font-family:monospace;font-size:11px;padding:2px 8px;background:#e8ffe8;border-bottom:1px solid #ccc'><b>{eq}</b>: {js} ({len(jornadas)}/{_tot_j_pat} - {_pct_pat:.1f}%)</div>"
 
         resumen_html = resumen_eq_html
         def j_num(x):
@@ -1856,9 +1858,11 @@ with st.expander("BLOQUE PATRONES - 0-0 HASTA 80' + GOL 80-90'", expanded=False)
                         conteo2[eq].append(j)
             if conteo2:
                 resumen_eq_txt += f"LIGA: {liga2}\n"
+                _tot_j_pat2 = len(df_liga2['Jornada_Liga'].dropna().unique()) if 'Jornada_Liga' in df_liga2.columns else 0
                 for eq, jornadas in sorted(conteo2.items(), key=lambda x: (-len(x[1]), x[0])):
                     js = " ".join([f"J{j}" for j in sorted(jornadas, key=lambda x: int(x) if x.isdigit() else 999)])
-                    resumen_eq_txt += f"{eq}: {js} ({len(jornadas)})\n"
+                    _pct_pat2 = (len(jornadas)/_tot_j_pat2*100 if _tot_j_pat2 else 0)
+                    resumen_eq_txt += f"{eq}: {js} ({len(jornadas)}/{_tot_j_pat2} - {_pct_pat2:.1f}%)\n"
                 resumen_eq_txt += "\n"
         resumen_txt = resumen_bar + "\n\n" + resumen_eq_txt + "\n"
         for liga, df_liga in df_f.groupby('League'):
