@@ -1711,6 +1711,33 @@ with st.expander("BLOQUE PATRONES - 0-0 HASTA 80' + GOL 80-90'", expanded=False)
         st.markdown(f"<div style='font-family:monospace;font-size:11px;background:#0A2342;color:#fff;padding:6px 8px;border-radius:4px;margin-top:4px'>RESUMEN: TIPO={tipo_pat} | MOSTRAR 0-0={mostrar_00} | LIGA={liga_txt} | EQUIPO={eq_txt} | DESDE={fecha_pat} -> {len(df_f)}/{len(df_pat)} partidos</div>", unsafe_allow_html=True)
 
         # --- RESUMEN EQUIPOS POR LIGA + RESUMEN POR LIGA Y JORNADA ---
+        _tot_reales = {}
+        try:
+            _df_base = pd.DataFrame()
+            for _pb in [pathlib.Path(__file__).parent.resolve() / "base_partidos.csv", pathlib.Path("base_partidos.csv")]:
+                if _pb.exists():
+                    _df_base = pd.read_csv(_pb, on_bad_lines='skip')
+                    break
+            if not _df_base.empty:
+                if fecha_pat != "Todas":
+                    try:
+                        _fd = pd.to_datetime(fecha_pat)
+                        _df_base['Date'] = pd.to_datetime(_df_base['Date'], dayfirst=True, errors='coerce')
+                        _df_base = _df_base[_df_base['Date'] >= _fd]
+                    except:
+                        pass
+                for _, _rb in _df_base.iterrows():
+                    for _eq2, _loc2 in [(_rb.get('Home',''), True), (_rb.get('Away',''), False)]:
+                        _k = (str(_rb.get('League','')), str(_eq2))
+                        if _k not in _tot_reales:
+                            _tot_reales[_k] = [0, 0, 0]
+                        _tot_reales[_k][0] += 1
+                        if _loc2:
+                            _tot_reales[_k][1] += 1
+                        else:
+                            _tot_reales[_k][2] += 1
+        except:
+            _tot_reales = {}
         resumen_eq_html = ""
         for liga2, df_liga2 in df_f.groupby('League'):
             if "TODAS" not in liga_pat_sel and liga2 not in liga_pat_sel:
@@ -1733,8 +1760,8 @@ with st.expander("BLOQUE PATRONES - 0-0 HASTA 80' + GOL 80-90'", expanded=False)
                     _jl = " ".join([f"J{j}" for j in sorted(d['L'], key=lambda x: int(x) if x.isdigit() else 999)])
                     _jv = " ".join([f"J{j}" for j in sorted(d['V'], key=lambda x: int(x) if x.isdigit() else 999)])
                     _nl = len(d['L']); _nv = len(d['V']); _nt = _nl + _nv
-                    _pl = (_nl/_tot_j_pat*100 if _tot_j_pat else 0); _pv = (_nv/_tot_j_pat*100 if _tot_j_pat else 0); _pt = (_nt/_tot_j_pat*100 if _tot_j_pat else 0)
-                    resumen_eq_html += f"<div style='font-family:monospace;font-size:11px;padding:2px 8px;background:#e8ffe8;border-bottom:1px solid #ccc'><b>{eq}</b>: Local {_jl} ({_nl}/{_tot_j_pat} - {_pl:.1f}%) | Visitante {_jv} ({_nv}/{_tot_j_pat} - {_pv:.1f}%) | Total {_nt}/{_tot_j_pat} - {_pt:.1f}%</div>"
+                    _tr = _tot_reales.get((liga2, eq), [_tot_j_pat, (_tot_j_pat + 1) // 2, _tot_j_pat // 2]); _tot_t, _tot_loc, _tot_vis = _tr[0], _tr[1], _tr[2]; _pl = (_nl/_tot_loc*100 if _tot_loc else 0); _pv = (_nv/_tot_vis*100 if _tot_vis else 0); _pt = (_nt/_tot_t*100 if _tot_t else 0); _f_t = " 🔥" if _pt > 50 else ""; _f_l = " 🔥" if _pl > 50 else ""; _f_v = " 🔥" if _pv > 50 else ""
+                    resumen_eq_html += f"<div style='font-family:monospace;font-size:11px;padding:2px 8px;background:#e8ffe8;border-bottom:1px solid #ccc'><b>{eq}</b>: Total {_nt}/{_tot_t} - {_pt:.1f}%{_f_t}<br>&nbsp;&nbsp;Local {_jl} ({_nl}/{_tot_loc} - {_pl:.1f}%{_f_l})<br>&nbsp;&nbsp;Visitante {_jv} ({_nv}/{_tot_vis} - {_pv:.1f}%{_f_v})</div>"
 
         resumen_html = resumen_eq_html
         def j_num(x):
@@ -1867,8 +1894,8 @@ with st.expander("BLOQUE PATRONES - 0-0 HASTA 80' + GOL 80-90'", expanded=False)
                     _jl2 = " ".join([f"J{j}" for j in sorted(d['L'], key=lambda x: int(x) if x.isdigit() else 999)])
                     _jv2 = " ".join([f"J{j}" for j in sorted(d['V'], key=lambda x: int(x) if x.isdigit() else 999)])
                     _nl2 = len(d['L']); _nv2 = len(d['V']); _nt2 = _nl2 + _nv2
-                    _pl2 = (_nl2/_tot_j_pat2*100 if _tot_j_pat2 else 0); _pv2 = (_nv2/_tot_j_pat2*100 if _tot_j_pat2 else 0); _pt2 = (_nt2/_tot_j_pat2*100 if _tot_j_pat2 else 0)
-                    resumen_eq_txt += f"{eq}: Local {_jl2} ({_nl2}/{_tot_j_pat2} - {_pl2:.1f}%) | Visitante {_jv2} ({_nv2}/{_tot_j_pat2} - {_pv2:.1f}%) | Total {_nt2}/{_tot_j_pat2} - {_pt2:.1f}%\n"
+                    _tr2 = _tot_reales.get((liga2, eq), [_tot_j_pat2, (_tot_j_pat2 + 1) // 2, _tot_j_pat2 // 2]); _tot_t2, _tot_loc2, _tot_vis2 = _tr2[0], _tr2[1], _tr2[2]; _pl2 = (_nl2/_tot_loc2*100 if _tot_loc2 else 0); _pv2 = (_nv2/_tot_vis2*100 if _tot_vis2 else 0); _pt2 = (_nt2/_tot_t2*100 if _tot_t2 else 0); _f_t2 = " 🔥" if _pt2 > 50 else ""; _f_l2 = " 🔥" if _pl2 > 50 else ""; _f_v2 = " 🔥" if _pv2 > 50 else ""
+                    resumen_eq_txt += f"{eq}: Total {_nt2}/{_tot_t2} - {_pt2:.1f}%{_f_t2}\n  Local {_jl2} ({_nl2}/{_tot_loc2} - {_pl2:.1f}%{_f_l2})\n  Visitante {_jv2} ({_nv2}/{_tot_vis2} - {_pv2:.1f}%{_f_v2})\n"
                 resumen_eq_txt += "\n"
         resumen_txt = resumen_bar + "\n\n" + resumen_eq_txt + "\n"
         for liga, df_liga in df_f.groupby('League'):
