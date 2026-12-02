@@ -1783,7 +1783,8 @@ with st.expander("BLOQUE PATRONES - 0-0 HASTA 80' + GOL 80-90'", expanded=False)
                 else:
                     total_j = len(df_j)
                 
-                resumen_html += f"<div style='background:#e8e8e8;padding:4px 8px;font-family:monospace;font-weight:900;border:1px solid #000'>Jornada {str(j_liga).replace('J','')}: [{len(df_j)}/{total_j}]</div>"
+                _pct_j = (len(df_j)/total_j*100 if total_j else 0); _f_j = " 🔥" if _pct_j > 50 else ""
+                resumen_html += f"<div style='background:#e8e8e8;padding:4px 8px;font-family:monospace;font-weight:900;border:1px solid #000'>Jornada {str(j_liga).replace('J','')}: [{len(df_j)}/{total_j}] - {_pct_j:.1f}%{_f_j}</div>"
                 for _, r in df_j.sort_values('Date').iterrows():
                     if tipo_pat == "OVER 0.5 1ª PARTE":
                         mins = r.get('gols_ht','') or r.get('gols_todos','')
