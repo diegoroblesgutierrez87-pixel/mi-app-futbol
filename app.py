@@ -1718,20 +1718,23 @@ with st.expander("BLOQUE PATRONES - 0-0 HASTA 80' + GOL 80-90'", expanded=False)
             conteo = {}
             for _, rr in df_liga2.iterrows():
                 j = str(rr.get('Jornada_Liga','')).replace('J','')
-                for eq in [rr['Home'], rr['Away']]:
+                for eq, _es_loc in [(rr['Home'], True), (rr['Away'], False)]:
                     if "TODOS" not in eq_pat_sel and eq not in eq_pat_sel:
                         continue
                     if eq not in conteo:
-                        conteo[eq] = []
-                    if j not in conteo[eq]:
-                        conteo[eq].append(j)
+                        conteo[eq] = {'L': [], 'V': []}
+                    _lst = conteo[eq]['L'] if _es_loc else conteo[eq]['V']
+                    if j not in _lst:
+                        _lst.append(j)
             if conteo:
                 resumen_eq_html += f"<div style='background:#0A2342;color:#fff;padding:6px 8px;margin-top:10px;font-weight:900;font-family:monospace'>LIGA: {liga2}</div>"
                 _tot_j_pat = len(df_liga2['Jornada_Liga'].dropna().unique()) if 'Jornada_Liga' in df_liga2.columns else 0
-                for eq, jornadas in sorted(conteo.items(), key=lambda x: (-len(x[1]), x[0])):
-                    js = " ".join([f"J{j}" for j in sorted(jornadas, key=lambda x: int(x) if x.isdigit() else 999)])
-                    _pct_pat = (len(jornadas)/_tot_j_pat*100 if _tot_j_pat else 0)
-                    resumen_eq_html += f"<div style='font-family:monospace;font-size:11px;padding:2px 8px;background:#e8ffe8;border-bottom:1px solid #ccc'><b>{eq}</b>: {js} ({len(jornadas)}/{_tot_j_pat} - {_pct_pat:.1f}%)</div>"
+                for eq, d in sorted(conteo.items(), key=lambda x: (-(len(x[1]['L'])+len(x[1]['V'])), x[0])):
+                    _jl = " ".join([f"J{j}" for j in sorted(d['L'], key=lambda x: int(x) if x.isdigit() else 999)])
+                    _jv = " ".join([f"J{j}" for j in sorted(d['V'], key=lambda x: int(x) if x.isdigit() else 999)])
+                    _nl = len(d['L']); _nv = len(d['V']); _nt = _nl + _nv
+                    _pl = (_nl/_tot_j_pat*100 if _tot_j_pat else 0); _pv = (_nv/_tot_j_pat*100 if _tot_j_pat else 0); _pt = (_nt/_tot_j_pat*100 if _tot_j_pat else 0)
+                    resumen_eq_html += f"<div style='font-family:monospace;font-size:11px;padding:2px 8px;background:#e8ffe8;border-bottom:1px solid #ccc'><b>{eq}</b>: Local {_jl} ({_nl}/{_tot_j_pat} - {_pl:.1f}%) | Visitante {_jv} ({_nv}/{_tot_j_pat} - {_pv:.1f}%) | Total {_nt}/{_tot_j_pat} - {_pt:.1f}%</div>"
 
         resumen_html = resumen_eq_html
         def j_num(x):
@@ -1849,20 +1852,23 @@ with st.expander("BLOQUE PATRONES - 0-0 HASTA 80' + GOL 80-90'", expanded=False)
             conteo2 = {}
             for _, rr in df_liga2.iterrows():
                 j = str(rr.get('Jornada_Liga','')).replace('J','')
-                for eq in [rr['Home'], rr['Away']]:
+                for eq, _es_loc in [(rr['Home'], True), (rr['Away'], False)]:
                     if "TODOS" not in eq_pat_sel and eq not in eq_pat_sel:
                         continue
                     if eq not in conteo2:
-                        conteo2[eq] = []
-                    if j not in conteo2[eq]:
-                        conteo2[eq].append(j)
+                        conteo2[eq] = {'L': [], 'V': []}
+                    _lst2 = conteo2[eq]['L'] if _es_loc else conteo2[eq]['V']
+                    if j not in _lst2:
+                        _lst2.append(j)
             if conteo2:
                 resumen_eq_txt += f"LIGA: {liga2}\n"
                 _tot_j_pat2 = len(df_liga2['Jornada_Liga'].dropna().unique()) if 'Jornada_Liga' in df_liga2.columns else 0
-                for eq, jornadas in sorted(conteo2.items(), key=lambda x: (-len(x[1]), x[0])):
-                    js = " ".join([f"J{j}" for j in sorted(jornadas, key=lambda x: int(x) if x.isdigit() else 999)])
-                    _pct_pat2 = (len(jornadas)/_tot_j_pat2*100 if _tot_j_pat2 else 0)
-                    resumen_eq_txt += f"{eq}: {js} ({len(jornadas)}/{_tot_j_pat2} - {_pct_pat2:.1f}%)\n"
+                for eq, d in sorted(conteo2.items(), key=lambda x: (-(len(x[1]['L'])+len(x[1]['V'])), x[0])):
+                    _jl2 = " ".join([f"J{j}" for j in sorted(d['L'], key=lambda x: int(x) if x.isdigit() else 999)])
+                    _jv2 = " ".join([f"J{j}" for j in sorted(d['V'], key=lambda x: int(x) if x.isdigit() else 999)])
+                    _nl2 = len(d['L']); _nv2 = len(d['V']); _nt2 = _nl2 + _nv2
+                    _pl2 = (_nl2/_tot_j_pat2*100 if _tot_j_pat2 else 0); _pv2 = (_nv2/_tot_j_pat2*100 if _tot_j_pat2 else 0); _pt2 = (_nt2/_tot_j_pat2*100 if _tot_j_pat2 else 0)
+                    resumen_eq_txt += f"{eq}: Local {_jl2} ({_nl2}/{_tot_j_pat2} - {_pl2:.1f}%) | Visitante {_jv2} ({_nv2}/{_tot_j_pat2} - {_pv2:.1f}%) | Total {_nt2}/{_tot_j_pat2} - {_pt2:.1f}%\n"
                 resumen_eq_txt += "\n"
         resumen_txt = resumen_bar + "\n\n" + resumen_eq_txt + "\n"
         for liga, df_liga in df_f.groupby('League'):
