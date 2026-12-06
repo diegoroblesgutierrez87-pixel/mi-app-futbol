@@ -1242,11 +1242,14 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                         _col = "#0f8105" if _gf > _gc else "#DAA520" if _gf == _gc else "#f31818"
                         _txt = "white" if _gf != _gc else "black"
                         _star = "*" if (_hg > 0 and _ag > 0) else ""
-                        return f"<span style='background:{_col};color:{_txt};padding:0 4px;border-radius:3px;font-weight:900'>J{jj}{_star}</span>"
+                        _lv = "(L)" if _es_loc else "(V)"
+                        return f"<span style='background:{_col};color:{_txt};padding:0 4px;border-radius:3px;font-weight:900'>J{jj}{_star}{_lv}</span>"
                     except:
                         pass
                     return f"J{jj}"
-                j_str = ", ".join([_j_btts(j) for j in jors_r]) if jors_r else ""
+                _todas_j = sorted([_jj for (_tm,_jj) in _MAP_J_FILTROS.keys() if _tm == str(team_r).upper()])
+                _set_ok = set(jors_r)
+                j_str = " ".join([_j_btts(j) if j in _set_ok else "_" for j in _todas_j]) if _todas_j else ""
                 _glv = _GEP_LV_FILTROS.get(str(team_r).upper(), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
                 _n_tot = _glv[9] + _glv[10]
                 _pg = (_glv[0]/_n_tot*100) if _n_tot else 0; _pe = (_glv[1]/_n_tot*100) if _n_tot else 0; _pd = (_glv[2]/_n_tot*100) if _n_tot else 0
