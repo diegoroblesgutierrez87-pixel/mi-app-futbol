@@ -1117,14 +1117,20 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
             c_ok = 0
             jornadas_ok = []
             t_norm = normaliza(team)
+            _c_loc_ok = 0; _c_loc_tot = 0; _c_vis_ok = 0; _c_vis_tot = 0
             for _, rr in d_team_valid.iterrows():
+                _es_loc_c = (normaliza(rr.get('HomeTeam','')) == t_norm)
+                if _es_loc_c: _c_loc_tot += 1
+                else: _c_vis_tot += 1
                 if cumple(rr.to_dict(), t_norm):
                     c_ok+=1
+                    if _es_loc_c: _c_loc_ok += 1
+                    else: _c_vis_ok += 1
                     try: jornadas_ok.append(int(float(rr.get('Jornada',0))))
                     except: pass
             pct = (c_ok / len(d_team_valid) * 100) if len(d_team_valid)>0 else 0
             if pct >= filtro_pct:
-                calificados.append((team, loc_cond, pct, len(d_team_valid), c_ok, sorted(jornadas_ok)))
+                calificados.append((team, loc_cond, pct, len(d_team_valid), c_ok, sorted(jornadas_ok), _c_loc_ok, _c_loc_tot, _c_vis_ok, _c_vis_tot))
 
         calificados = sorted(calificados, key=lambda x: x[2], reverse=True)
 
@@ -1224,9 +1230,9 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
         _LIGA_FILTROS = {k: max(v, key=v.get) for k, v in _LIGA_COUNT_FILTROS.items()}
         from collections import defaultdict
         resumen = defaultdict(list)
-        for team, loc_cond, pct, total, ok, jors_list in calificados:
+        for team, loc_cond, pct, total, ok, jors_list, _lok, _ltot, _vok, _vtot in calificados:
             liga_r = _LIGA_FILTROS.get(str(team).upper(), liga_sel)
-            resumen[liga_r].append((team, pct, ok, total, jors_list))
+            resumen[liga_r].append((team, pct, ok, total, jors_list, _lok, _ltot, _vok, _vtot))
         header_html = "<div style='font-family:monospace;background:#fff;color:#000;padding:8px;border-radius:6px;margin:6px 0;font-size:11px;border:1px solid #000'>"
         for liga_name in sorted(resumen.keys(), key=lambda _ln: len(resumen[_ln]), reverse=True):
             _eqs_liga = pd.unique(pd.concat([df_f[df_f['League']==liga_name]['HomeTeam'], df_f[df_f['League']==liga_name]['AwayTeam']]).dropna()) if 'League' in df_f.columns and not df_f.empty else []
@@ -1234,7 +1240,7 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
             _cumplen_liga = len(resumen[liga_name])
             _pct_liga = (_cumplen_liga/_tot_liga*100 if _tot_liga else 0)
             header_html += f"<div style='font-weight:900;margin-top:10px;background:#0A2342;color:#fff;padding:4px 8px;border-radius:4px'>{liga_name}: {_pct_liga:.0f}% {_cumplen_liga} equipos / {_tot_liga}</div>"
-            for team_r, pct_r, ok_r, tot_r, jors_r in sorted(resumen[liga_name], key=lambda x: x[1], reverse=True):
+            for team_r, pct_r, ok_r, tot_r, jors_r, _lok_r, _ltot_r, _vok_r, _vtot_r in sorted(resumen[liga_name], key=lambda x: x[1], reverse=True):
                 def _j_btts(jj):
                     try:
                         _hg, _ag, _es_loc = _MAP_J_FILTROS[(str(team_r).upper(), int(jj))]
@@ -1272,7 +1278,8 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                 _p_ht_loc = (_ht[2]/_ht[3]*100) if _ht[3] else 0
                 _p_ht_vis = (_ht[4]/_ht[5]*100) if _ht[5] else 0
                 _ht_txt = f"<br>HT Over 0.5 {_p_ht_tot:.0f}% (L {_p_ht_loc:.0f}% / V {_p_ht_vis:.0f}%)" if filtro_tipo == "HT Over 0.5" else ""
-                header_html += f"<div style='margin-left:10px;color:#000'><span style='background:#FFE600;padding:0 4px;border-radius:2px;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#FF9800;font-weight:900'>{team_r}</span> {ok_r}/{tot_r} -> {pct_r:.0f}%<br>{j_str}{_gep_txt}{_btts_txt}{_over_txt}{_ht_txt}</div>"
+                _pct_lok = (_lok_r/_ltot_r*100 if _ltot_r else 0); _pct_vok = (_vok_r/_vtot_r*100 if _vtot_r else 0)
+                header_html += f"<div style='margin-left:10px;color:#000'><span style='background:#FFE600;padding:0 4px;border-radius:2px;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#FF9800;font-weight:900'>{team_r}</span> {ok_r}/{tot_r} -> {pct_r:.0f}% | Local {_lok_r}/{_ltot_r} - {_pct_lok:.0f}% | Visitante {_vok_r}/{_vtot_r} - {_pct_vok:.0f}%<br>{j_str}{_gep_txt}{_btts_txt}{_over_txt}{_ht_txt}</div>"
         header_html += "</div>"
         html_partidos = ""
         _cal_part = calificados if mostrar_partidos_filtro == "SI" else []
