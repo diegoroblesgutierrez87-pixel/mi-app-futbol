@@ -1264,7 +1264,7 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                 _p_ht_loc = (_ht[2]/_ht[3]*100) if _ht[3] else 0
                 _p_ht_vis = (_ht[4]/_ht[5]*100) if _ht[5] else 0
                 _ht_txt = f"<br>HT Over 0.5 {_p_ht_tot:.0f}% (L {_p_ht_loc:.0f}% / V {_p_ht_vis:.0f}%)" if filtro_tipo == "HT Over 0.5" else ""
-                header_html += f"<div style='margin-left:10px;color:#000'>{team_r} {ok_r}/{tot_r} -> {pct_r:.0f}%<br>{j_str}{_gep_txt}{_btts_txt}{_over_txt}{_ht_txt}</div>"
+                header_html += f"<div style='margin-left:10px;color:#000'><span style='background:#FFE600;padding:0 4px;border-radius:2px;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#FF9800;font-weight:900'>{team_r}</span> {ok_r}/{tot_r} -> {pct_r:.0f}%<br>{j_str}{_gep_txt}{_btts_txt}{_over_txt}{_ht_txt}</div>"
         header_html += "</div>"
         html_partidos = ""
         _cal_part = calificados if mostrar_partidos_filtro == "SI" else []
