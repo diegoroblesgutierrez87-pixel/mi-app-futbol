@@ -1248,23 +1248,23 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                 _pg_loc = (_glv[3]/_glv[9]*100) if _glv[9] else 0; _pg_vis = (_glv[6]/_glv[10]*100) if _glv[10] else 0
                 _pe_loc = (_glv[4]/_glv[9]*100) if _glv[9] else 0; _pe_vis = (_glv[7]/_glv[10]*100) if _glv[10] else 0
                 _pd_loc = (_glv[5]/_glv[9]*100) if _glv[9] else 0; _pd_vis = (_glv[8]/_glv[10]*100) if _glv[10] else 0
-                _gep_txt = f" | G {_pg:.0f}% (L {_pg_loc:.0f}% / V {_pg_vis:.0f}%) E {_pe:.0f}% (L {_pe_loc:.0f}% / V {_pe_vis:.0f}%) P {_pd:.0f}% (L {_pd_loc:.0f}% / V {_pd_vis:.0f}%)"
+                _gep_txt = f"<br>G {_pg:.0f}% (L {_pg_loc:.0f}% / V {_pg_vis:.0f}%)<br>E {_pe:.0f}% (L {_pe_loc:.0f}% / V {_pe_vis:.0f}%)<br>P {_pd:.0f}% (L {_pd_loc:.0f}% / V {_pd_vis:.0f}%)"
                 _bt = _BTTS_FILTROS.get(str(team_r).upper(), [0, 0, 0, 0, 0, 0])
                 _p_bt_tot = (_bt[0]/_bt[1]*100) if _bt[1] else 0
                 _p_bt_loc = (_bt[2]/_bt[3]*100) if _bt[3] else 0
                 _p_bt_vis = (_bt[4]/_bt[5]*100) if _bt[5] else 0
-                _btts_txt = f" | BTTS SI {_p_bt_tot:.0f}% (L {_p_bt_loc:.0f}% / V {_p_bt_vis:.0f}%)" if filtro_tipo in ("Over 2.5", "Under 2.5") else ""
+                _btts_txt = f"<br>BTTS SI {_p_bt_tot:.0f}% (L {_p_bt_loc:.0f}% / V {_p_bt_vis:.0f}%)" if filtro_tipo in ("Over 2.5", "Under 2.5") else ""
                 _ov = _OVER_FILTROS.get(str(team_r).upper(), [0, 0, 0, 0, 0, 0])
                 _p_ov_tot = (_ov[0]/_ov[1]*100) if _ov[1] else 0
                 _p_ov_loc = (_ov[2]/_ov[3]*100) if _ov[3] else 0
                 _p_ov_vis = (_ov[4]/_ov[5]*100) if _ov[5] else 0
-                _over_txt = f" | Over 2.5 {_p_ov_tot:.0f}% (L {_p_ov_loc:.0f}% / V {_p_ov_vis:.0f}%)" if filtro_tipo == "Ambos SI" else ""
+                _over_txt = f"<br>Over 2.5 {_p_ov_tot:.0f}% (L {_p_ov_loc:.0f}% / V {_p_ov_vis:.0f}%)" if filtro_tipo == "Ambos SI" else ""
                 _ht = _HT_FILTROS.get(str(team_r).upper(), [0, 0, 0, 0, 0, 0])
                 _p_ht_tot = (_ht[0]/_ht[1]*100) if _ht[1] else 0
                 _p_ht_loc = (_ht[2]/_ht[3]*100) if _ht[3] else 0
                 _p_ht_vis = (_ht[4]/_ht[5]*100) if _ht[5] else 0
-                _ht_txt = f" | HT Over 0.5 {_p_ht_tot:.0f}% (L {_p_ht_loc:.0f}% / V {_p_ht_vis:.0f}%)" if filtro_tipo == "HT Over 0.5" else ""
-                header_html += f"<div style='margin-left:10px;color:#000'>{team_r} {ok_r}/{tot_r} -> {j_str} {pct_r:.0f}%{_gep_txt}{_btts_txt}{_over_txt}{_ht_txt}</div>"
+                _ht_txt = f"<br>HT Over 0.5 {_p_ht_tot:.0f}% (L {_p_ht_loc:.0f}% / V {_p_ht_vis:.0f}%)" if filtro_tipo == "HT Over 0.5" else ""
+                header_html += f"<div style='margin-left:10px;color:#000'>{team_r} {ok_r}/{tot_r} -> {pct_r:.0f}%<br>{j_str}{_gep_txt}{_btts_txt}{_over_txt}{_ht_txt}</div>"
         header_html += "</div>"
         html_partidos = ""
         _cal_part = calificados if mostrar_partidos_filtro == "SI" else []
