@@ -1229,7 +1229,7 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
             resumen[liga_r].append((team, pct, ok, total, jors_list))
         header_html = "<div style='font-family:monospace;background:#fff;color:#000;padding:8px;border-radius:6px;margin:6px 0;font-size:11px;border:1px solid #000'>"
         for liga_name in sorted(resumen.keys(), key=lambda _ln: len(resumen[_ln]), reverse=True):
-            header_html += f"<div style='font-weight:900;margin-top:6px;color:#000;text-decoration:underline'>{liga_name}:</div>"
+            header_html += f"<div style='font-weight:900;margin-top:10px;background:#0A2342;color:#fff;padding:4px 8px;border-radius:4px'>{liga_name}:</div>"
             for team_r, pct_r, ok_r, tot_r, jors_r in sorted(resumen[liga_name], key=lambda x: x[1], reverse=True):
                 def _j_btts(jj):
                     try:
