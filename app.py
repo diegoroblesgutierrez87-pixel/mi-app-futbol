@@ -3226,7 +3226,23 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                         _clas_txt = ""
                     _00_raw = str(_st_fix2.get('Jornadas_0-0','-')) if _st_fix2 else "-"
                     _00_txt = _00_raw.replace(" (L)", "casa").replace(" (V)", "fuera") if _00_raw not in ["-", "nan", ""] else "-"
-                    linea_res = f"<span style='color:#fff;font-weight:900;background:#808080;padding:0 4px;border-radius:2px'>{nombre_eq_fix2.upper()}</span>: {filt_fix2}/{total_fix2} <span style='color:#A020F0;font-weight:900'>_Jornada {last_j_fix2}</span>{_clas_txt}<br>0-0: {_00_txt}<br><br>Local:{local_filt}/{local_total} ({(local_filt/local_total*100 if local_total else 0):.1f}%)<br>{j_loc_plain_txt}<br>Visitante:{visitante_filt}/{visitante_total} ({(visitante_filt/visitante_total*100 if visitante_total else 0):.1f}%)<br>{j_vis_plain_txt}"
+                    _gg_t = int(_st_fix2.get('Local_Gana', 0) or 0) + int(_st_fix2.get('Visitante_Gana', 0) or 0)
+                    _ge_t = int(_st_fix2.get('Local_Empata', 0) or 0) + int(_st_fix2.get('Visitante_Empata', 0) or 0)
+                    _gp_t = int(_st_fix2.get('Local_Pierde', 0) or 0) + int(_st_fix2.get('Visitante_Pierde', 0) or 0)
+                    _gg_l = int(_st_fix2.get('Local_Gana', 0) or 0)
+                    _ge_l = int(_st_fix2.get('Local_Empata', 0) or 0)
+                    _gp_l = int(_st_fix2.get('Local_Pierde', 0) or 0)
+                    _gg_v = int(_st_fix2.get('Visitante_Gana', 0) or 0)
+                    _ge_v = int(_st_fix2.get('Visitante_Empata', 0) or 0)
+                    _gp_v = int(_st_fix2.get('Visitante_Pierde', 0) or 0)
+                    _tt2 = int(_st_fix2.get('Local_Total', 0) or 0) + int(_st_fix2.get('Visitante_Total', 0) or 0)
+                    _lt2 = int(_st_fix2.get('Local_Total', 0) or 0)
+                    _vt2 = int(_st_fix2.get('Visitante_Total', 0) or 0)
+                    _pg_gt = (_gg_t/_tt2*100 if _tt2 else 0); _pg_gl = (_gg_l/_lt2*100 if _lt2 else 0); _pg_gv = (_gg_v/_vt2*100 if _vt2 else 0)
+                    _pg_et = (_ge_t/_tt2*100 if _tt2 else 0); _pg_el = (_ge_l/_lt2*100 if _lt2 else 0); _pg_ev = (_ge_v/_vt2*100 if _vt2 else 0)
+                    _pg_pt = (_gp_t/_tt2*100 if _tt2 else 0); _pg_pl = (_gp_l/_lt2*100 if _lt2 else 0); _pg_pv = (_gp_v/_vt2*100 if _vt2 else 0)
+                    _gep_txt = f"G: Total {_gg_t}/{_tt2} - {_pg_gt:.1f}% | Local {_gg_l}/{_lt2} - {_pg_gl:.1f}% | Visitante {_gg_v}/{_vt2} - {_pg_gv:.1f}%<br>E: Total {_ge_t}/{_tt2} - {_pg_et:.1f}% | Local {_ge_l}/{_lt2} - {_pg_el:.1f}% | Visitante {_ge_v}/{_vt2} - {_pg_ev:.1f}%<br>P: Total {_gp_t}/{_tt2} - {_pg_pt:.1f}% | Local {_gp_l}/{_lt2} - {_pg_pl:.1f}% | Visitante {_gp_v}/{_vt2} - {_pg_pv:.1f}%"
+                    linea_res = f"<span style='color:#fff;font-weight:900;background:#808080;padding:0 4px;border-radius:2px'>{nombre_eq_fix2.upper()}</span>: {filt_fix2}/{total_fix2} <span style='color:#A020F0;font-weight:900'>_Jornada {last_j_fix2}</span>{_clas_txt}<br>0-0: {_00_txt}<br>{_gep_txt}<br><br>Local:{local_filt}/{local_total} ({(local_filt/local_total*100 if local_total else 0):.1f}%)<br>{j_loc_plain_txt}<br>Visitante:{visitante_filt}/{visitante_total} ({(visitante_filt/visitante_total*100 if visitante_total else 0):.1f}%)<br>{j_vis_plain_txt}"
                     linea_res = linea_res.replace(" vs ", " <span style='color:#888'>vs</span> ")
                     lista_resumen_fix2.append(linea_res)
                 except Exception as e:
