@@ -1094,8 +1094,9 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
             equipos_a_chequear = [(t, "Todos") for t in base_eq]
 
         calificados = []
+        _df_f_sin_nations = df_f[~df_f['League'].astype(str).str.contains('NATIONS', case=False, na=False)] if 'League' in df_f.columns else df_f
         for team, loc_cond in equipos_a_chequear:
-            d_team = filtrar_equipo(df_f, team, loc_cond)
+            d_team = filtrar_equipo(_df_f_sin_nations, team, loc_cond)
             if len(d_team) < 1:
                 continue
             # para filtros de stats, excluye partidos sin dato para no penalizar %
