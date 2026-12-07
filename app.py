@@ -2977,7 +2977,24 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             # --- rival + clasificacion FUZZY ---
                             opp_team = str(rr.get('AwayTeam','')).strip() if es_loc else str(rr.get('HomeTeam','')).strip()
                             opp_norm = normaliza(opp_team)
-                            self_team = nombre_eq_fix2.strip()
+                            try:
+                                _hr_res = int(float(rr.get('HR', 0) or 0))
+                            except:
+                                _hr_res = 0
+                            try:
+                                _ar_res = int(float(rr.get('AR', 0) or 0))
+                            except:
+                                _ar_res = 0
+                            if es_loc:
+                                _roja_self_n = _hr_res
+                                _roja_opp_n = _ar_res
+                            else:
+                                _roja_self_n = _ar_res
+                                _roja_opp_n = _hr_res
+                            _roja_self = f"<span style='color:#ff0000;font-weight:900'> ({_roja_self_n})</span>" if _roja_self_n > 0 else ""
+                            _roja_opp = f"<span style='color:#ff0000;font-weight:900'> ({_roja_opp_n})</span>" if _roja_opp_n > 0 else ""
+                            self_team = nombre_eq_fix2.strip() + _roja_self
+                            opp_team = opp_team + _roja_opp
                             self_norm = norm_eq_fix2
                             try:
                                 # CLAS desde parquet
@@ -3206,10 +3223,20 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                 _pa2 = _cn2(r_base.get('AwayClasPos')); _pta2 = _cn2(r_base.get('AwayClasPts'))
                                 rh = {'Pos': _ph2, 'Pts': _pth2} if _ph2 is not None else None
                                 ra = {'Pos': _pa2, 'Pts': _pta2} if _pa2 is not None else None
+                                try:
+                                    _hr_hueco = int(float(r_base.get('HR', 0) or 0))
+                                except:
+                                    _hr_hueco = 0
+                                try:
+                                    _ar_hueco = int(float(r_base.get('AR', 0) or 0))
+                                except:
+                                    _ar_hueco = 0
+                                _roja_h0 = f"<span style='color:#ff0000;font-weight:900'> ({_hr_hueco})</span>" if _hr_hueco > 0 else ""
+                                _roja_a0 = f"<span style='color:#ff0000;font-weight:900'> ({_ar_hueco})</span>" if _ar_hueco > 0 else ""
                                 if rh is not None and ra is not None:
-                                    vs_txt = f" <span style='color:#888;font-size:7px;font-weight:400'>{_h0} {int(rh.get('Pos',0))}º vs {_a0} {int(ra.get('Pos',0))}º</span>"
+                                    vs_txt = f" <span style='color:#888;font-size:7px;font-weight:400'>{_h0}{_roja_h0} {int(rh.get('Pos',0))}º vs {_a0}{_roja_a0} {int(ra.get('Pos',0))}º</span>"
                                 else:
-                                    vs_txt = f" <span style='color:#888;font-size:7px;font-weight:400'>{_h0} vs {_a0}</span>"
+                                    vs_txt = f" <span style='color:#888;font-size:7px;font-weight:400'>{_h0}{_roja_h0} vs {_a0}{_roja_a0}</span>"
                                 _txt = f"<div style='margin:0;padding:1px 6px;line-height:1.1;background:#000;border:none;border-radius:6px;opacity:0.45'>{_badge} <span style='color:#888;font-weight:900;font-size:8px'>J{jn}</span> <span style='font-size:7px'>[{_hg_c}-{_ag_c}] [{_hthg_c}-{_htag_c}]{vs_txt}</span></div>"
                             except:
                                 es_loc_base = True
