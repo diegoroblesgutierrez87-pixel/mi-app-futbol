@@ -5433,7 +5433,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             bB = "background:#D9D9D9;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
                     except:
                         bA = bB = ""
-                    return f"<tr><td style='padding:3px 6px;font-weight:900'>{label}</td><td style='padding:3px 6px;text-align:center'><span style='{bA}'>{va}{suf}</span></td><td style='padding:3px 6px;text-align:center'><span style='{bB}'>{vb}{suf}</span></td></tr>"
+                    return f"<tr style='border-bottom:1px solid #D9D9D9'><td style='padding:3px 6px;font-weight:900'>{label}</td><td style='padding:3px 6px;text-align:center'><span style='{bA}'>{va}{suf}</span></td><td style='padding:3px 6px;text-align:center'><span style='{bB}'>{vb}{suf}</span></td></tr>"
 
                 html_cruce = f"""
                 <div style='font-family:monospace;font-size:11px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:6px;overflow-x:auto'>
@@ -5637,7 +5637,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         fV_E = "🔥 " if sX['V']['E_pct'] > 50 and sY['L']['E_pct'] > 50 else ""
                         fV_G = "🔥 " if sX['V']['G_pct'] > 50 and sY['L']['P_pct'] > 50 else ""
                         fL_G = fL_E = fL_P = ""
-                    h += "<div><b>G/E/P:</b> Total G " + cell_f2(sX['T']['G_n'], nT, sX['T']['G_pct'], sY['T']['G_pct']) + " / E " + cell_f2(sX['T']['E_n'], nT, sX['T']['E_pct'], sY['T']['E_pct']) + " / P " + cell_f2(sX['T']['P_n'], nT, sX['T']['P_pct'], sY['T']['P_pct']) + "</div>"
+                    h += "<div style='border-bottom:1px solid #D9D9D9;padding-bottom:3px;margin-bottom:3px'><b>G/E/P:</b> Total G " + cell_f2(sX['T']['G_n'], nT, sX['T']['G_pct'], sY['T']['G_pct']) + " / E " + cell_f2(sX['T']['E_n'], nT, sX['T']['E_pct'], sY['T']['E_pct']) + " / P " + cell_f2(sX['T']['P_n'], nT, sX['T']['P_pct'], sY['T']['P_pct']) + "</div>"
                     h += "<div style='padding-left:14px'>Local " + fL_G + "G " + cell_f2(sX['L']['G_n'], nL, sX['L']['G_pct'], sY['L']['G_pct']) + " / " + fL_E + "E " + cell_f2(sX['L']['E_n'], nL, sX['L']['E_pct'], sY['L']['E_pct']) + " / " + fL_P + "P " + cell_f2(sX['L']['P_n'], nL, sX['L']['P_pct'], sY['L']['P_pct']) + "</div>"
                     h += "<div style='padding-left:14px'>Visitante " + fV_G + "G " + cell_f2(sX['V']['G_n'], nV, sX['V']['G_pct'], sY['V']['G_pct']) + " / " + fV_E + "E " + cell_f2(sX['V']['E_n'], nV, sX['V']['E_pct'], sY['V']['E_pct']) + " / " + fV_P + "P " + cell_f2(sX['V']['P_n'], nV, sX['V']['P_pct'], sY['V']['P_pct']) + "</div>"
                     h += "<div><b>BTTS SI:</b> Total " + bT + " | " + fL_btts + "Local " + bL + " | " + fV_btts + "Visitante " + bV + "</div>"
