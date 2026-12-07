@@ -2309,10 +2309,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
     df_fix2 = df_europa_fix2
     eventos_fix2 = eventos_europa_fix2
 
-    if "show_partidos_fix2" not in st.session_state:
-        st.session_state.show_partidos_fix2 = False
-    if st.button("👁️ MOSTRAR / OCULTAR PARTIDOS FIX2", key="btn_toggle_partidos_fix2", use_container_width=True):
-        st.session_state.show_partidos_fix2 = not st.session_state.show_partidos_fix2
+    # BOTON MOSTRAR PARTIDOS FIX2 BORRADO - SOLO RESUMEN
 
     ligas_fut_all_fix2 = sorted(df_futuro_fix2['League_CSV'].dropna().unique().tolist())
     keywords_eu = ["Eliteserien","Eredivisie","Bundesliga","LaLiga","Premier","Serie A","Ligue","Pro League","First League Bulgaria","Super Lig","Ekstraklasa","Primeira Liga","K League","K LEAGUE","J1 League","J2 League","CSL","Chinese Super League","A-League","MLS","Brasileirao","Liga MX"]
@@ -2330,7 +2327,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
 
     c_lp4_fix2 = st.columns([1])[0]
     with c_lp4_fix2:
-        ver_goleadores_fix2 = st.selectbox("GOLEADOR+ASIST", ["ON","OFF"], index=0 if st.session_state.get("ver_goleadores_fix2","ON")=="ON" else 1, key="ver_goleadores_fix2")
+        ver_goleadores_fix2 = st.selectbox("GOLEADOR+ASIST", ["ON","OFF"], index=0 if st.session_state.get("ver_goleadores_fix2","OFF")=="ON" else 1, key="ver_goleadores_fix2")
         cond_loc_pred_fix2 = "TODOS"
         res_1p_tipo_fix2 = st.selectbox("Resultado 1ªP", ["TODOS","EMPATE","GANA","PIERDE","EMPATEGANA","EMPATEPIERDE","GANAPIERDE"], index=0, key="res_1p_tipo_pred_fix2")
         res_ft_tipo_fix2 = st.selectbox("Resultado FINAL FIX2", ["TODOS","GANA","EMPATA","PIERDE","GANAEMPATA","GANAPIERDE","EMPATAPIERDE"], index=0, key="res_ft_tipo_fix2")
@@ -3073,7 +3070,13 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                 if MIN_HASTA_PRED_FIX2 is not None and mm > MIN_HASTA_PRED_FIX2: continue
                                 es_mio = (normaliza(ev.get('team','')) == norm_eq_fix2)
                                 col = "#00c800" if es_mio else "#ff2a2a"
-                                tag = f"<span style='color:{col};font-weight:900'>{mm}'</span>"
+                                _nom_txt = ""
+                                if st.session_state.get("ver_goleadores_fix2","OFF") != "OFF":
+                                    _gol_n = str(ev.get('goleador','') or '').strip()
+                                    _ast_n = str(ev.get('asistente','') or '').strip()
+                                    if _gol_n and _gol_n.lower() not in ["nan","none",""]:
+                                        _nom_txt = f" {_gol_n}" + (f" ({_ast_n})" if _ast_n and _ast_n.lower() not in ["nan","none",""] else "")
+                                tag = f"<span style='color:{col};font-weight:900'>{mm}'{_nom_txt}</span>"
                                 if mm <= 45:
                                     mins_1p.append(tag)
                                 else:
@@ -3314,7 +3317,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 else:
                     max_j = int(pd.to_numeric(df_team_base_pred_fix2['Jornada'], errors='coerce').max()) if not df_team_base_pred_fix2.empty else 0
                     jornadas_fix2 = list(range(max_j, max(0, max_j-15), -1))
-                for j_fix2 in jornadas_fix2:
+                for j_fix2 in []:  # JORNADAS OFF - SOLO RESUMEN
                     if 'J_EQ' in df_team_fix2.columns and 'J_EQ' in df_team_base_pred_fix2.columns:
                         d_j_ok_fix2 = df_team_fix2[df_team_fix2['J_EQ']==j_fix2]
                     else:
@@ -3725,7 +3728,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                                 if g.lower() not in ["","nan","none"]:
                                                     gol_txt = g if not a_s or a_s.lower() in ["","nan","none"] else f"{g} ({a_s})"
                                                 break
-                                        if st.session_state.get("ver_goleadores_fix2","ON") == "OFF":
+                                        if st.session_state.get("ver_goleadores_fix2","OFF") == "OFF":
                                             gol_html = ""
                                         else:
                                             gol_html = f"<div style='font-size:13px;color:#fff;margin-top:2px;font-weight:700'>{gol_txt}</div>" if gol_txt else ""
