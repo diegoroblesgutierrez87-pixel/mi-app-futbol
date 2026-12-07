@@ -5417,11 +5417,16 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 # --- TABLA COMPARATIVA ---
                 def fila(label, kA, kB, suf=""):
                     va, vb = sA.get(kA, "-"), sB.get(kB, "-")
-                    # Resalta el mayor en %
+                    # Regla verde: SOLO si la misma stat es >50 en LOS DOS
+                    # Si no es % (Jugados, G, n) no se pinta nunca
+                    bA = ""
+                    bB = ""
                     try:
-                        fa, fb = float(va), float(vb)
-                        bA = "background:#0f8105;color:#fff;font-weight:900;padding:1px 6px;border-radius:3px" if fa > fb else ""
-                        bB = "background:#0f8105;color:#fff;font-weight:900;padding:1px 6px;border-radius:3px" if fb > fa else ""
+                        fa = float(va)
+                        fb = float(vb)
+                        if suf == "%" and fa > 50 and fb > 50:
+                            bA = "background:#00c853;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
+                            bB = "background:#00c853;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
                     except:
                         bA = bB = ""
                     return f"<tr><td style='padding:3px 6px;font-weight:900'>{label}</td><td style='padding:3px 6px;text-align:center'><span style='{bA}'>{va}{suf}</span></td><td style='padding:3px 6px;text-align:center'><span style='{bB}'>{vb}{suf}</span></td></tr>"
