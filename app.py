@@ -5418,8 +5418,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 # --- TABLA COMPARATIVA ---
                 def fila(label, kA, kB, suf=""):
                     va, vb = sA.get(kA, "-"), sB.get(kB, "-")
-                    # Regla verde: SOLO si la misma stat es >50 en LOS DOS
-                    # Si no es % (Jugados, G, n) no se pinta nunca
+                    # Verde = los 2 >50. Gris flojito = solo uno >50
                     bA = ""
                     bB = ""
                     try:
@@ -5428,6 +5427,10 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         if suf == "%" and fa > 50 and fb > 50:
                             bA = "background:#00c853;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
                             bB = "background:#00c853;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
+                        elif suf == "%" and fa > 50:
+                            bA = "background:#D9D9D9;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
+                        elif suf == "%" and fb > 50:
+                            bB = "background:#D9D9D9;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
                     except:
                         bA = bB = ""
                     return f"<tr><td style='padding:3px 6px;font-weight:900'>{label}</td><td style='padding:3px 6px;text-align:center'><span style='{bA}'>{va}{suf}</span></td><td style='padding:3px 6px;text-align:center'><span style='{bB}'>{vb}{suf}</span></td></tr>"
@@ -5593,6 +5596,8 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     txt = f"{n}/{den} ({pct:.1f}%)"
                     if pct > 50 and pct_other > 50:
                         return f"<span style='{VERDE_F2}'>{txt}</span>"
+                    if pct > 50:
+                        return f"<span style='background:#D9D9D9;color:#000;font-weight:900;padding:1px 6px;border-radius:4px'>{txt}</span>"
                     return txt
                 def bloque_f2(nombre, sX, sY):
                     nT, nL, nV = sX['T']['n'], sX['L']['n'], sX['V']['n']
