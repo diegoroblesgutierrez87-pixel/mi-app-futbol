@@ -3082,7 +3082,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                         _nom_txt = f" {_gol_n}" + (f" ({_ast_n})" if _ast_n and _ast_n.lower() not in ["nan","none",""] else "")
                                 _en_rango = (MIN_DESDE_PRED_FIX2 is None or mm >= MIN_DESDE_PRED_FIX2) and (MIN_HASTA_PRED_FIX2 is None or mm <= MIN_HASTA_PRED_FIX2)
                                 _hay_rango = (MIN_DESDE_PRED_FIX2 is not None or MIN_HASTA_PRED_FIX2 is not None)
-                                tag = f"<span style='color:{col};font-weight:900;background:#FFFF00;border:1px solid #000;border-radius:3px;padding:0 3px'>{mm}'{_nom_txt} ⭐</span>" if (_hay_rango and _en_rango) else f"<span style='color:{col};font-weight:900'>{mm}'{_nom_txt}</span>"
+                                tag = f"<span style='color:{col};font-weight:900;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px'>{mm}'{_nom_txt}</span>" if (_hay_rango and _en_rango) else f"<span style='color:{col};font-weight:900'>{mm}'{_nom_txt}</span>"
                                 if mm <= 45:
                                     mins_1p.append(tag)
                                 else:
