@@ -3034,11 +3034,11 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
 
                             if es_loc:
                                 _ch = "#00c800" if hg>0 else "#888"
-                                _ca = "#FFD1DC" if ag>0 else "#888"
+                                _ca = "#FF6B6B" if ag>0 else "#888"
                                 res_txt = f"[<span style='color:{_ch};font-weight:900'>{hg}</span>-<span style='color:{_ca};font-weight:900'>{ag}</span>]"
                                 letra = "G" if hg>ag else "E" if hg==ag else "P"
                             else:
-                                _ch = "#FFD1DC" if hg>0 else "#888"
+                                _ch = "#FF6B6B" if hg>0 else "#888"
                                 _ca = "#00c800" if ag>0 else "#888"
                                 res_txt = f"[<span style='color:{_ch};font-weight:900'>{hg}</span>-<span style='color:{_ca};font-weight:900'>{ag}</span>]"
                                 letra = "G" if ag>hg else "E" if ag==hg else "P"
@@ -3073,7 +3073,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                 if MIN_DESDE_PRED_FIX2 is not None and mm < MIN_DESDE_PRED_FIX2: continue
                                 if MIN_HASTA_PRED_FIX2 is not None and mm > MIN_HASTA_PRED_FIX2: continue
                                 es_mio = (normaliza(ev.get('team','')) == norm_eq_fix2)
-                                col = "#00c800" if es_mio else "#FFD1DC"
+                                col = "#00c800" if es_mio else "#FF6B6B"
                                 _nom_txt = ""
                                 if st.session_state.get("ver_goleadores_fix2","OFF") != "OFF":
                                     _gol_n = str(ev.get('goleador','') or '').strip()
@@ -3671,7 +3671,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                         else: base = f"{mm}'"
                                         emoji_gol = EMOJI_SEL if (is_home and hn==norm_eq_fix2) or (not is_home and an==norm_eq_fix2) else EMOJI_RIVAL
                                         es_fav_min = (is_home and hn==norm_eq_fix2) or (not is_home and an==norm_eq_fix2)
-                                        color_min = "#00ff00" if es_fav_min else "#FFD1DC"
+                                        color_min = "#00ff00" if es_fav_min else "#FF6B6B"
                                         txt_min = f"{base}"
                                         en_rango = (MIN_DESDE_PRED_FIX2 is None or mm >= MIN_DESDE_PRED_FIX2) and (MIN_HASTA_PRED_FIX2 is None or mm <= MIN_HASTA_PRED_FIX2)
                                         if '(x)' not in base:
@@ -3718,7 +3718,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                         else: base = f"{mm}'"
                                         emoji_gol = EMOJI_SEL if (is_home and hn==norm_eq_fix2) or (not is_home and an==norm_eq_fix2) else EMOJI_RIVAL
                                         es_fav_min2 = (is_home and hn==norm_eq_fix2) or (not is_home and an==norm_eq_fix2)
-                                        color_min2 = "#00ff00" if es_fav_min2 else "#FFD1DC"
+                                        color_min2 = "#00ff00" if es_fav_min2 else "#FF6B6B"
                                         txt_min = f"{base}"
                                         if filtro_act_fix2 and (MIN_DESDE_PRED_FIX2 is None or mm >= MIN_DESDE_PRED_FIX2) and (MIN_HASTA_PRED_FIX2 is None or mm <= MIN_HASTA_PRED_FIX2):
                                             txt_min = f"<span style='font-weight:900; color:{color_min2}; background:#444; border-radius:3px; padding:1px 4px;'>{txt_min}</span>"
