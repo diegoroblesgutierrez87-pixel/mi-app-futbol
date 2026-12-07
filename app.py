@@ -2309,10 +2309,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
     df_fix2 = df_europa_fix2
     eventos_fix2 = eventos_europa_fix2
 
-    if "show_partidos_fix2" not in st.session_state:
-        st.session_state.show_partidos_fix2 = False
-    if st.button("👁️ MOSTRAR / OCULTAR PARTIDOS FIX2", key="btn_toggle_partidos_fix2", use_container_width=True):
-        st.session_state.show_partidos_fix2 = not st.session_state.show_partidos_fix2
+    # BOTON MOSTRAR PARTIDOS FIX2 BORRADO - SOLO RESUMEN
 
     ligas_fut_all_fix2 = sorted(df_futuro_fix2['League_CSV'].dropna().unique().tolist())
     keywords_eu = ["Eliteserien","Eredivisie","Bundesliga","LaLiga","Premier","Serie A","Ligue","Pro League","First League Bulgaria","Super Lig","Ekstraklasa","Primeira Liga","K League","K LEAGUE","J1 League","J2 League","CSL","Chinese Super League","A-League","MLS","Brasileirao","Liga MX"]
@@ -3314,7 +3311,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 else:
                     max_j = int(pd.to_numeric(df_team_base_pred_fix2['Jornada'], errors='coerce').max()) if not df_team_base_pred_fix2.empty else 0
                     jornadas_fix2 = list(range(max_j, max(0, max_j-15), -1))
-                for j_fix2 in jornadas_fix2:
+                for j_fix2 in []:  # JORNADAS OFF - SOLO RESUMEN
                     if 'J_EQ' in df_team_fix2.columns and 'J_EQ' in df_team_base_pred_fix2.columns:
                         d_j_ok_fix2 = df_team_fix2[df_team_fix2['J_EQ']==j_fix2]
                     else:
