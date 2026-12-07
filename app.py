@@ -5489,32 +5489,39 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     up = str(equipo).upper().strip()
                     out = {}
                     def _fmt_jorn(d_sub, mask, up_x):
-                        # Jornadas jugadas en esa condicion, en orden
-                        # Si es Local: jornada_home, si es Visitante: jornada_away
-                        # Si no existen esas columnas, usa jornada_num
+                        def _num_j(v):
+                            # Acepta J1, j1, 1, 1.0
+                            try:
+                                if pd.isna(v):
+                                    return None
+                                s = str(v).strip().upper().replace("J", "").replace(".0", "")
+                                return int(float(s))
+                            except:
+                                return None
                         try:
                             if 'jornada_home' in d_sub.columns and 'jornada_away' in d_sub.columns:
-                                j_all = np.where(d_sub['HomeNorm'] == up_x, d_sub['jornada_home'], d_sub['jornada_away'])
+                                j_all_raw = np.where(d_sub['HomeNorm'] == up_x, d_sub['jornada_home'], d_sub['jornada_away'])
                             elif 'jornada_num' in d_sub.columns:
-                                j_all = d_sub['jornada_num'].values
+                                j_all_raw = d_sub['jornada_num'].values
                             else:
                                 return ""
                         except:
                             return ""
-                        try:
-                            j_all = [int(x) for x in j_all if pd.notna(x)]
-                        except:
-                            return ""
-                        j_all = sorted(set(j_all))
+                        j_all = sorted(set([x for x in [_num_j(v) for v in j_all_raw] if x is not None]))
                         if not j_all:
                             return ""
                         j_ok = set()
                         try:
                             m = np.array(mask, dtype=bool)
-                            j_m = np.where(d_sub['HomeNorm'] == up_x, d_sub['jornada_home'], d_sub['jornada_away']) if ('jornada_home' in d_sub.columns) else d_sub['jornada_num'].values
-                            for jj, mm in zip(j_m, m):
-                                if mm and pd.notna(jj):
-                                    j_ok.add(int(jj))
+                            if 'jornada_home' in d_sub.columns:
+                                j_m = np.where(d_sub['HomeNorm'] == up_x, d_sub['jornada_home'], d_sub['jornada_away'])
+                            else:
+                                j_m = d_sub['jornada_num'].values
+                            for jj_raw, mm in zip(j_m, m):
+                                if mm:
+                                    jj = _num_j(jj_raw)
+                                    if jj is not None:
+                                        j_ok.add(jj)
                         except:
                             pass
                         partes = []
