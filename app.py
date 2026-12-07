@@ -5252,13 +5252,12 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
         df_lc = df_cruce if liga_cruce_sel == "TODAS" else df_cruce[df_cruce['League'].astype(str) == liga_cruce_sel]
 
         equipos_cruce = sorted(pd.concat([df_lc['HomeTeam'], df_lc['AwayTeam']]).dropna().astype(str).unique().tolist())
-        c_ec1, c_ec2, c_ec3 = st.columns([2, 2, 1])
+        cond_cruce = "Todos"
+        c_ec1, c_ec2 = st.columns([2, 2])
         with c_ec1:
             eqA_cruce = st.selectbox("EQUIPO A (LOCAL)", ["-"] + equipos_cruce, key="eqA_cruce_v1")
         with c_ec2:
             eqB_cruce = st.selectbox("EQUIPO B (VISITANTE)", ["-"] + [e for e in equipos_cruce if e != eqA_cruce], key="eqB_cruce_v1")
-        with c_ec3:
-            cond_cruce = st.selectbox("CONDICIÓN", ["Todos", "Local", "Visitante"], key="cond_cruce_v1")
 
         # ---------- CALCULO ----------
         def stats_equipo(df_base, equipo):
