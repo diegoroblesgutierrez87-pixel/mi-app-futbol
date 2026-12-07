@@ -2828,7 +2828,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             if MIN_HASTA_PRED_FIX2 is not None and mm > MIN_HASTA_PRED_FIX2: continue
                             return True
                         return False
-                    df_filtrada_real_fix2 = df_team_fix2[df_team_fix2.apply(_tiene_min_eq, axis=1)] if not df_team_fix2.empty else df_team_fix2
+                    df_filtrada_real_fix2 = df_team_fix2
                     filt_fix2 = len(df_filtrada_real_fix2)
                 else:
                     df_filtrada_real_fix2 = df_team_fix2
@@ -3070,8 +3070,8 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                             htag_calc += 1
                                     except:
                                         pass
-                                if MIN_DESDE_PRED_FIX2 is not None and mm < MIN_DESDE_PRED_FIX2: continue
-                                if MIN_HASTA_PRED_FIX2 is not None and mm > MIN_HASTA_PRED_FIX2: continue
+                                pass
+                                pass
                                 es_mio = (normaliza(ev.get('team','')) == norm_eq_fix2)
                                 col = "#00c800" if es_mio else "#FF6B6B"
                                 _nom_txt = ""
@@ -3080,7 +3080,9 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                     _ast_n = str(ev.get('asistente','') or '').strip()
                                     if _gol_n and _gol_n.lower() not in ["nan","none",""]:
                                         _nom_txt = f" {_gol_n}" + (f" ({_ast_n})" if _ast_n and _ast_n.lower() not in ["nan","none",""] else "")
-                                tag = f"<span style='color:{col};font-weight:900'>{mm}'{_nom_txt}</span>"
+                                _en_rango = (MIN_DESDE_PRED_FIX2 is None or mm >= MIN_DESDE_PRED_FIX2) and (MIN_HASTA_PRED_FIX2 is None or mm <= MIN_HASTA_PRED_FIX2)
+                                _hay_rango = (MIN_DESDE_PRED_FIX2 is not None or MIN_HASTA_PRED_FIX2 is not None)
+                                tag = f"<span style='color:{col};font-weight:900;background:#FFFF00;border:1px solid #000;border-radius:3px;padding:0 3px'>{mm}'{_nom_txt} ⭐</span>" if (_hay_rango and _en_rango) else f"<span style='color:{col};font-weight:900'>{mm}'{_nom_txt}</span>"
                                 if mm <= 45:
                                     mins_1p.append(tag)
                                 else:
