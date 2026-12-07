@@ -5561,23 +5561,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     fL_btts = "🔥 " if es_A_btts and coin_btts else ""
                     fV_btts = "🔥 " if (not es_A_btts) and coin_btts else ""
                     h += "<div><b>BTTS SI:</b> Total " + bT + " | " + fL_btts + "Local " + bL + " | " + fV_btts + "Visitante " + bV + "</div>"
-                    h += f"<div>BTTS SI G/E/P: Totales: G {cell_f2(sX['T']['BTTS_G_n'], sX['T']['BTTS_n'], sX['T']['BTTS_G_pct'], sY['T']['BTTS_G_pct'])} / E {cell_f2(sX['T']['BTTS_E_n'], sX['T']['BTTS_n'], sX['T']['BTTS_E_pct'], sY['T']['BTTS_E_pct'])} / P {cell_f2(sX['T']['BTTS_P_n'], sX['T']['BTTS_n'], sX['T']['BTTS_P_pct'], sY['T']['BTTS_P_pct'])}</div>"
-                    h += f"<div>Local G {cell_f2(sX['L']['BTTS_G_n'], sX['L']['BTTS_n'], sX['L']['BTTS_G_pct'], sY['L']['BTTS_G_pct'])} / E {cell_f2(sX['L']['BTTS_E_n'], sX['L']['BTTS_n'], sX['L']['BTTS_E_pct'], sY['L']['BTTS_E_pct'])} / P {cell_f2(sX['L']['BTTS_P_n'], sX['L']['BTTS_n'], sX['L']['BTTS_P_pct'], sY['L']['BTTS_P_pct'])}</div>"
-                    gV = cell_f2(sX['V']['BTTS_G_n'],
-                        sX['V']['BTTS_n'],
-                        sX['V']['BTTS_G_pct'],
-                        sY['V']['BTTS_G_pct'])
-                    eV = cell_f2(sX['V']['BTTS_E_n'],
-                        sX['V']['BTTS_n'],
-                        sX['V']['BTTS_E_pct'],
-                        sY['V']['BTTS_E_pct'])
-                    pV = cell_f2(sX['V']['BTTS_P_n'],
-                        sX['V']['BTTS_n'],
-                        sX['V']['BTTS_P_pct'],
-                        sY['V']['BTTS_P_pct'])
-                    h += "<div>Visitante G "
-                    h += gV + " / E " + eV + " / P " + pV
-                    h += "</div>"
+                    # quitado BTTS SI G/E/P - no es pre-partido
                     # BTTS NO
                     bnT = cell_f2(nT - sX['T']['BTTS_n'], nT,
                         round(100 - sX['T']['BTTS_pct'], 1),
@@ -5594,8 +5578,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         ('HT 0,5', 'HT05_n', 'HT05_pct'),
                         ('Over 1,5', 'O15_n', 'O15_pct'),
                         ('Over 2,5', 'O25_n', 'O25_pct'),
-                        ('Over 3,5', 'O35_n', 'O35_pct'),
-                        ('Goles 2a parte 2+', 'G2P_n', 'G2P_pct')]:
+                        ('Over 3,5', 'O35_n', 'O35_pct')]:
                         cT = cell_f2(sX['T'][kn], nT,
                             sX['T'][kp], sY['T'][kp])
                         cL = cell_f2(sX['L'][kn], nL,
@@ -5623,23 +5606,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         round(100 - sX['V']['O25_pct'], 1),
                         round(100 - sY['V']['O25_pct'], 1))
                     h += "<div><b>Under 2,5:</b> Total " + uT + " | Local " + uL + " | Visitante " + uV + "</div>"
-                    # HT 0-0 -> Over 1,5 2a
-                    hT = cell_f2(sX['T']['HT00_O15_n'],
-                        sX['T']['HT00_n'],
-                        sX['T']['HT00_O15_pct'],
-                        sY['T']['HT00_O15_pct'],
-                        es_ht00=True)
-                    hL = cell_f2(sX['L']['HT00_O15_n'],
-                        sX['L']['HT00_n'],
-                        sX['L']['HT00_O15_pct'],
-                        sY['L']['HT00_O15_pct'],
-                        es_ht00=True)
-                    hV = cell_f2(sX['V']['HT00_O15_n'],
-                        sX['V']['HT00_n'],
-                        sX['V']['HT00_O15_pct'],
-                        sY['V']['HT00_O15_pct'],
-                        es_ht00=True)
-                    h += "<div><b>HT 0-0 -&gt; Over 1,5 2a:</b> Total " + hT + " | Local " + hL + " | Visitante " + hV + "</div>"
+                    # quitado HT 0-0 - no es pre-partido
                     h += "</div>"
                     return h
                 st.markdown(bloque_f2(eqA_cruce, sA_f2, sB_f2),
