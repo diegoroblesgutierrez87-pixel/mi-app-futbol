@@ -5214,10 +5214,15 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     return b
             return None
         dfs = []
-        p = _find("base_partidos.csv")
+        p = _find("base_partidos.parquet")
         if p:
-            try: dfs.append(pd.read_csv(p, on_bad_lines='skip'))
+            try: dfs.append(pd.read_parquet(p))
             except: pass
+        if not dfs:
+            p = _find("base_partidos.csv")
+            if p:
+                try: dfs.append(pd.read_csv(p, on_bad_lines='skip'))
+                except: pass
         if not dfs:
             return pd.DataFrame()
         df_all = pd.concat(dfs, ignore_index=True)
