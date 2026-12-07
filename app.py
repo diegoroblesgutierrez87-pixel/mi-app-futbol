@@ -5560,13 +5560,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         coin_btts = coin_btts and sY['L']['BTTS_pct'] > 50
                     fL_btts = "🔥 " if es_A_btts and coin_btts else ""
                     fV_btts = "🔥 " if (not es_A_btts) and coin_btts else ""
-                    h += "<div><b>BTTS SI:</b></div>"
-                    h += "<div style='padding-left:14px'>"
-                    h += "Total " + bT + "</div>"
-                    h += "<div style='padding-left:14px'>"
-                    h += fL_btts + "Local " + bL + "</div>"
-                    h += "<div style='padding-left:14px'>"
-                    h += fV_btts + "Visitante " + bV + "</div>"
+                    h += "<div><b>BTTS SI:</b> Total " + bT + " | " + fL_btts + "Local " + bL + " | " + fV_btts + "Visitante " + bV + "</div>"
                     h += f"<div>BTTS SI G/E/P: Totales: G {cell_f2(sX['T']['BTTS_G_n'], sX['T']['BTTS_n'], sX['T']['BTTS_G_pct'], sY['T']['BTTS_G_pct'])} / E {cell_f2(sX['T']['BTTS_E_n'], sX['T']['BTTS_n'], sX['T']['BTTS_E_pct'], sY['T']['BTTS_E_pct'])} / P {cell_f2(sX['T']['BTTS_P_n'], sX['T']['BTTS_n'], sX['T']['BTTS_P_pct'], sY['T']['BTTS_P_pct'])}</div>"
                     h += f"<div>Local G {cell_f2(sX['L']['BTTS_G_n'], sX['L']['BTTS_n'], sX['L']['BTTS_G_pct'], sY['L']['BTTS_G_pct'])} / E {cell_f2(sX['L']['BTTS_E_n'], sX['L']['BTTS_n'], sX['L']['BTTS_E_pct'], sY['L']['BTTS_E_pct'])} / P {cell_f2(sX['L']['BTTS_P_n'], sX['L']['BTTS_n'], sX['L']['BTTS_P_pct'], sY['L']['BTTS_P_pct'])}</div>"
                     gV = cell_f2(sX['V']['BTTS_G_n'],
@@ -5594,13 +5588,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     bnV = cell_f2(nV - sX['V']['BTTS_n'], nV,
                         round(100 - sX['V']['BTTS_pct'], 1),
                         round(100 - sY['V']['BTTS_pct'], 1))
-                    h += "<div><b>BTTS NO:</b></div>"
-                    h += "<div style='padding-left:14px'>"
-                    h += "Total " + bnT + "</div>"
-                    h += "<div style='padding-left:14px'>"
-                    h += "Local " + bnL + "</div>"
-                    h += "<div style='padding-left:14px'>"
-                    h += "Visitante " + bnV + "</div>"
+                    h += "<div><b>BTTS NO:</b> Total " + bnT + " | Local " + bnL + " | Visitante " + bnV + "</div>"
                     # HT 0,5 / Overs / Under 2,5 / Goles 2P
                     for label, kn, kp in [
                         ('HT 0,5', 'HT05_n', 'HT05_pct'),
@@ -5623,13 +5611,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             coin = coin and sY['L'][kp] > 50
                         fL = "🔥 " if es_A and coin else ""
                         fV = "🔥 " if (not es_A) and coin else ""
-                        h += "<div><b>" + label + ":</b></div>"
-                        h += "<div style='padding-left:14px'>"
-                        h += "Total " + cT + "</div>"
-                        h += "<div style='padding-left:14px'>"
-                        h += fL + "Local " + cL + "</div>"
-                        h += "<div style='padding-left:14px'>"
-                        h += fV + "Visitante " + cV + "</div>"
+                        h += "<div><b>" + label + ":</b> Total " + cT + " | " + fL + "Local " + cL + " | " + fV + "Visitante " + cV + "</div>"
                     # Under 2,5 = resto de Over 2,5
                     uT = cell_f2(nT - sX['T']['O25_n'], nT,
                         round(100 - sX['T']['O25_pct'], 1),
@@ -5640,13 +5622,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     uV = cell_f2(nV - sX['V']['O25_n'], nV,
                         round(100 - sX['V']['O25_pct'], 1),
                         round(100 - sY['V']['O25_pct'], 1))
-                    h += "<div><b>Under 2,5:</b></div>"
-                    h += "<div style='padding-left:14px'>"
-                    h += "Total " + uT + "</div>"
-                    h += "<div style='padding-left:14px'>"
-                    h += "Local " + uL + "</div>"
-                    h += "<div style='padding-left:14px'>"
-                    h += "Visitante " + uV + "</div>"
+                    h += "<div><b>Under 2,5:</b> Total " + uT + " | Local " + uL + " | Visitante " + uV + "</div>"
                     # HT 0-0 -> Over 1,5 2a
                     hT = cell_f2(sX['T']['HT00_O15_n'],
                         sX['T']['HT00_n'],
@@ -5663,13 +5639,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         sX['V']['HT00_O15_pct'],
                         sY['V']['HT00_O15_pct'],
                         es_ht00=True)
-                    h += "<div><b>HT 0-0 -&gt; Over 1,5 2a:</b></div>"
-                    h += "<div style='padding-left:14px'>"
-                    h += "Total " + hT + "</div>"
-                    h += "<div style='padding-left:14px'>"
-                    h += "Local " + hL + "</div>"
-                    h += "<div style='padding-left:14px'>"
-                    h += "Visitante " + hV + "</div>"
+                    h += "<div><b>HT 0-0 -&gt; Over 1,5 2a:</b> Total " + hT + " | Local " + hL + " | Visitante " + hV + "</div>"
                     h += "</div>"
                     return h
                 st.markdown(bloque_f2(eqA_cruce, sA_f2, sB_f2),
