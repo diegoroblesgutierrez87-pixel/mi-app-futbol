@@ -5534,7 +5534,27 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     h += f"<div>{fire_f2(sX['T']['BTTS_pct'])}BTTS SI: Total {cell_f2(sX['T']['BTTS_n'], nT, sX['T']['BTTS_pct'], sY['T']['BTTS_pct'])} | Local {cell_f2(sX['L']['BTTS_n'], nL, sX['L']['BTTS_pct'], sY['L']['BTTS_pct'])} | Visitante {cell_f2(sX['V']['BTTS_n'], nV, sX['V']['BTTS_pct'], sY['V']['BTTS_pct'])}</div>"
                     h += f"<div>BTTS SI G/E/P: Totales: G {cell_f2(sX['T']['BTTS_G_n'], sX['T']['BTTS_n'], sX['T']['BTTS_G_pct'], sY['T']['BTTS_G_pct'])} / E {cell_f2(sX['T']['BTTS_E_n'], sX['T']['BTTS_n'], sX['T']['BTTS_E_pct'], sY['T']['BTTS_E_pct'])} / P {cell_f2(sX['T']['BTTS_P_n'], sX['T']['BTTS_n'], sX['T']['BTTS_P_pct'], sY['T']['BTTS_P_pct'])}</div>"
                     h += f"<div>Local G {cell_f2(sX['L']['BTTS_G_n'], sX['L']['BTTS_n'], sX['L']['BTTS_G_pct'], sY['L']['BTTS_G_pct'])} / E {cell_f2(sX['L']['BTTS_E_n'], sX['L']['BTTS_n'], sX['L']['BTTS_E_pct'], sY['L']['BTTS_E_pct'])} / P {cell_f2(sX['L']['BTTS_P_n'], sX['L']['BTTS_n'], sX['L']['BTTS_P_pct'], sY['L']['BTTS_P_pct'])}</div>"
-                    h += f"<div>Visitante G {cell
+                    gV = cell_f2(sX['V']['BTTS_G_n'],
+                        sX['V']['BTTS_n'],
+                        sX['V']['BTTS_G_pct'],
+                        sY['V']['BTTS_G_pct'])
+                    eV = cell_f2(sX['V']['BTTS_E_n'],
+                        sX['V']['BTTS_n'],
+                        sX['V']['BTTS_E_pct'],
+                        sY['V']['BTTS_E_pct'])
+                    pV = cell_f2(sX['V']['BTTS_P_n'],
+                        sX['V']['BTTS_n'],
+                        sX['V']['BTTS_P_pct'],
+                        sY['V']['BTTS_P_pct'])
+                    h += "<div>Visitante G "
+                    h += gV + " / E " + eV + " / P " + pV
+                    h += "</div>"
+                    h += "</div>"
+                    return h
+                st.markdown(bloque_f2(eqA_cruce, sA_f2, sB_f2),
+                    unsafe_allow_html=True)
+                st.markdown(bloque_f2(eqB_cruce, sB_f2, sA_f2),
+                    unsafe_allow_html=True)
                 import html as _html_cruce, streamlit.components.v1 as _comp_cruce
                 txt_cruce = f"CRUCE {eqA_cruce} vs {eqB_cruce} | Liga={liga_cruce_sel} | Cond={cond_cruce}\n"
                 txt_cruce += f"{eqA_cruce}: {sA['n']} pj ({sA['n_local']}L/{sA['n_visit']}V) G {sA['G_%']}% E {sA['E_%']}% P {sA['P_%']}% | BTTS SI {sA['BTTS_SI_%']}% | Over 1.5 {sA['Over15_%']}% Over 2.5 {sA['Over25_%']}% Over 3.5 {sA['Over35_%']}% | HT Over 0.5 {sA['HT_Over05_%']}% HT G/E/P {sA['HT_G_%']}/{sA['HT_E_%']}/{sA['HT_P_%']}% | 2P 2+ {sA['Goles2P_2+_%']}% | HT0-0->Over1.5 2P {sA['HT00_Over15_2P_%']}% ({sA['HT00_n']}) | Corners {sA['Corners_tot_avg']} Amarillas {sA['Amarillas_tot_avg']} TirosPuerta {sA['TirosPuerta_tot_avg']} Tiros {sA['Tiros_tot_avg']} Faltas {sA['Faltas_tot_avg']}\n"
