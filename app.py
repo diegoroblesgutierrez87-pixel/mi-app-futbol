@@ -5542,13 +5542,23 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         sX['L']['BTTS_pct'], sY['L']['BTTS_pct'])
                     bV = cell_f2(sX['V']['BTTS_n'], nV,
                         sX['V']['BTTS_pct'], sY['V']['BTTS_pct'])
+                    # Fuego cruce: A Local + B Visitante
+                    es_A_btts = (nombre == eqA_cruce)
+                    if es_A_btts:
+                        coin_btts = sX['L']['BTTS_pct'] > 50
+                        coin_btts = coin_btts and sY['V']['BTTS_pct'] > 50
+                    else:
+                        coin_btts = sX['V']['BTTS_pct'] > 50
+                        coin_btts = coin_btts and sY['L']['BTTS_pct'] > 50
+                    fL_btts = "🔥 " if es_A_btts and coin_btts else ""
+                    fV_btts = "🔥 " if (not es_A_btts) and coin_btts else ""
                     h += "<div><b>BTTS SI:</b></div>"
                     h += "<div style='padding-left:14px'>"
                     h += "Total " + bT + "</div>"
                     h += "<div style='padding-left:14px'>"
-                    h += "Local " + bL + "</div>"
+                    h += fL_btts + "Local " + bL + "</div>"
                     h += "<div style='padding-left:14px'>"
-                    h += "Visitante " + bV + "</div>"
+                    h += fV_btts + "Visitante " + bV + "</div>"
                     h += f"<div>BTTS SI G/E/P: Totales: G {cell_f2(sX['T']['BTTS_G_n'], sX['T']['BTTS_n'], sX['T']['BTTS_G_pct'], sY['T']['BTTS_G_pct'])} / E {cell_f2(sX['T']['BTTS_E_n'], sX['T']['BTTS_n'], sX['T']['BTTS_E_pct'], sY['T']['BTTS_E_pct'])} / P {cell_f2(sX['T']['BTTS_P_n'], sX['T']['BTTS_n'], sX['T']['BTTS_P_pct'], sY['T']['BTTS_P_pct'])}</div>"
                     h += f"<div>Local G {cell_f2(sX['L']['BTTS_G_n'], sX['L']['BTTS_n'], sX['L']['BTTS_G_pct'], sY['L']['BTTS_G_pct'])} / E {cell_f2(sX['L']['BTTS_E_n'], sX['L']['BTTS_n'], sX['L']['BTTS_E_pct'], sY['L']['BTTS_E_pct'])} / P {cell_f2(sX['L']['BTTS_P_n'], sX['L']['BTTS_n'], sX['L']['BTTS_P_pct'], sY['L']['BTTS_P_pct'])}</div>"
                     gV = cell_f2(sX['V']['BTTS_G_n'],
@@ -5596,13 +5606,22 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             sX['L'][kp], sY['L'][kp])
                         cV = cell_f2(sX['V'][kn], nV,
                             sX['V'][kp], sY['V'][kp])
+                        es_A = (nombre == eqA_cruce)
+                        if es_A:
+                            coin = sX['L'][kp] > 50
+                            coin = coin and sY['V'][kp] > 50
+                        else:
+                            coin = sX['V'][kp] > 50
+                            coin = coin and sY['L'][kp] > 50
+                        fL = "🔥 " if es_A and coin else ""
+                        fV = "🔥 " if (not es_A) and coin else ""
                         h += "<div><b>" + label + ":</b></div>"
                         h += "<div style='padding-left:14px'>"
                         h += "Total " + cT + "</div>"
                         h += "<div style='padding-left:14px'>"
-                        h += "Local " + cL + "</div>"
+                        h += fL + "Local " + cL + "</div>"
                         h += "<div style='padding-left:14px'>"
-                        h += "Visitante " + cV + "</div>"
+                        h += fV + "Visitante " + cV + "</div>"
                     # Under 2,5 = resto de Over 2,5
                     uT = cell_f2(nT - sX['T']['O25_n'], nT,
                         round(100 - sX['T']['O25_pct'], 1),
