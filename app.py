@@ -5480,7 +5480,8 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 <div style='font-size:9px;color:#666;margin-top:4px'>G/E/P en la fila G/E/P muestra solo Ganas de cada equipo (ver % arriba para E y P). Corners/Amarillas/Tiros/Faltas: total = suma de los 2 equipos del partido, propio = solo el equipo seleccionado. Under = 100 - Over en totales.</div>
                 </div>
                 """
-                st.markdown(html_cruce, unsafe_allow_html=True)
+                with st.expander("📊 MOSTRAR / OCULTAR TABLA COMPARATIVA", expanded=False):
+                    st.markdown(html_cruce, unsafe_allow_html=True)
 
                 # ================= FIX2 VERDE DENTRO DE CRUCE =================
                 # Usa df_lc completo, no el cond_cruce, para sacar Total/Local/Visitante reales
