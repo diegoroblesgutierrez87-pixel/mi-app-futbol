@@ -5561,6 +5561,83 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     h += "<div>Visitante G "
                     h += gV + " / E " + eV + " / P " + pV
                     h += "</div>"
+                    # BTTS NO
+                    bnT = cell_f2(nT - sX['T']['BTTS_n'], nT,
+                        round(100 - sX['T']['BTTS_pct'], 1),
+                        round(100 - sY['T']['BTTS_pct'], 1))
+                    bnL = cell_f2(nL - sX['L']['BTTS_n'], nL,
+                        round(100 - sX['L']['BTTS_pct'], 1),
+                        round(100 - sY['L']['BTTS_pct'], 1))
+                    bnV = cell_f2(nV - sX['V']['BTTS_n'], nV,
+                        round(100 - sX['V']['BTTS_pct'], 1),
+                        round(100 - sY['V']['BTTS_pct'], 1))
+                    h += "<div><b>BTTS NO:</b></div>"
+                    h += "<div style='padding-left:14px'>"
+                    h += "Total " + bnT + "</div>"
+                    h += "<div style='padding-left:14px'>"
+                    h += "Local " + bnL + "</div>"
+                    h += "<div style='padding-left:14px'>"
+                    h += "Visitante " + bnV + "</div>"
+                    # HT 0,5 / Overs / Under 2,5 / Goles 2P
+                    for label, kn, kp in [
+                        ('HT 0,5', 'HT05_n', 'HT05_pct'),
+                        ('Over 1,5', 'O15_n', 'O15_pct'),
+                        ('Over 2,5', 'O25_n', 'O25_pct'),
+                        ('Over 3,5', 'O35_n', 'O35_pct'),
+                        ('Goles 2a parte 2+', 'G2P_n', 'G2P_pct')]:
+                        cT = cell_f2(sX['T'][kn], nT,
+                            sX['T'][kp], sY['T'][kp])
+                        cL = cell_f2(sX['L'][kn], nL,
+                            sX['L'][kp], sY['L'][kp])
+                        cV = cell_f2(sX['V'][kn], nV,
+                            sX['V'][kp], sY['V'][kp])
+                        h += "<div><b>" + label + ":</b></div>"
+                        h += "<div style='padding-left:14px'>"
+                        h += "Total " + cT + "</div>"
+                        h += "<div style='padding-left:14px'>"
+                        h += "Local " + cL + "</div>"
+                        h += "<div style='padding-left:14px'>"
+                        h += "Visitante " + cV + "</div>"
+                    # Under 2,5 = resto de Over 2,5
+                    uT = cell_f2(nT - sX['T']['O25_n'], nT,
+                        round(100 - sX['T']['O25_pct'], 1),
+                        round(100 - sY['T']['O25_pct'], 1))
+                    uL = cell_f2(nL - sX['L']['O25_n'], nL,
+                        round(100 - sX['L']['O25_pct'], 1),
+                        round(100 - sY['L']['O25_pct'], 1))
+                    uV = cell_f2(nV - sX['V']['O25_n'], nV,
+                        round(100 - sX['V']['O25_pct'], 1),
+                        round(100 - sY['V']['O25_pct'], 1))
+                    h += "<div><b>Under 2,5:</b></div>"
+                    h += "<div style='padding-left:14px'>"
+                    h += "Total " + uT + "</div>"
+                    h += "<div style='padding-left:14px'>"
+                    h += "Local " + uL + "</div>"
+                    h += "<div style='padding-left:14px'>"
+                    h += "Visitante " + uV + "</div>"
+                    # HT 0-0 -> Over 1,5 2a
+                    hT = cell_f2(sX['T']['HT00_O15_n'],
+                        sX['T']['HT00_n'],
+                        sX['T']['HT00_O15_pct'],
+                        sY['T']['HT00_O15_pct'],
+                        es_ht00=True)
+                    hL = cell_f2(sX['L']['HT00_O15_n'],
+                        sX['L']['HT00_n'],
+                        sX['L']['HT00_O15_pct'],
+                        sY['L']['HT00_O15_pct'],
+                        es_ht00=True)
+                    hV = cell_f2(sX['V']['HT00_O15_n'],
+                        sX['V']['HT00_n'],
+                        sX['V']['HT00_O15_pct'],
+                        sY['V']['HT00_O15_pct'],
+                        es_ht00=True)
+                    h += "<div><b>HT 0-0 -&gt; Over 1,5 2a:</b></div>"
+                    h += "<div style='padding-left:14px'>"
+                    h += "Total " + hT + "</div>"
+                    h += "<div style='padding-left:14px'>"
+                    h += "Local " + hL + "</div>"
+                    h += "<div style='padding-left:14px'>"
+                    h += "Visitante " + hV + "</div>"
                     h += "</div>"
                     return h
                 st.markdown(bloque_f2(eqA_cruce, sA_f2, sB_f2),
