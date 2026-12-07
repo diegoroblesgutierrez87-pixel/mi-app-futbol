@@ -4168,17 +4168,27 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
                         _col_hthg = "#888"
                         _col_htag = "#D0D0D0" if htag>0 else "#888"
                         ht_gris = f"<span style='color:#888'>[</span><span style='color:{_col_hthg};font-weight:900'>{hthg}</span><span style='color:#888'>-</span><span style='color:{_col_htag};font-weight:900'>{htag}</span><span style='color:#888'>]</span>"
+                    try:
+                        _hr_j = int(float(rr.get('HR', 0) or 0))
+                    except:
+                        _hr_j = 0
+                    try:
+                        _ar_j = int(float(rr.get('AR', 0) or 0))
+                    except:
+                        _ar_j = 0
+                    _roja_h_j = f"<span style='color:#ff0000;font-weight:900'> ({_hr_j})</span>" if _hr_j > 0 else ""
+                    _roja_a_j = f"<span style='color:#ff0000;font-weight:900'> ({_ar_j})</span>" if _ar_j > 0 else ""
                     if es_loc:
-                        h_txt=f"{pos_h_html}<span style='color:#FFFFFF;font-weight:900;'>{h_team}</span>"
-                        a_txt=f"<span style='color:#888888;font-weight:700'>{a_team}</span>{pos_a_html}"
+                        h_txt=f"{pos_h_html}<span style='color:#FFFFFF;font-weight:900;'>{h_team}</span>{_roja_h_j}"
+                        a_txt=f"<span style='color:#888888;font-weight:700'>{a_team}</span>{_roja_a_j}{pos_a_html}"
                         _c_h = "#00c800" if hg>0 else "#888"
                         _c_a = "#ff2a2a" if ag>0 else "#888"
                         res_txt=f"[<span style='color:{_c_h};font-weight:900'>{hg}</span>-<span style='color:{_c_a};font-weight:900'>{ag}</span>] {ht_gris}"
                         teams_txt=f"{h_txt} <span style='color:#888'>vs</span> {a_txt}"
                         letra="G" if hg>ag else "E" if hg==ag else "P"
                     else:
-                        h_txt=f"{pos_h_html}<span style='color:#888888;font-weight:700'>{h_team}</span>"
-                        a_txt=f"<span style='color:#FFFFFF;font-weight:900;'>{a_team}</span>{pos_a_html}"
+                        h_txt=f"{pos_h_html}<span style='color:#888888;font-weight:700'>{h_team}</span>{_roja_h_j}"
+                        a_txt=f"<span style='color:#FFFFFF;font-weight:900;'>{a_team}</span>{_roja_a_j}{pos_a_html}"
                         _c_h = "#ff2a2a" if hg>0 else "#888"
                         _c_a = "#00c800" if ag>0 else "#888"
                         res_txt=f"[<span style='color:{_c_h};font-weight:900'>{hg}</span>-<span style='color:{_c_a};font-weight:900'>{ag}</span>] {ht_gris}"
