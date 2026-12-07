@@ -5535,7 +5535,67 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 def bloque_f2(nombre, sX, sY):
                     nT, nL, nV = sX['T']['n'], sX['L']['n'], sX['V']['n']
                     h = f"<div style='font-family:monospace;font-size:12px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.9'>"
-                    h += f"<div style='font-weight:900;font-size:13px'>{nombre} {nT}/{nT} FIX2 [Local:{nL}/{nL} Visitante:{nV}/{nV}]</div>"
+                    # Coincidencias cruce para esta cabecera
+                    # Si es A: su Local vs Visitante del rival
+                    # Si es B: su Visitante vs Local del rival
+                    es_A_head = (nombre == eqA_cruce)
+                    lista_coin = [
+                        ('BTTS_pct', 100 - 0),
+                        ('HT05_pct', 0),
+                        ('O15_pct', 0),
+                        ('O25_pct', 0),
+                        ('O35_pct', 0),
+                        ('G2P_pct', 0),
+                    ]
+                    n_coin = 0
+                    n_tot_coin = 8
+                    # BTTS SI
+                    if es_A_head:
+                        if sX['L']['BTTS_pct'] > 50:
+                            if sY['V']['BTTS_pct'] > 50:
+                                n_coin = n_coin + 1
+                    else:
+                        if sX['V']['BTTS_pct'] > 50:
+                            if sY['L']['BTTS_pct'] > 50:
+                                n_coin = n_coin + 1
+                    # BTTS NO = 100 - BTTS SI
+                    if es_A_head:
+                        if 100 - sX['L']['BTTS_pct'] > 50:
+                            if 100 - sY['V']['BTTS_pct'] > 50:
+                                n_coin = n_coin + 1
+                    else:
+                        if 100 - sX['V']['BTTS_pct'] > 50:
+                            if 100 - sY['L']['BTTS_pct'] > 50:
+                                n_coin = n_coin + 1
+                    # HT / Overs / Goles 2P / Unders
+                    for kp_c in ['HT05_pct', 'O15_pct',
+                        'O25_pct', 'O35_pct', 'G2P_pct']:
+                        if es_A_head:
+                            a_c = sX['L'][kp_c]
+                            b_c = sY['V'][kp_c]
+                        else:
+                            a_c = sX['V'][kp_c]
+                            b_c = sY['L'][kp_c]
+                        if a_c > 50 and b_c > 50:
+                            n_coin = n_coin + 1
+                    # Under 2,5
+                    if es_A_head:
+                        a_u = 100 - sX['L']['O25_pct']
+                        b_u = 100 - sY['V']['O25_pct']
+                    else:
+                        a_u = 100 - sX['V']['O25_pct']
+                        b_u = 100 - sY['L']['O25_pct']
+                    if a_u > 50 and b_u > 50:
+                        n_coin = n_coin + 1
+                    pct_coin = round(n_coin / n_tot_coin * 100, 1)
+                    h += "<div style='font-weight:900;"
+                    h += "font-size:13px'>"
+                    h += nombre + " " + str(nT) + " pj FIX2 "
+                    h += "[Local:" + str(nL) + " pj "
+                    h += "Visitante:" + str(nV) + " pj] "
+                    h += "| Coincidencias Cruce: "
+                    h += str(n_coin) + "/" + str(n_tot_coin)
+                    h += " (" + str(pct_coin) + "%)</div>"
                     bT = cell_f2(sX['T']['BTTS_n'], nT,
                         sX['T']['BTTS_pct'], sY['T']['BTTS_pct'])
                     bL = cell_f2(sX['L']['BTTS_n'], nL,
