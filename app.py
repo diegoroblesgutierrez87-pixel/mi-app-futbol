@@ -5512,24 +5512,28 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         j_all = sorted(set([x for x in [_num_j(v) for v in j_all_raw] if x is not None]))
                         if not j_all:
                             return ""
-                        j_ok = set()
+                        j_ok = {}
                         try:
                             m = np.array(mask, dtype=bool)
                             if 'jornada_home' in d_sub.columns:
                                 j_m = np.where(d_sub['HomeNorm'] == up_x, d_sub['jornada_home'], d_sub['jornada_away'])
                             else:
                                 j_m = d_sub['jornada_num'].values
-                            for jj_raw, mm in zip(j_m, m):
+                            for i, (jj_raw, mm) in enumerate(zip(j_m, m)):
                                 if mm:
                                     jj = _num_j(jj_raw)
                                     if jj is not None:
-                                        j_ok.add(jj)
+                                        row = d_sub.iloc[i]
+                                        es_loc = str(row['HomeNorm']).upper().strip() == up_x
+                                        gf = int(row['FTHG']) if es_loc else int(row['FTAG'])
+                                        gc = int(row['FTAG']) if es_loc else int(row['FTHG'])
+                                        j_ok[jj] = f"{gf}-{gc}"
                         except:
                             pass
                         partes = []
                         for jj in j_all:
                             if jj in j_ok:
-                                partes.append(f"J{jj}")
+                                partes.append(f"J{jj}({j_ok[jj]})")
                             else:
                                 partes.append("_")
                         return ", ".join(partes)
