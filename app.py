@@ -5576,6 +5576,9 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                     'HT00_n': n_ht00, 'HT00_O15_n': n_ht00_over, 'HT00_O15_pct': round(n_ht00_over/n_ht00*100, 1) if n_ht00 else 0.0}
                         # Jornadas que cumplen, por condicion
                         # BTTS / HT / Overs / Under - ya vienen con el hueco "_" donde no cumple
+                        out[tag]['J_G'] = _fmt_jorn(d, (GF_GEP > GC_GEP), up)
+                        out[tag]['J_E'] = _fmt_jorn(d, (GF_GEP == GC_GEP), up)
+                        out[tag]['J_P'] = _fmt_jorn(d, (GF_GEP < GC_GEP), up)
                         out[tag]['J_BTTS'] = _fmt_jorn(d, BTTS, up)
                         out[tag]['J_BTTS_NO'] = _fmt_jorn(d, ~BTTS, up)
                         out[tag]['J_HT05'] = _fmt_jorn(d, (TOT_HT > 0.5), up)
@@ -5640,6 +5643,12 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     h += "<div style='border-bottom:1px solid #D9D9D9;padding-bottom:3px;margin-bottom:3px'><b>G/E/P:</b> Total G " + cell_f2(sX['T']['G_n'], nT, sX['T']['G_pct'], sY['T']['G_pct']) + " / E " + cell_f2(sX['T']['E_n'], nT, sX['T']['E_pct'], sY['T']['E_pct']) + " / P " + cell_f2(sX['T']['P_n'], nT, sX['T']['P_pct'], sY['T']['P_pct']) + "</div>"
                     h += "<div style='padding-left:14px'>Local " + fL_G + "G " + cell_f2(sX['L']['G_n'], nL, sX['L']['G_pct'], sY['L']['G_pct']) + " / " + fL_E + "E " + cell_f2(sX['L']['E_n'], nL, sX['L']['E_pct'], sY['L']['E_pct']) + " / " + fL_P + "P " + cell_f2(sX['L']['P_n'], nL, sX['L']['P_pct'], sY['L']['P_pct']) + "</div>"
                     h += "<div style='padding-left:14px'>Visitante " + fV_G + "G " + cell_f2(sX['V']['G_n'], nV, sX['V']['G_pct'], sY['V']['G_pct']) + " / " + fV_E + "E " + cell_f2(sX['V']['E_n'], nV, sX['V']['E_pct'], sY['V']['E_pct']) + " / " + fV_P + "P " + cell_f2(sX['V']['P_n'], nV, sX['V']['P_pct'], sY['V']['P_pct']) + "</div>"
+                    h += "<div style='padding-left:14px;font-size:11px;color:#444'>Local G: " + sX['L'].get('J_G', '') + "</div>"
+                    h += "<div style='padding-left:14px;font-size:11px;color:#444'>Local E: " + sX['L'].get('J_E', '') + "</div>"
+                    h += "<div style='padding-left:14px;font-size:11px;color:#444'>Local P: " + sX['L'].get('J_P', '') + "</div>"
+                    h += "<div style='padding-left:14px;font-size:11px;color:#444'>Visitante G: " + sX['V'].get('J_G', '') + "</div>"
+                    h += "<div style='padding-left:14px;font-size:11px;color:#444'>Visitante E: " + sX['V'].get('J_E', '') + "</div>"
+                    h += "<div style='padding-left:14px;font-size:11px;color:#444'>Visitante P: " + sX['V'].get('J_P', '') + "</div>"
                     h += "<hr style='border:none;border-top:1px solid #000;margin:6px 0'>"
                     h += "<div><b>BTTS SI:</b> Total " + bT + " | " + fL_btts + "Local " + bL + " | " + fV_btts + "Visitante " + bV + "</div>"
                     h += "<div style='padding-left:14px;font-size:11px;color:#444'>Local: " + sX['L'].get('J_BTTS', '') + "</div>"
@@ -5685,6 +5694,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         kj = mapa_j.get(kp, '')
                         if kj:
                             h += "<div style='padding-left:14px;font-size:11px;color:#444'>Local: " + sX['L'].get(kj, '') + "</div>"
+                            h += "<div style='padding-left:14px;font-size:11px;color:#444'>Visitante: " + sX['V'].get(kj, '') + "</div>"
                     h += "<div style='padding-left:14px;font-size:11px;color:#444'>Visitante: " + sX['V'].get('J_U25', '') + "</div>"
                     # Under 2,5 = resto de Over 2,5
                     uT = cell_f2(nT - sX['T']['O25_n'], nT,
