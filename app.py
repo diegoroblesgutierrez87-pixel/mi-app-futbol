@@ -5265,3 +5265,316 @@ with st.expander("BUSCAR % STATS", expanded=False):
                 st.markdown(f"<div style='font-family:monospace;font-weight:900;background:#0A2342;color:#fff;padding:4px 6px'>{_met} {_cond} >= {_pct_min}% ({len(_rows)} equipos)</div>", unsafe_allow_html=True)
                 for _pct2, _eq2, _lg2, _s2, _t2 in _rows[:100]:
                     st.markdown(f"<div style='font-family:monospace;font-size:11px;padding:3px 6px;border-bottom:1px solid #ddd'>{_eq2} - {_lg2} | {_met} {_cond} {_pct2:.1f}% ({_s2}/{_t2})</div>", unsafe_allow_html=True)
+                    
+                    
+                    ######################################
+                    ###################################
+                    ############
+                    ##################
+                    ###############
+                    ###############
+                    ##########################
+                    ###########################
+                    # ================= BLOQUE CRUCE ESTATS EQUIPOS =================
+# TAG: [CRUCE-ESTATS-EQUIPOS-V1]
+with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
+    import pathlib
+
+    @st.cache_data(show_spinner=False)
+    def cargar_base_cruce():
+        def _find(name):
+            for b in [pathlib.Path(name), pathlib.Path(__file__).parent.resolve() / name, pathlib.Path("/mnt/data") / name]:
+                if b.exists():
+                    return b
+            return None
+        dfs = []
+        for nm in ["base_partidos_europa.parquet", "base_partidos_resto.parquet"]:
+            p = _find(nm)
+            if p:
+                try: dfs.append(pd.read_parquet(p))
+                except: pass
+        if not dfs:
+            p = _find("base_partidos.csv")
+            if p:
+                try: dfs.append(pd.read_csv(p, on_bad_lines='skip'))
+                except: pass
+        if not dfs:
+            return pd.DataFrame()
+        df_all = pd.concat(dfs, ignore_index=True)
+        if 'fixture_id' in df_all.columns:
+            df_all = df_all.drop_duplicates(subset=['fixture_id'], keep='last')
+        # Normalizar numericos una sola vez
+        for c in ['FTHG','FTAG','HTHG','HTAG','HC','AC','HY','AY','HST','AST','HS','AS','HF','AF','HR','AR']:
+            if c in df_all.columns:
+                df_all[c] = pd.to_numeric(df_all[c], errors='coerce').fillna(0)
+            else:
+                df_all[c] = 0
+        df_all['HomeNorm'] = df_all['HomeTeam'].astype(str).str.upper().str.strip()
+        df_all['AwayNorm'] = df_all['AwayTeam'].astype(str).str.upper().str.strip()
+        df_all['Date'] = pd.to_datetime(df_all['Date'], dayfirst=True, errors='coerce')
+        return df_all
+
+    df_cruce = cargar_base_cruce()
+
+    if df_cruce.empty:
+        st.caption("Sin base de partidos")
+    else:
+        # ---------- SELECTORES ----------
+        ligas_cruce = ["TODAS"] + sorted(df_cruce['League'].dropna().astype(str).unique().tolist())
+        c_lc1, c_lc2 = st.columns([1, 1])
+        with c_lc1:
+            liga_cruce_sel = st.selectbox("LIGA CRUCE", ligas_cruce, key="liga_cruce_v1")
+        df_lc = df_cruce if liga_cruce_sel == "TODAS" else df_cruce[df_cruce['League'].astype(str) == liga_cruce_sel]
+
+        equipos_cruce = sorted(pd.concat([df_lc['HomeTeam'], df_lc['AwayTeam']]).dropna().astype(str).unique().tolist())
+        c_ec1, c_ec2, c_ec3 = st.columns([2, 2, 1])
+        with c_ec1:
+            eqA_cruce = st.selectbox("EQUIPO A (LOCAL)", ["-"] + equipos_cruce, key="eqA_cruce_v1")
+        with c_ec2:
+            eqB_cruce = st.selectbox("EQUIPO B (VISITANTE)", ["-"] + [e for e in equipos_cruce if e != eqA_cruce], key="eqB_cruce_v1")
+        with c_ec3:
+            cond_cruce = st.selectbox("CONDICIÓN", ["Todos", "Local", "Visitante"], key="cond_cruce_v1")
+
+        # ---------- CALCULO ----------
+        def stats_equipo(df_base, equipo):
+            up = str(equipo).upper().strip()
+            if cond_cruce == "Local":
+                d = df_base[df_base['HomeNorm'] == up].copy()
+            elif cond_cruce == "Visitante":
+                d = df_base[df_base['AwayNorm'] == up].copy()
+            else:
+                d = df_base[(df_base['HomeNorm'] == up) | (df_base['AwayNorm'] == up)].copy()
+            n = len(d)
+            if n == 0:
+                return None, d
+            # GF / GC desde el punto de vista del equipo
+            es_local = (d['HomeNorm'] == up)
+            d['GF'] = np.where(es_local, d['FTHG'], d['FTAG'])
+            d['GC'] = np.where(es_local, d['FTAG'], d['FTHG'])
+            d['GF_HT'] = np.where(es_local, d['HTHG'], d['HTAG'])
+            d['GC_HT'] = np.where(es_local, d['HTAG'], d['HTHG'])
+            d['GF_2P'] = d['GF'] - d['GF_HT']
+            d['GC_2P'] = d['GC'] - d['GC_HT']
+            d['TOT'] = d['FTHG'] + d['FTAG']
+            d['TOT_HT'] = d['HTHG'] + d['HTAG']
+            d['TOT_2P'] = d['TOT'] - d['TOT_HT']
+            # Stats rival-independientes: totales del partido
+            d['TOT_C'] = d['HC'] + d['AC']
+            d['TOT_Y'] = d['HY'] + d['AY']
+            d['TOT_SOT'] = d['HST'] + d['AST']
+            d['TOT_S'] = d['HS'] + d['AS']
+            d['TOT_F'] = d['HF'] + d['AF']
+            # Stats propias
+            d['C_PROP'] = np.where(es_local, d['HC'], d['AC'])
+            d['Y_PROP'] = np.where(es_local, d['HY'], d['AY'])
+            d['SOT_PROP'] = np.where(es_local, d['HST'], d['AST'])
+            d['S_PROP'] = np.where(es_local, d['HS'], d['AS'])
+            d['F_PROP'] = np.where(es_local, d['HF'], d['AF'])
+
+            def pct(mask):
+                return round(float(mask.mean() * 100), 1) if n else 0.0
+            def avg(col):
+                return round(float(d[col].mean()), 2) if n else 0.0
+            def pct_over(col, linea):
+                return pct(d[col] > linea)
+            def pct_under(col, linea):
+                return pct(d[col] < linea)
+
+            s = {}
+            s['n'] = n
+            s['n_local'] = int(es_local.sum())
+            s['n_visit'] = int(n - es_local.sum())
+            s['G'] = int((d['GF'] > d['GC']).sum())
+            s['E'] = int((d['GF'] == d['GC']).sum())
+            s['P'] = int((d['GF'] < d['GC']).sum())
+            s['G_%'] = pct(d['GF'] > d['GC'])
+            s['E_%'] = pct(d['GF'] == d['GC'])
+            s['P_%'] = pct(d['GF'] < d['GC'])
+            # HT G/E/P
+            s['HT_G'] = int((d['GF_HT'] > d['GC_HT']).sum())
+            s['HT_E'] = int((d['GF_HT'] == d['GC_HT']).sum())
+            s['HT_P'] = int((d['GF_HT'] < d['GC_HT']).sum())
+            s['HT_G_%'] = pct(d['GF_HT'] > d['GC_HT'])
+            s['HT_E_%'] = pct(d['GF_HT'] == d['GC_HT'])
+            s['HT_P_%'] = pct(d['GF_HT'] < d['GC_HT'])
+            # BTTS
+            s['BTTS_SI'] = int(((d['FTHG'] > 0) & (d['FTAG'] > 0)).sum())
+            s['BTTS_SI_%'] = pct((d['FTHG'] > 0) & (d['FTAG'] > 0))
+            s['BTTS_NO_%'] = round(100 - s['BTTS_SI_%'], 1)
+            # Over / Under FT
+            for linea, tag in [(1.5, '15'), (2.5, '25'), (3.5, '35')]:
+                s[f'Over{tag}'] = int((d['TOT'] > linea).sum())
+                s[f'Over{tag}_%'] = pct_over('TOT', linea)
+                s[f'Under{tag}_%'] = pct_under('TOT', linea)
+            # HT Over 0.5
+            s['HT_Over05'] = int((d['TOT_HT'] > 0.5).sum())
+            s['HT_Over05_%'] = pct_over('TOT_HT', 0.5)
+            s['HT_Under05_%'] = pct_under('TOT_HT', 0.5)
+            # Goles 2a parte 2+
+            s['Goles2P_2+'] = int((d['TOT_2P'] >= 2).sum())
+            s['Goles2P_2+_%'] = pct(d['TOT_2P'] >= 2)
+            s['Goles2P_1+_%'] = pct(d['TOT_2P'] >= 1)
+            # HT 0-0 -> Over 1.5 2a
+            mask_ht00 = (d['TOT_HT'] == 0)
+            n_ht00 = int(mask_ht00.sum())
+            s['HT00_n'] = n_ht00
+            if n_ht00 > 0:
+                sub = d[mask_ht00]
+                s['HT00_Over15_2P'] = int((sub['TOT_2P'] > 1.5).sum())
+                s['HT00_Over15_2P_%'] = round(float((sub['TOT_2P'] > 1.5).mean() * 100), 1)
+                s['HT00_Over05_2P_%'] = round(float((sub['TOT_2P'] > 0.5).mean() * 100), 1)
+            else:
+                s['HT00_Over15_2P'] = 0
+                s['HT00_Over15_2P_%'] = 0.0
+                s['HT00_Over05_2P_%'] = 0.0
+            # Medias
+            s['GF_avg'] = avg('GF')
+            s['GC_avg'] = avg('GC')
+            s['TOT_avg'] = avg('TOT')
+            s['HT_avg'] = avg('TOT_HT')
+            s['2P_avg'] = avg('TOT_2P')
+            # Corners / Amarillas / Tiros / Faltas - partido total + propio
+            for col_tot, col_prop, tag in [('TOT_C','C_PROP','Corners'), ('TOT_Y','Y_PROP','Amarillas'), ('TOT_SOT','SOT_PROP','TirosPuerta'), ('TOT_S','S_PROP','Tiros'), ('TOT_F','F_PROP','Faltas')]:
+                s[f'{tag}_tot_avg'] = avg(col_tot)
+                s[f'{tag}_prop_avg'] = avg(col_prop)
+                # Over / Under tipicos
+                linea = {'Corners': 9.5, 'Amarillas': 4.5, 'TirosPuerta': 8.5, 'Tiros': 24.5, 'Faltas': 24.5}[tag]
+                s[f'{tag}_Over_%'] = pct_over(col_tot, linea)
+                s[f'{tag}_Under_%'] = pct_under(col_tot, linea)
+            return s, d
+
+        if eqA_cruce != "-" and eqB_cruce != "-":
+            sA, dA = stats_equipo(df_lc, eqA_cruce)
+            sB, dB = stats_equipo(df_lc, eqB_cruce)
+
+            if sA is None or sB is None:
+                st.info(f"Sin historial: A={sA is None} B={sB is None} en {liga_cruce_sel} / {cond_cruce}")
+            else:
+                # --- CRUCE COMBINADO: A en casa + B fuera (el escenario real del partido) ---
+                # Si cond = Todos, el cruce usa A Local + B Visitante. Si cond = Local/Visitante, usa esa condicion para ambos.
+                if cond_cruce == "Todos":
+                    sA_cruce, _ = stats_equipo(df_lc[df_lc['HomeNorm'] == eqA_cruce.upper().strip()] if False else df_lc, eqA_cruce)  # placeholder, se recalcula abajo
+                    # Recalculo limpio para cruce
+                    def stats_cond(equipo, cond):
+                        up = equipo.upper().strip()
+                        if cond == "Local":
+                            dd = df_lc[df_lc['HomeNorm'] == up]
+                        else:
+                            dd = df_lc[df_lc['AwayNorm'] == up]
+                        # Reutiliza stats_equipo con df ya filtrado por condicion: truco -> pasa df filtrado y cond Todos
+                        # Para no tocar stats_equipo, calculamos aqui con cond forzado
+                        orig = cond_cruce
+                        return None
+                    # Version simple: A Local y B Visitante con stats_equipo pero filtrando df antes
+                    # stats_equipo con cond=Todos sobre df ya filtrado = mismo resultado
+                    dfA_loc = df_lc[df_lc['HomeNorm'] == eqA_cruce.upper().strip()]
+                    dfB_vis = df_lc[df_lc['AwayNorm'] == eqB_cruce.upper().strip()]
+                    # Calculo manual rapido para el cruce: media de goles totales del partido en esos contextos
+                    def _tot_avg(df_sub):
+                        if len(df_sub) == 0: return 0.0
+                        return round(float((df_sub['FTHG'] + df_sub['FTAG']).mean()), 2)
+                    def _btts_pct(df_sub):
+                        if len(df_sub) == 0: return 0.0
+                        return round(float((((df_sub['FTHG'] > 0) & (df_sub['FTAG'] > 0)).mean()) * 100), 1)
+                    def _over_pct(df_sub, linea):
+                        if len(df_sub) == 0: return 0.0
+                        return round(float((((df_sub['FTHG'] + df_sub['FTAG']) > linea).mean()) * 100), 1)
+                    cruce_tot_avg = round((_tot_avg(dfA_loc) + _tot_avg(dfB_vis)) / 2, 2) if len(dfA_loc) and len(dfB_vis) else 0.0
+                    cruce_btts = round((_btts_pct(dfA_loc) + _btts_pct(dfB_vis)) / 2, 1) if len(dfA_loc) and len(dfB_vis) else 0.0
+                    cruce_over25 = round((_over_pct(dfA_loc, 2.5) + _over_pct(dfB_vis, 2.5)) / 2, 1) if len(dfA_loc) and len(dfB_vis) else 0.0
+                    cruce_over15 = round((_over_pct(dfA_loc, 1.5) + _over_pct(dfB_vis, 1.5)) / 2, 1) if len(dfA_loc) and len(dfB_vis) else 0.0
+                    cruce_ht05 = 0.0
+                    if len(dfA_loc) and len(dfB_vis):
+                        htA = round(float((((dfA_loc['HTHG'] + dfA_loc['HTAG']) > 0.5).mean()) * 100), 1)
+                        htB = round(float((((dfB_vis['HTHG'] + dfB_vis['HTAG']) > 0.5).mean()) * 100), 1)
+                        cruce_ht05 = round((htA + htB) / 2, 1)
+                    st.markdown(f"<div style='font-family:monospace;font-size:11px;font-weight:900;background:#0A2342;color:#fff;padding:6px 8px;border-radius:6px;margin:6px 0'>CRUCE REAL: {eqA_cruce} (Local {len(dfA_loc)}) + {eqB_cruce} (Visitante {len(dfB_vis)}) | Media goles/partido cruce: {cruce_tot_avg} | BTTS SI cruce: {cruce_btts}% | Over 1.5 cruce: {cruce_over15}% | Over 2.5 cruce: {cruce_over25}% | HT Over 0.5 cruce: {cruce_ht05}%</div>", unsafe_allow_html=True)
+
+                # --- TABLA COMPARATIVA ---
+                def fila(label, kA, kB, suf=""):
+                    va, vb = sA.get(kA, "-"), sB.get(kB, "-")
+                    # Resalta el mayor en %
+                    try:
+                        fa, fb = float(va), float(vb)
+                        bA = "background:#0f8105;color:#fff;font-weight:900;padding:1px 6px;border-radius:3px" if fa > fb else ""
+                        bB = "background:#0f8105;color:#fff;font-weight:900;padding:1px 6px;border-radius:3px" if fb > fa else ""
+                    except:
+                        bA = bB = ""
+                    return f"<tr><td style='padding:3px 6px;font-weight:900'>{label}</td><td style='padding:3px 6px;text-align:center'><span style='{bA}'>{va}{suf}</span></td><td style='padding:3px 6px;text-align:center'><span style='{bB}'>{vb}{suf}</span></td></tr>"
+
+                html_cruce = f"""
+                <div style='font-family:monospace;font-size:11px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:6px;overflow-x:auto'>
+                <table style='width:100%;border-collapse:collapse'>
+                <tr style='background:#0A2342;color:#fff'><th style='padding:4px 6px;text-align:left'>MÉTRICA ({cond_cruce})</th><th style='padding:4px 6px'>{eqA_cruce}<br><span style='font-weight:400;font-size:9px'>{sA['n']} pj ({sA['n_local']}L / {sA['n_visit']}V)</span></th><th style='padding:4px 6px'>{eqB_cruce}<br><span style='font-weight:400;font-size:9px'>{sB['n']} pj ({sB['n_local']}L / {sB['n_visit']}V)</span></th></tr>
+                {fila('Jugados / Totales', 'n', 'n')}
+                {fila('Gana %', 'G_%', 'G_%', '%')}
+                {fila('Empata %', 'E_%', 'E_%', '%')}
+                {fila('Pierde %', 'P_%', 'P_%', '%')}
+                {fila('G / E / P', 'G', 'G')} 
+                {fila('BTTS SI %', 'BTTS_SI_%', 'BTTS_SI_%', '%')}
+                {fila('BTTS NO %', 'BTTS_NO_%', 'BTTS_NO_%', '%')}
+                {fila('Over 1.5 %', 'Over15_%', 'Over15_%', '%')}
+                {fila('Over 2.5 %', 'Over25_%', 'Over25_%', '%')}
+                {fila('Over 3.5 %', 'Over35_%', 'Over35_%', '%')}
+                {fila('Under 2.5 %', 'Under25_%', 'Under25_%', '%')}
+                {fila('HT Over 0.5 %', 'HT_Over05_%', 'HT_Over05_%', '%')}
+                {fila('HT Under 0.5 %', 'HT_Under05_%', 'HT_Under05_%', '%')}
+                {fila('HT Gana %', 'HT_G_%', 'HT_G_%', '%')}
+                {fila('HT Empata %', 'HT_E_%', 'HT_E_%', '%')}
+                {fila('HT Pierde %', 'HT_P_%', 'HT_P_%', '%')}
+                {fila('Goles 2ª parte 2+ %', 'Goles2P_2+_%', 'Goles2P_2+_%', '%')}
+                {fila('Goles 2ª parte 1+ %', 'Goles2P_1+_%', 'Goles2P_1+_%', '%')}
+                {fila('HT 0-0 -> Over 1.5 2ª %', 'HT00_Over15_2P_%', 'HT00_Over15_2P_%', '%')}
+                {fila('HT 0-0 (n)', 'HT00_n', 'HT00_n')}
+                {fila('Media GF', 'GF_avg', 'GF_avg')}
+                {fila('Media GC', 'GC_avg', 'GC_avg')}
+                {fila('Media goles partido', 'TOT_avg', 'TOT_avg')}
+                {fila('Media goles 1ª parte', 'HT_avg', 'HT_avg')}
+                {fila('Media goles 2ª parte', '2P_avg', '2P_avg')}
+                {fila('Corners / partido', 'Corners_tot_avg', 'Corners_tot_avg')}
+                {fila('Corners propios / partido', 'Corners_prop_avg', 'Corners_prop_avg')}
+                {fila('Corners Over 9.5 %', 'Corners_Over_%', 'Corners_Over_%', '%')}
+                {fila('Amarillas / partido', 'Amarillas_tot_avg', 'Amarillas_tot_avg')}
+                {fila('Amarillas propias / partido', 'Amarillas_prop_avg', 'Amarillas_prop_avg')}
+                {fila('Amarillas Over 4.5 %', 'Amarillas_Over_%', 'Amarillas_Over_%', '%')}
+                {fila('Tiros Puerta / partido', 'TirosPuerta_tot_avg', 'TirosPuerta_tot_avg')}
+                {fila('Tiros Puerta propios', 'TirosPuerta_prop_avg', 'TirosPuerta_prop_avg')}
+                {fila('Tiros Puerta Over 8.5 %', 'TirosPuerta_Over_%', 'TirosPuerta_Over_%', '%')}
+                {fila('Tiros Totales / partido', 'Tiros_tot_avg', 'Tiros_tot_avg')}
+                {fila('Tiros propios / partido', 'Tiros_prop_avg', 'Tiros_prop_avg')}
+                {fila('Tiros Over 24.5 %', 'Tiros_Over_%', 'Tiros_Over_%', '%')}
+                {fila('Faltas / partido', 'Faltas_tot_avg', 'Faltas_tot_avg')}
+                {fila('Faltas propias / partido', 'Faltas_prop_avg', 'Faltas_prop_avg')}
+                {fila('Faltas Over 24.5 %', 'Faltas_Over_%', 'Faltas_Over_%', '%')}
+                </table>
+                <div style='font-size:9px;color:#666;margin-top:4px'>G/E/P en la fila G/E/P muestra solo Ganas de cada equipo (ver % arriba para E y P). Corners/Amarillas/Tiros/Faltas: total = suma de los 2 equipos del partido, propio = solo el equipo seleccionado. Under = 100 - Over en totales.</div>
+                </div>
+                """
+                st.markdown(html_cruce, unsafe_allow_html=True)
+
+                # --- COPIAR ---
+                import html as _html_cruce, streamlit.components.v1 as _comp_cruce
+                txt_cruce = f"CRUCE {eqA_cruce} vs {eqB_cruce} | Liga={liga_cruce_sel} | Cond={cond_cruce}\n"
+                txt_cruce += f"{eqA_cruce}: {sA['n']} pj ({sA['n_local']}L/{sA['n_visit']}V) G {sA['G_%']}% E {sA['E_%']}% P {sA['P_%']}% | BTTS SI {sA['BTTS_SI_%']}% | Over 1.5 {sA['Over15_%']}% Over 2.5 {sA['Over25_%']}% Over 3.5 {sA['Over35_%']}% | HT Over 0.5 {sA['HT_Over05_%']}% HT G/E/P {sA['HT_G_%']}/{sA['HT_E_%']}/{sA['HT_P_%']}% | 2P 2+ {sA['Goles2P_2+_%']}% | HT0-0->Over1.5 2P {sA['HT00_Over15_2P_%']}% ({sA['HT00_n']}) | Corners {sA['Corners_tot_avg']} Amarillas {sA['Amarillas_tot_avg']} TirosPuerta {sA['TirosPuerta_tot_avg']} Tiros {sA['Tiros_tot_avg']} Faltas {sA['Faltas_tot_avg']}\n"
+                txt_cruce += f"{eqB_cruce}: {sB['n']} pj ({sB['n_local']}L/{sB['n_visit']}V) G {sB['G_%']}% E {sB['E_%']}% P {sB['P_%']}% | BTTS SI {sB['BTTS_SI_%']}% | Over 1.5 {sB['Over15_%']}% Over 2.5 {sB['Over25_%']}% Over 3.5 {sB['Over35_%']}% | HT Over 0.5 {sB['HT_Over05_%']}% HT G/E/P {sB['HT_G_%']}/{sB['HT_E_%']}/{sB['HT_P_%']}% | 2P 2+ {sB['Goles2P_2+_%']}% | HT0-0->Over1.5 2P {sB['HT00_Over15_2P_%']}% ({sB['HT00_n']}) | Corners {sB['Corners_tot_avg']} Amarillas {sB['Amarillas_tot_avg']} TirosPuerta {sB['TirosPuerta_tot_avg']} Tiros {sB['Tiros_tot_avg']} Faltas {sB['Faltas_tot_avg']}\n"
+                _comp_cruce.html(f"""
+                <textarea id="txt_cruce" style="position:absolute;left:-9999px">{_html_cruce.escape(txt_cruce)}</textarea>
+                <button onclick="navigator.clipboard.writeText(document.getElementById('txt_cruce').value).then(()=>{{let b=document.getElementById('btn_cruce'); b.innerText='✓ COPIADO'; b.style.background='#0f8105'}})" id="btn_cruce" style="width:100%;background:#0A2342;color:white;border:none;border-radius:6px;padding:10px;font-weight:900">📋 COPIAR CRUCE</button>
+                """, height=55)
+        else:
+            st.caption("Elige Equipo A y Equipo B")
+# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
+# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
+# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
+# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
+# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
+# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
+# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
+# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
+# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
+# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
+# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
+# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
+# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
+# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
+# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
