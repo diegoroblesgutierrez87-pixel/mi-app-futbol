@@ -5488,6 +5488,42 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 def stats_fix2_verde(df_base, equipo):
                     up = str(equipo).upper().strip()
                     out = {}
+                    def _fmt_jorn(d_sub, mask, up_x):
+                        # Jornadas jugadas en esa condicion, en orden
+                        # Si es Local: jornada_home, si es Visitante: jornada_away
+                        # Si no existen esas columnas, usa jornada_num
+                        try:
+                            if 'jornada_home' in d_sub.columns and 'jornada_away' in d_sub.columns:
+                                j_all = np.where(d_sub['HomeNorm'] == up_x, d_sub['jornada_home'], d_sub['jornada_away'])
+                            elif 'jornada_num' in d_sub.columns:
+                                j_all = d_sub['jornada_num'].values
+                            else:
+                                return ""
+                        except:
+                            return ""
+                        try:
+                            j_all = [int(x) for x in j_all if pd.notna(x)]
+                        except:
+                            return ""
+                        j_all = sorted(set(j_all))
+                        if not j_all:
+                            return ""
+                        j_ok = set()
+                        try:
+                            m = np.array(mask, dtype=bool)
+                            j_m = np.where(d_sub['HomeNorm'] == up_x, d_sub['jornada_home'], d_sub['jornada_away']) if ('jornada_home' in d_sub.columns) else d_sub['jornada_num'].values
+                            for jj, mm in zip(j_m, m):
+                                if mm and pd.notna(jj):
+                                    j_ok.add(int(jj))
+                        except:
+                            pass
+                        partes = []
+                        for jj in j_all:
+                            if jj in j_ok:
+                                partes.append(f"J{jj}")
+                            else:
+                                partes.append("_")
+                        return ", ".join(partes)
                     for tag, d in [('T', df_base[(df_base['HomeNorm'] == up) | (df_base['AwayNorm'] == up)]),
                                    ('L', df_base[df_base['HomeNorm'] == up]),
                                    ('V', df_base[df_base['AwayNorm'] == up])]:
@@ -5528,6 +5564,15 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                     'O35_n': int((TOT > 3.5).sum()), 'O35_pct': round(float((TOT > 3.5).mean()*100), 1),
                                     'G2P_n': int((TOT_2P >= 2).sum()), 'G2P_pct': round(float((TOT_2P >= 2).mean()*100), 1),
                                     'HT00_n': n_ht00, 'HT00_O15_n': n_ht00_over, 'HT00_O15_pct': round(n_ht00_over/n_ht00*100, 1) if n_ht00 else 0.0}
+                        # Jornadas que cumplen, por condicion
+                        # BTTS / HT / Overs / Under - ya vienen con el hueco "_" donde no cumple
+                        out[tag]['J_BTTS'] = _fmt_jorn(d, BTTS, up)
+                        out[tag]['J_BTTS_NO'] = _fmt_jorn(d, ~BTTS, up)
+                        out[tag]['J_HT05'] = _fmt_jorn(d, (TOT_HT > 0.5), up)
+                        out[tag]['J_O15'] = _fmt_jorn(d, (TOT > 1.5), up)
+                        out[tag]['J_O25'] = _fmt_jorn(d, (TOT > 2.5), up)
+                        out[tag]['J_O35'] = _fmt_jorn(d, (TOT > 3.5), up)
+                        out[tag]['J_U25'] = _fmt_jorn(d, (TOT <= 2.5), up)
                     return out
 
                 sA_f2 = stats_fix2_verde(df_lc, eqA_cruce)
@@ -5584,6 +5629,8 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     h += "<div style='padding-left:14px'>Local " + fL_G + "G " + cell_f2(sX['L']['G_n'], nL, sX['L']['G_pct'], sY['L']['G_pct']) + " / " + fL_E + "E " + cell_f2(sX['L']['E_n'], nL, sX['L']['E_pct'], sY['L']['E_pct']) + " / " + fL_P + "P " + cell_f2(sX['L']['P_n'], nL, sX['L']['P_pct'], sY['L']['P_pct']) + "</div>"
                     h += "<div style='padding-left:14px'>Visitante " + fV_G + "G " + cell_f2(sX['V']['G_n'], nV, sX['V']['G_pct'], sY['V']['G_pct']) + " / " + fV_E + "E " + cell_f2(sX['V']['E_n'], nV, sX['V']['E_pct'], sY['V']['E_pct']) + " / " + fV_P + "P " + cell_f2(sX['V']['P_n'], nV, sX['V']['P_pct'], sY['V']['P_pct']) + "</div>"
                     h += "<div><b>BTTS SI:</b> Total " + bT + " | " + fL_btts + "Local " + bL + " | " + fV_btts + "Visitante " + bV + "</div>"
+                    h += "<div style='padding-left:14px;font-size:11px;color:#444'>Local: " + sX['L'].get('J_BTTS', '') + "</div>"
+                    h += "<div style='padding-left:14px;font-size:11px;color:#444'>Visitante: " + sX['V'].get('J_BTTS', '') + "</div>"
                     # quitado BTTS SI G/E/P - no es pre-partido
                     # BTTS NO
                     bnT = cell_f2(nT - sX['T']['BTTS_n'], nT,
@@ -5596,6 +5643,8 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         round(100 - sX['V']['BTTS_pct'], 1),
                         round(100 - sY['V']['BTTS_pct'], 1))
                     h += "<div><b>BTTS NO:</b> Total " + bnT + " | Local " + bnL + " | Visitante " + bnV + "</div>"
+                    h += "<div style='padding-left:14px;font-size:11px;color:#444'>Local: " + sX['L'].get('J_BTTS_NO', '') + "</div>"
+                    h += "<div style='padding-left:14px;font-size:11px;color:#444'>Visitante: " + sX['V'].get('J_BTTS_NO', '') + "</div>"
                     # HT 0,5 / Overs / Under 2,5 / Goles 2P
                     for label, kn, kp in [
                         ('HT 0,5', 'HT05_n', 'HT05_pct'),
@@ -5618,6 +5667,11 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         fL = "🔥 " if es_A and coin else ""
                         fV = "🔥 " if (not es_A) and coin else ""
                         h += "<div><b>" + label + ":</b> Total " + cT + " | " + fL + "Local " + cL + " | " + fV + "Visitante " + cV + "</div>"
+                        mapa_j = {'HT05_pct': 'J_HT05', 'O15_pct': 'J_O15', 'O25_pct': 'J_O25', 'O35_pct': 'J_O35'}
+                        kj = mapa_j.get(kp, '')
+                        if kj:
+                            h += "<div style='padding-left:14px;font-size:11px;color:#444'>Local: " + sX['L'].get(kj, '') + "</div>"
+                            h += "<div style='padding-left:14px;font-size:11px;color:#444'>Visitante: " + sX['V'].get(kj, '') + "</div>"
                     # Under 2,5 = resto de Over 2,5
                     uT = cell_f2(nT - sX['T']['O25_n'], nT,
                         round(100 - sX['T']['O25_pct'], 1),
@@ -5629,6 +5683,8 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         round(100 - sX['V']['O25_pct'], 1),
                         round(100 - sY['V']['O25_pct'], 1))
                     h += "<div><b>Under 2,5:</b> Total " + uT + " | Local " + uL + " | Visitante " + uV + "</div>"
+                    h += "<div style='padding-left:14px;font-size:11px;color:#444'>Local: " + sX['L'].get('J_U25', '') + "</div>"
+                    h += "<div style='padding-left:14px;font-size:11px;color:#444'>Visitante: " + sX['V'].get('J_U25', '') + "</div>"
                     # quitado HT 0-0 - no es pre-partido
                     h += "</div>"
                     return h
