@@ -3070,7 +3070,12 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                 if MIN_HASTA_PRED_FIX2 is not None and mm > MIN_HASTA_PRED_FIX2: continue
                                 es_mio = (normaliza(ev.get('team','')) == norm_eq_fix2)
                                 col = "#00c800" if es_mio else "#ff2a2a"
-                                tag = f"<span style='color:{col};font-weight:900'>{mm}'</span>"
+                                _gol_n = str(ev.get('goleador','') or '').strip()
+                                _ast_n = str(ev.get('asistente','') or '').strip()
+                                _nom_txt = ""
+                                if st.session_state.get("ver_goleadores_fix2","ON") != "OFF" and _gol_n and _gol_n.lower() not in ["nan","none",""]:
+                                    _nom_txt = f" {_gol_n}" + (f" ({_ast_n})" if _ast_n and _ast_n.lower() not in ["nan","none",""] else "")
+                                tag = f"<span style='color:{col};font-weight:900'>{mm}'{_nom_txt}</span>"
                                 if mm <= 45:
                                     mins_1p.append(tag)
                                 else:
