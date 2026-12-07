@@ -5498,6 +5498,11 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         TOT = d['FTHG'] + d['FTAG']
                         TOT_HT = d['HTHG'] + d['HTAG']
                         TOT_2P = TOT - TOT_HT
+                        GF_GEP = np.where(d['HomeNorm'] == up, d['FTHG'], d['FTAG'])
+                        GC_GEP = np.where(d['HomeNorm'] == up, d['FTAG'], d['FTHG'])
+                        G_GEP = int((GF_GEP > GC_GEP).sum())
+                        E_GEP = int((GF_GEP == GC_GEP).sum())
+                        P_GEP = int((GF_GEP < GC_GEP).sum())
                         BTTS = (d['FTHG'] > 0) & (d['FTAG'] > 0)
                         n_btts = int(BTTS.sum())
                         if n_btts > 0:
@@ -5510,7 +5515,10 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         mask_ht00 = (TOT_HT == 0)
                         n_ht00 = int(mask_ht00.sum())
                         n_ht00_over = int((TOT_2P[mask_ht00] > 1.5).sum()) if n_ht00 > 0 else 0
-                        out[tag] = {'n': n, 'BTTS_n': n_btts, 'BTTS_pct': round(n_btts/n*100, 1),
+                        out[tag] = {'n': n, 'G_n': G_GEP, 'G_pct': round(G_GEP/n*100, 1),
+                                    'E_n': E_GEP, 'E_pct': round(E_GEP/n*100, 1),
+                                    'P_n': P_GEP, 'P_pct': round(P_GEP/n*100, 1),
+                                    'BTTS_n': n_btts, 'BTTS_pct': round(n_btts/n*100, 1),
                                     'BTTS_G_n': g_b, 'BTTS_G_pct': round(g_b/n_btts*100, 1) if n_btts else 0.0,
                                     'BTTS_E_n': e_b, 'BTTS_E_pct': round(e_b/n_btts*100, 1) if n_btts else 0.0,
                                     'BTTS_P_n': p_b, 'BTTS_P_pct': round(p_b/n_btts*100, 1) if n_btts else 0.0,
@@ -5560,6 +5568,19 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         coin_btts = coin_btts and sY['L']['BTTS_pct'] > 50
                     fL_btts = "🔥 " if es_A_btts and coin_btts else ""
                     fV_btts = "🔥 " if (not es_A_btts) and coin_btts else ""
+                    # G/E/P con fuego cruzado
+                    es_A_gep = (nombre == eqA_cruce)
+                    if es_A_gep:
+                        fL_G = "🔥 " if sX['L']['G_pct'] > 50 and sY['V']['P_pct'] > 50 else ""
+                        fL_E = "🔥 " if sX['L']['E_pct'] > 50 and sY['V']['E_pct'] > 50 else ""
+                        fL_P = "🔥 " if sX['L']['P_pct'] > 50 and sY['V']['G_pct'] > 50 else ""
+                        fV_G = fV_E = fV_P = ""
+                    else:
+                        fV_P = "🔥 " if sX['V']['P_pct'] > 50 and sY['L']['G_pct'] > 50 else ""
+                        fV_E = "🔥 " if sX['V']['E_pct'] > 50 and sY['L']['E_pct'] > 50 else ""
+                        fV_G = "🔥 " if sX['V']['G_pct'] > 50 and sY['L']['P_pct'] > 50 else ""
+                        fL_G = fL_E = fL_P = ""
+                    h += "<div><b>G/E/P:</b> Total G " + cell_f2(sX['T']['G_n'], nT, sX['T']['G_pct'], sY['T']['G_pct']) + " / E " + cell_f2(sX['T']['E_n'], nT, sX['T']['E_pct'], sY['T']['E_pct']) + " / P " + cell_f2(sX['T']['P_n'], nT, sX['T']['P_pct'], sY['T']['P_pct']) + " | Local " + fL_G + "G " + cell_f2(sX['L']['G_n'], nL, sX['L']['G_pct'], sY['L']['G_pct']) + " / " + fL_E + "E " + cell_f2(sX['L']['E_n'], nL, sX['L']['E_pct'], sY['L']['E_pct']) + " / " + fL_P + "P " + cell_f2(sX['L']['P_n'], nL, sX['L']['P_pct'], sY['L']['P_pct']) + " | Visitante " + fV_G + "G " + cell_f2(sX['V']['G_n'], nV, sX['V']['G_pct'], sY['V']['G_pct']) + " / " + fV_E + "E " + cell_f2(sX['V']['E_n'], nV, sX['V']['E_pct'], sY['V']['E_pct']) + " / " + fV_P + "P " + cell_f2(sX['V']['P_n'], nV, sX['V']['P_pct'], sY['V']['P_pct']) + "</div>"
                     h += "<div><b>BTTS SI:</b> Total " + bT + " | " + fL_btts + "Local " + bL + " | " + fV_btts + "Visitante " + bV + "</div>"
                     # quitado BTTS SI G/E/P - no es pre-partido
                     # BTTS NO
