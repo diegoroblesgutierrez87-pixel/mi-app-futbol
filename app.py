@@ -3153,8 +3153,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             except:
                                 inner, es_loc = filt_por_j[jn]
                                 badge = ""
-                            _color_marco = "#C0C0C0"
-                            _borde_j = f"border:2px solid {_color_marco};box-shadow:0 0 4px #C0C0C033" if _hay_filtro_fix2 else "border-top:2px solid #888;border-left:none;border-right:none;border-bottom:none"
+                            _borde_j = "border:none;box-shadow:none"
                             if es_loc:
                                 lista_loc_plain.append(f"<div style='margin:7px 0;padding:2px 6px;line-height:1.15;background:#0E1E2E;{_borde_j};border-radius:6px'>{badge} {j_tag} {inner}</div>")
                             else:
@@ -3406,7 +3405,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             txt_hueco = f"J{int(j_fix2)} sin datos"
                         partidos_pred_copy_fix2.append(f"{txt_hueco} (NO CUMPLE)")
                         if st.session_state.get("show_partidos_fix2", False):
-                            st.markdown(f"<div style='font-family:monospace; text-align:center; padding:5px; max-width:480px; margin:2px auto; background:#0a0a0a; border-radius:6px; border:1px dashed #555;'><div style='color:#888; font-weight:700; font-size:11px;'>{txt_hueco}</div></div><div style='height:2.5px;background:#333;margin:4px auto 10px auto; max-width:480px;'></div>", unsafe_allow_html=True)
+                            st.markdown(f"<div style='font-family:monospace; text-align:center; padding:5px; max-width:480px; margin:2px auto; background:#0a0a0a; border-radius:6px; border:none;'><div style='color:#888; font-weight:700; font-size:11px;'>{txt_hueco}</div></div><div style='height:2.5px;background:#333;margin:4px auto 10px auto; max-width:480px;'></div>", unsafe_allow_html=True)
                         continue
                     d_j_fix2 = d_j_ok_fix2
                     html_lineas_fix2 = ""
@@ -3604,7 +3603,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                 _cuotas_j = ""
                         except:
                             _cuotas_j = ""
-                        html = f"<div style='font-family:monospace; text-align:center; padding:6px 4px 4px 4px; max-width:480px; margin:0 auto; line-height:1.2; background:{bg_j}; border-radius:8px; border:2.5px solid #FFFFFF;'>"
+                        html = f"<div style='font-family:monospace; text-align:center; padding:6px 4px 4px 4px; max-width:480px; margin:0 auto; line-height:1.2; background:{bg_j}; border-radius:8px; border:none;'>"
                         html += f"<div style='font-weight:900; color:#fff; font-size:10px; line-height:1.1; margin:0 0 3px 0;'>J{int(j_fix2)} | <span style='background:{col_main};color:#fff;padding:3px 8px;border-radius:4px;font-size:14px;'>{estado}</span> <span style='color:#aaa;'>({_fecha_str_fix2})</span>{_cuotas_j}</div>"
                         # --- CLASIFICACION ENCIMA DE EQUIPO VS EQUIPO ---
                         try:
