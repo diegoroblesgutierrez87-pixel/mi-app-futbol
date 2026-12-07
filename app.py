@@ -2327,7 +2327,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
 
     c_lp4_fix2 = st.columns([1])[0]
     with c_lp4_fix2:
-        ver_goleadores_fix2 = st.selectbox("GOLEADOR+ASIST", ["ON","OFF"], index=0 if st.session_state.get("ver_goleadores_fix2","ON")=="ON" else 1, key="ver_goleadores_fix2")
+        ver_goleadores_fix2 = st.selectbox("GOLEADOR+ASIST", ["ON","OFF"], index=0 if st.session_state.get("ver_goleadores_fix2","OFF")=="ON" else 1, key="ver_goleadores_fix2")
         cond_loc_pred_fix2 = "TODOS"
         res_1p_tipo_fix2 = st.selectbox("Resultado 1ªP", ["TODOS","EMPATE","GANA","PIERDE","EMPATEGANA","EMPATEPIERDE","GANAPIERDE"], index=0, key="res_1p_tipo_pred_fix2")
         res_ft_tipo_fix2 = st.selectbox("Resultado FINAL FIX2", ["TODOS","GANA","EMPATA","PIERDE","GANAEMPATA","GANAPIERDE","EMPATAPIERDE"], index=0, key="res_ft_tipo_fix2")
@@ -3070,11 +3070,12 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                 if MIN_HASTA_PRED_FIX2 is not None and mm > MIN_HASTA_PRED_FIX2: continue
                                 es_mio = (normaliza(ev.get('team','')) == norm_eq_fix2)
                                 col = "#00c800" if es_mio else "#ff2a2a"
-                                _gol_n = str(ev.get('goleador','') or '').strip()
-                                _ast_n = str(ev.get('asistente','') or '').strip()
                                 _nom_txt = ""
-                                if st.session_state.get("ver_goleadores_fix2","ON") != "OFF" and _gol_n and _gol_n.lower() not in ["nan","none",""]:
-                                    _nom_txt = f" {_gol_n}" + (f" ({_ast_n})" if _ast_n and _ast_n.lower() not in ["nan","none",""] else "")
+                                if st.session_state.get("ver_goleadores_fix2","OFF") != "OFF":
+                                    _gol_n = str(ev.get('goleador','') or '').strip()
+                                    _ast_n = str(ev.get('asistente','') or '').strip()
+                                    if _gol_n and _gol_n.lower() not in ["nan","none",""]:
+                                        _nom_txt = f" {_gol_n}" + (f" ({_ast_n})" if _ast_n and _ast_n.lower() not in ["nan","none",""] else "")
                                 tag = f"<span style='color:{col};font-weight:900'>{mm}'{_nom_txt}</span>"
                                 if mm <= 45:
                                     mins_1p.append(tag)
@@ -3727,7 +3728,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                                 if g.lower() not in ["","nan","none"]:
                                                     gol_txt = g if not a_s or a_s.lower() in ["","nan","none"] else f"{g} ({a_s})"
                                                 break
-                                        if st.session_state.get("ver_goleadores_fix2","ON") == "OFF":
+                                        if st.session_state.get("ver_goleadores_fix2","OFF") == "OFF":
                                             gol_html = ""
                                         else:
                                             gol_html = f"<div style='font-size:13px;color:#fff;margin-top:2px;font-weight:700'>{gol_txt}</div>" if gol_txt else ""
