@@ -5201,82 +5201,6 @@ with st.expander("JUGADORES - GOLES Y ASISTENCIAS", expanded=False):
           ##################################################### ##################################################### ##################################################### #####################################################
 ##################################################### ##################################################### ##################################################### #####################################################
 ##################################################### ##################################################### ##################################################### #####################################################
-##################################################### ##################################################### ##################################################### #####################################################
-         # --- BLOQUE NUEVO: BUSCAR % STATS - solo lee Estadisticas-Por-Equipo.csv ---
-with st.expander("BUSCAR % STATS", expanded=False):
-    _f_stats = None
-    for _p in [pathlib.Path(__file__).parent.resolve() / "Estadisticas-Por-Equipo.csv", pathlib.Path("/mnt/data/Estadisticas-Por-Equipo.csv"), pathlib.Path(".").resolve() / "Estadisticas-Por-Equipo.csv"]:
-        if _p.exists():
-            _f_stats = _p
-            break
-    if _f_stats is None:
-        st.info("No está Estadisticas-Por-Equipo.csv en el repo")
-    else:
-        try:
-            _df_s = pd.read_csv(_f_stats, on_bad_lines='skip')
-        except:
-            _df_s = pd.DataFrame()
-        if _df_s.empty:
-            st.info("CSV de stats vacío")
-        else:
-            _c1, _c2, _c3, _c4 = st.columns([2, 1, 1, 1])
-            with _c1:
-                _met = st.selectbox("Métrica", ["BTTS SI", "BTTS NO", "HT 0,5", "Over 2,5", "Under 2,5", "Over 1,5 2ª", "Under 1,5 2ª"], key="stats_met")
-            with _c2:
-                _cond = st.selectbox("Condición", ["Total", "Local", "Visitante"], key="stats_cond")
-            with _c3:
-                _pct_min = st.number_input("% mínimo", min_value=0, max_value=100, value=70, step=5, key="stats_pct")
-            with _c4:
-                _min_p = st.number_input("Mín partidos", min_value=1, max_value=30, value=5, step=1, key="stats_minp")
-            _liga_s = st.selectbox("Liga stats", ["Todas"] + sorted(_df_s['Liga'].dropna().astype(str).unique().tolist()), key="stats_liga")
-            _txt_s = st.text_input("Buscar equipo", "", key="stats_txt")
-            _map_base = {"BTTS SI": "BTTS_SI", "BTTS NO": "BTTS_SI", "HT 0,5": "HT_Over05", "Over 2,5": "Over25", "Under 2,5": "Over25", "Over 1,5 2ª": "Over15_2P", "Under 1,5 2ª": "Over15_2P"}
-            _base = _map_base[_met]
-            _col_xy = f"{_base}_{_cond}"
-            _col_pc = f"{_base}_{_cond}_%"
-            _rows = []
-            _df_f2 = _df_s if _liga_s == "Todas" else _df_s[_df_s['Liga'].astype(str) == _liga_s]
-            if _txt_s.strip():
-                _df_f2 = _df_f2[_df_f2['Equipo'].astype(str).str.contains(_txt_s.strip(), case=False, na=False)]
-            for _, _r in _df_f2.iterrows():
-                if _col_xy not in _df_s.columns or _col_pc not in _df_s.columns:
-                    continue
-                try:
-                    _a, _b = str(_r[_col_xy]).split('/')
-                    _sal, _tot = int(_a), int(_b)
-                    _pct = float(_r[_col_pc])
-                except:
-                    continue
-                if _tot < _min_p:
-                    continue
-                if _met in ("BTTS NO", "Under 2,5", "Under 1,5 2ª"):
-                    _pct_show = round(100 - _pct, 1)
-                    _sal_show = _tot - _sal
-                else:
-                    _pct_show = _pct
-                    _sal_show = _sal
-                if _pct_show < _pct_min:
-                    continue
-                _rows.append((_pct_show, str(_r['Equipo']), str(_r['Liga']), _sal_show, _tot))
-            _rows = sorted(_rows, reverse=True)
-            if not _rows:
-                st.info(f"Ningún equipo cumple {_met} {_cond} >= {_pct_min}%")
-            else:
-                st.markdown(f"<div style='font-family:monospace;font-weight:900;background:#0A2342;color:#fff;padding:4px 6px'>{_met} {_cond} >= {_pct_min}% ({len(_rows)} equipos)</div>", unsafe_allow_html=True)
-                for _pct2, _eq2, _lg2, _s2, _t2 in _rows[:100]:
-                    st.markdown(f"<div style='font-family:monospace;font-size:11px;padding:3px 6px;border-bottom:1px solid #ddd'>{_eq2} - {_lg2} | {_met} {_cond} {_pct2:.1f}% ({_s2}/{_t2})</div>", unsafe_allow_html=True)
-                    
-                    
-                    ######################################
-                    ###################################
-                    ############
-                    ##################
-                    ###############
-                    ###############
-                    ##########################
-                    ###########################
-                    # ================= BLOQUE CRUCE ESTATS EQUIPOS =================
-# TAG: [CRUCE-ESTATS-EQUIPOS-V1]
 with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
     import pathlib
 
@@ -5552,7 +5476,65 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 """
                 st.markdown(html_cruce, unsafe_allow_html=True)
 
-                # --- COPIAR ---
+                # ================= FIX2 VERDE DENTRO DE CRUCE =================
+                # Usa df_lc completo, no el cond_cruce, para sacar Total/Local/Visitante reales
+                def stats_fix2_verde(df_base, equipo):
+                    up = str(equipo).upper().strip()
+                    out = {}
+                    for tag, d in [('T', df_base[(df_base['HomeNorm'] == up) | (df_base['AwayNorm'] == up)]),
+                                   ('L', df_base[df_base['HomeNorm'] == up]),
+                                   ('V', df_base[df_base['AwayNorm'] == up])]:
+                        n = len(d)
+                        if n == 0:
+                            out[tag] = {'n': 0, 'BTTS_n': 0, 'BTTS_pct': 0.0, 'BTTS_G_n': 0, 'BTTS_G_pct': 0.0, 'BTTS_E_n': 0, 'BTTS_E_pct': 0.0, 'BTTS_P_n': 0, 'BTTS_P_pct': 0.0, 'HT05_n': 0, 'HT05_pct': 0.0, 'O15_n': 0, 'O15_pct': 0.0, 'O25_n': 0, 'O25_pct': 0.0, 'O35_n': 0, 'O35_pct': 0.0, 'G2P_n': 0, 'G2P_pct': 0.0, 'HT00_n': 0, 'HT00_O15_n': 0, 'HT00_O15_pct': 0.0}
+                            continue
+                        TOT = d['FTHG'] + d['FTAG']
+                        TOT_HT = d['HTHG'] + d['HTAG']
+                        TOT_2P = TOT - TOT_HT
+                        BTTS = (d['FTHG'] > 0) & (d['FTAG'] > 0)
+                        n_btts = int(BTTS.sum())
+                        if n_btts > 0:
+                            sub = d[BTTS]
+                            gf_s = np.where(sub['HomeNorm'] == up, sub['FTHG'], sub['FTAG'])
+                            gc_s = np.where(sub['HomeNorm'] == up, sub['FTAG'], sub['FTHG'])
+                            g_b, e_b, p_b = int((gf_s > gc_s).sum()), int((gf_s == gc_s).sum()), int((gf_s < gc_s).sum())
+                        else:
+                            g_b, e_b, p_b = 0, 0, 0
+                        mask_ht00 = (TOT_HT == 0)
+                        n_ht00 = int(mask_ht00.sum())
+                        n_ht00_over = int((TOT_2P[mask_ht00] > 1.5).sum()) if n_ht00 > 0 else 0
+                        out[tag] = {'n': n, 'BTTS_n': n_btts, 'BTTS_pct': round(n_btts/n*100, 1),
+                                    'BTTS_G_n': g_b, 'BTTS_G_pct': round(g_b/n_btts*100, 1) if n_btts else 0.0,
+                                    'BTTS_E_n': e_b, 'BTTS_E_pct': round(e_b/n_btts*100, 1) if n_btts else 0.0,
+                                    'BTTS_P_n': p_b, 'BTTS_P_pct': round(p_b/n_btts*100, 1) if n_btts else 0.0,
+                                    'HT05_n': int((TOT_HT > 0.5).sum()), 'HT05_pct': round(float((TOT_HT > 0.5).mean()*100), 1),
+                                    'O15_n': int((TOT > 1.5).sum()), 'O15_pct': round(float((TOT > 1.5).mean()*100), 1),
+                                    'O25_n': int((TOT > 2.5).sum()), 'O25_pct': round(float((TOT > 2.5).mean()*100), 1),
+                                    'O35_n': int((TOT > 3.5).sum()), 'O35_pct': round(float((TOT > 3.5).mean()*100), 1),
+                                    'G2P_n': int((TOT_2P >= 2).sum()), 'G2P_pct': round(float((TOT_2P >= 2).mean()*100), 1),
+                                    'HT00_n': n_ht00, 'HT00_O15_n': n_ht00_over, 'HT00_O15_pct': round(n_ht00_over/n_ht00*100, 1) if n_ht00 else 0.0}
+                    return out
+
+                sA_f2 = stats_fix2_verde(df_lc, eqA_cruce)
+                sB_f2 = stats_fix2_verde(df_lc, eqB_cruce)
+                VERDE_F2 = "background:#00c853;color:#000;font-weight:900;padding:1px 6px;border-radius:4px"
+                def fire_f2(pct):
+                    return "🔥 " if pct > 50 else ""
+                def cell_f2(n, den, pct, pct_other, es_ht00=False):
+                    if es_ht00 and den == 0:
+                        return "- (-%)"
+                    txt = f"{n}/{den} ({pct:.1f}%)"
+                    if pct > 50 and pct_other > 50:
+                        return f"<span style='{VERDE_F2}'>{txt}</span>"
+                    return txt
+                def bloque_f2(nombre, sX, sY):
+                    nT, nL, nV = sX['T']['n'], sX['L']['n'], sX['V']['n']
+                    h = f"<div style='font-family:monospace;font-size:12px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.9'>"
+                    h += f"<div style='font-weight:900;font-size:13px'>{nombre} {nT}/{nT} FIX2 [Local:{nL}/{nL} Visitante:{nV}/{nV}]</div>"
+                    h += f"<div>{fire_f2(sX['T']['BTTS_pct'])}BTTS SI: Total {cell_f2(sX['T']['BTTS_n'], nT, sX['T']['BTTS_pct'], sY['T']['BTTS_pct'])} | Local {cell_f2(sX['L']['BTTS_n'], nL, sX['L']['BTTS_pct'], sY['L']['BTTS_pct'])} | Visitante {cell_f2(sX['V']['BTTS_n'], nV, sX['V']['BTTS_pct'], sY['V']['BTTS_pct'])}</div>"
+                    h += f"<div>BTTS SI G/E/P: Totales: G {cell_f2(sX['T']['BTTS_G_n'], sX['T']['BTTS_n'], sX['T']['BTTS_G_pct'], sY['T']['BTTS_G_pct'])} / E {cell_f2(sX['T']['BTTS_E_n'], sX['T']['BTTS_n'], sX['T']['BTTS_E_pct'], sY['T']['BTTS_E_pct'])} / P {cell_f2(sX['T']['BTTS_P_n'], sX['T']['BTTS_n'], sX['T']['BTTS_P_pct'], sY['T']['BTTS_P_pct'])}</div>"
+                    h += f"<div>Local G {cell_f2(sX['L']['BTTS_G_n'], sX['L']['BTTS_n'], sX['L']['BTTS_G_pct'], sY['L']['BTTS_G_pct'])} / E {cell_f2(sX['L']['BTTS_E_n'], sX['L']['BTTS_n'], sX['L']['BTTS_E_pct'], sY['L']['BTTS_E_pct'])} / P {cell_f2(sX['L']['BTTS_P_n'], sX['L']['BTTS_n'], sX['L']['BTTS_P_pct'], sY['L']['BTTS_P_pct'])}</div>"
+                    h += f"<div>Visitante G {cell
                 import html as _html_cruce, streamlit.components.v1 as _comp_cruce
                 txt_cruce = f"CRUCE {eqA_cruce} vs {eqB_cruce} | Liga={liga_cruce_sel} | Cond={cond_cruce}\n"
                 txt_cruce += f"{eqA_cruce}: {sA['n']} pj ({sA['n_local']}L/{sA['n_visit']}V) G {sA['G_%']}% E {sA['E_%']}% P {sA['P_%']}% | BTTS SI {sA['BTTS_SI_%']}% | Over 1.5 {sA['Over15_%']}% Over 2.5 {sA['Over25_%']}% Over 3.5 {sA['Over35_%']}% | HT Over 0.5 {sA['HT_Over05_%']}% HT G/E/P {sA['HT_G_%']}/{sA['HT_E_%']}/{sA['HT_P_%']}% | 2P 2+ {sA['Goles2P_2+_%']}% | HT0-0->Over1.5 2P {sA['HT00_Over15_2P_%']}% ({sA['HT00_n']}) | Corners {sA['Corners_tot_avg']} Amarillas {sA['Amarillas_tot_avg']} TirosPuerta {sA['TirosPuerta_tot_avg']} Tiros {sA['Tiros_tot_avg']} Faltas {sA['Faltas_tot_avg']}\n"
@@ -5578,3 +5560,6 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
 # ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
 # ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
 # ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
+
+
+
