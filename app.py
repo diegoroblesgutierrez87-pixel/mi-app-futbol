@@ -5531,7 +5531,19 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     nT, nL, nV = sX['T']['n'], sX['L']['n'], sX['V']['n']
                     h = f"<div style='font-family:monospace;font-size:12px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.9'>"
                     h += f"<div style='font-weight:900;font-size:13px'>{nombre} {nT}/{nT} FIX2 [Local:{nL}/{nL} Visitante:{nV}/{nV}]</div>"
-                    h += f"<div>{fire_f2(sX['T']['BTTS_pct'])}BTTS SI: Total {cell_f2(sX['T']['BTTS_n'], nT, sX['T']['BTTS_pct'], sY['T']['BTTS_pct'])} | Local {cell_f2(sX['L']['BTTS_n'], nL, sX['L']['BTTS_pct'], sY['L']['BTTS_pct'])} | Visitante {cell_f2(sX['V']['BTTS_n'], nV, sX['V']['BTTS_pct'], sY['V']['BTTS_pct'])}</div>"
+                    bT = cell_f2(sX['T']['BTTS_n'], nT,
+                        sX['T']['BTTS_pct'], sY['T']['BTTS_pct'])
+                    bL = cell_f2(sX['L']['BTTS_n'], nL,
+                        sX['L']['BTTS_pct'], sY['L']['BTTS_pct'])
+                    bV = cell_f2(sX['V']['BTTS_n'], nV,
+                        sX['V']['BTTS_pct'], sY['V']['BTTS_pct'])
+                    h += "<div><b>BTTS SI:</b></div>"
+                    h += "<div style='padding-left:14px'>"
+                    h += "Total " + bT + "</div>"
+                    h += "<div style='padding-left:14px'>"
+                    h += "Local " + bL + "</div>"
+                    h += "<div style='padding-left:14px'>"
+                    h += "Visitante " + bV + "</div>"
                     h += f"<div>BTTS SI G/E/P: Totales: G {cell_f2(sX['T']['BTTS_G_n'], sX['T']['BTTS_n'], sX['T']['BTTS_G_pct'], sY['T']['BTTS_G_pct'])} / E {cell_f2(sX['T']['BTTS_E_n'], sX['T']['BTTS_n'], sX['T']['BTTS_E_pct'], sY['T']['BTTS_E_pct'])} / P {cell_f2(sX['T']['BTTS_P_n'], sX['T']['BTTS_n'], sX['T']['BTTS_P_pct'], sY['T']['BTTS_P_pct'])}</div>"
                     h += f"<div>Local G {cell_f2(sX['L']['BTTS_G_n'], sX['L']['BTTS_n'], sX['L']['BTTS_G_pct'], sY['L']['BTTS_G_pct'])} / E {cell_f2(sX['L']['BTTS_E_n'], sX['L']['BTTS_n'], sX['L']['BTTS_E_pct'], sY['L']['BTTS_E_pct'])} / P {cell_f2(sX['L']['BTTS_P_n'], sX['L']['BTTS_n'], sX['L']['BTTS_P_pct'], sY['L']['BTTS_P_pct'])}</div>"
                     gV = cell_f2(sX['V']['BTTS_G_n'],
