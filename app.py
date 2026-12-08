@@ -3081,7 +3081,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                     _gol_n = str(ev.get('goleador','') or '').strip()
                                     _ast_n = str(ev.get('asistente','') or '').strip()
                                     if _gol_n and _gol_n.lower() not in ["nan","none",""]:
-                                        _nom_txt = f" {_gol_n}" + (f" ({_ast_n})" if _ast_n and _ast_n.lower() not in ["nan","none",""] else "")
+                                        _nom_txt = f" <span style='color:#FFDCEB;font-weight:700'>{_gol_n}</span>" + (f" <span style='color:#FFDCEB;font-weight:700'>({_ast_n})</span>" if _ast_n and _ast_n.lower() not in ["nan","none",""] else "")
                                 tag = f"<span style='color:{col};font-weight:900'>{mm}'{_nom_txt}</span>"
                                 if mm <= 45:
                                     mins_1p.append(tag)
@@ -3698,9 +3698,9 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                                 a_s = ev_tmp.get('asistente','').strip()
                                                 if g and g.lower() not in ["nan",""]:
                                                     if a_s and a_s.lower() not in ["nan",""]:
-                                                        gol_info = f"<div style='font-size:13px;color:#fff;margin-top:2px;font-weight:700'>{g} <span style='color:#bbb'>(ast: {a_s})</span></div>"
+                                                        gol_info = f"<div style='font-size:13px;color:#FFDCEB;margin-top:2px;font-weight:700'>{g} <span style='color:#FFDCEB'>(ast: {a_s})</span></div>"
                                                     else:
-                                                        gol_info = f"<div style='font-size:13px;color:#fff;margin-top:2px;font-weight:700'>{g}</div>"
+                                                        gol_info = f"<div style='font-size:13px;color:#FFDCEB;margin-top:2px;font-weight:700'>{g}</div>"
                                                 break
                                         if is_home:
                                             html += f"<div style='text-align:center; line-height:1.3; margin:4px 0;'><span style='display:inline-block; width:340px; max-width:92vw; text-align:left; font-size:14px; color:#fff; font-weight:700; transform:translateX(-20px); word-break:break-word; white-space:normal;'>{txt_min} {score_txt} {emoji_gol}{gol_info}</span></div>"
@@ -3737,7 +3737,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                         if st.session_state.get("ver_goleadores_fix2","OFF") == "OFF":
                                             gol_html = ""
                                         else:
-                                            gol_html = f"<div style='font-size:13px;color:#fff;margin-top:2px;font-weight:700'>{gol_txt}</div>" if gol_txt else ""
+                                            gol_html = f"<div style='font-size:13px;color:#FFDCEB;margin-top:2px;font-weight:700'>{gol_txt}</div>" if gol_txt else ""
                                         if is_home:
                                             es_fav2 = (is_home and hn==norm_eq_fix2) or (not is_home and an==norm_eq_fix2)
                                             if es_fav2:
