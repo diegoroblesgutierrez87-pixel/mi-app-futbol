@@ -1247,9 +1247,8 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                         _gf = _hg if _es_loc else _ag; _gc = _ag if _es_loc else _hg
                         _col = "#0f8105" if _gf > _gc else "#DAA520" if _gf == _gc else "#f31818"
                         _txt = "white" if _gf != _gc else "black"
-                        _star = "*" if (_hg > 0 and _ag > 0) else ""
                         _lv = "(L)" if _es_loc else "(V)"
-                        return f"<span style='background:{_col};color:{_txt};padding:0 4px;border-radius:3px;font-weight:900'>J{jj}{_star}{_lv}</span>"
+                        return f"<span style='background:{_col};color:{_txt};padding:0 4px;border-radius:3px;font-weight:900'>J{jj}({_hg}-{_ag}){_lv}</span>"
                     except:
                         pass
                     return f"J{jj}"
