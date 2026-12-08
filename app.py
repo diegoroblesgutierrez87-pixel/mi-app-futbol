@@ -5590,7 +5590,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                    ('V', df_base[df_base['AwayNorm'] == up])]:
                         n = len(d)
                         if n == 0:
-                            out[tag] = {'n': 0, 'BTTS_n': 0, 'BTTS_pct': 0.0, 'BTTS_G_n': 0, 'BTTS_G_pct': 0.0, 'BTTS_E_n': 0, 'BTTS_E_pct': 0.0, 'BTTS_P_n': 0, 'BTTS_P_pct': 0.0, 'HT05_n': 0, 'HT05_pct': 0.0, 'O15_n': 0, 'O15_pct': 0.0, 'O25_n': 0, 'O25_pct': 0.0, 'O35_n': 0, 'O35_pct': 0.0, 'G2P_n': 0, 'G2P_pct': 0.0, 'HT00_n': 0, 'HT00_O15_n': 0, 'HT00_O15_pct': 0.0}
+                            out[tag] = {'n': 0, 'BTTS_n': 0, 'BTTS_pct': 0.0, 'BTTS_G_n': 0, 'BTTS_G_pct': 0.0, 'BTTS_E_n': 0, 'BTTS_E_pct': 0.0, 'BTTS_P_n': 0, 'BTTS_P_pct': 0.0, 'HT05_n': 0, 'HT05_pct': 0.0, 'O15_n': 0, 'O15_pct': 0.0, 'O25_n': 0, 'O25_pct': 0.0, 'O25BTTS_n': 0, 'O25BTTS_pct': 0.0, 'O35_n': 0, 'O35_pct': 0.0, 'G2P_n': 0, 'G2P_pct': 0.0, 'HT00_n': 0, 'HT00_O15_n': 0, 'HT00_O15_pct': 0.0}
                             continue
                         TOT = d['FTHG'] + d['FTAG']
                         TOT_HT = d['HTHG'] + d['HTAG']
@@ -5637,6 +5637,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         out[tag]['J_HT05'] = _fmt_jorn(d, (TOT_HT > 0.5), up)
                         out[tag]['J_O15'] = _fmt_jorn(d, (TOT > 1.5), up)
                         out[tag]['J_O25'] = _fmt_jorn(d, (TOT > 2.5), up)
+                        out[tag]['J_O25BTTS'] = _fmt_jorn(d, _mask_o25btts, up)
                         out[tag]['J_O35'] = _fmt_jorn(d, (TOT > 3.5), up)
                         out[tag]['J_U25'] = _fmt_jorn(d, (TOT <= 2.5), up)
                     return out
