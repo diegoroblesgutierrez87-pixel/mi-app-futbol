@@ -1245,7 +1245,7 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                     try:
                         _hg, _ag, _es_loc = _MAP_J_FILTROS[(str(team_r).upper(), int(jj))]
                         _gf = _hg if _es_loc else _ag; _gc = _ag if _es_loc else _hg
-                        _col = "#0f8105" if _gf > _gc else "#DAA520" if _gf == _gc else "#f31818"
+                        _col = "#2fdd4c" if _gf > _gc else "#DAA520" if _gf == _gc else "#df625b"
                         _txt = "black"
                         _lv = "(L)" if _es_loc else "(V)"
                         return f"<span style='background:{_col};color:{_txt};padding:0 4px;border-radius:3px;font-weight:900'>J{jj}({_hg}-{_ag}){_lv}</span>"
