@@ -4161,7 +4161,7 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
                         if MIN_HASTA_FIX3 is not None and _mm > MIN_HASTA_FIX3: continue
                         _tiene_cand = True
                         _es_mio_c = (_ev.get('team','')==norm_j)
-                        _col_c = "#00c800" if _es_mio_c else "#ff2a2a"
+                        _col_c = "#00c800" if _es_mio_c else "#e46060"
                         _gol_c = str(_ev.get('gol', '') or '').strip()
                         _asi_c = str(_ev.get('asi', '') or '').strip()
                         if _gol_c in ("nan", "none"): _gol_c = ""
