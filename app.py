@@ -5375,6 +5375,8 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 s[f'Over{tag}'] = int((d['TOT'] > linea).sum())
                 s[f'Over{tag}_%'] = pct_over('TOT', linea)
                 s[f'Under{tag}_%'] = pct_under('TOT', linea)
+            s['Over25_BTTS'] = int(((d['TOT'] > 2.5) & (d['FTHG'] > 0) & (d['FTAG'] > 0)).sum())
+            s['Over25_BTTS_%'] = pct((d['TOT'] > 2.5) & (d['FTHG'] > 0) & (d['FTAG'] > 0))
             # HT Over 0.5
             s['HT_Over05'] = int((d['TOT_HT'] > 0.5).sum())
             s['HT_Over05_%'] = pct_over('TOT_HT', 0.5)
@@ -5492,6 +5494,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 {fila('BTTS NO %', 'BTTS_NO_%', 'BTTS_NO_%', '%')}
                 {fila('Over 1.5 %', 'Over15_%', 'Over15_%', '%')}
                 {fila('Over 2.5 %', 'Over25_%', 'Over25_%', '%')}
+                {fila('Over 2.5 + BTTS SI %', 'Over25_BTTS_%', 'Over25_BTTS_%', '%')}
                 {fila('Over 3.5 %', 'Over35_%', 'Over35_%', '%')}
                 {fila('Under 2.5 %', 'Under25_%', 'Under25_%', '%')}
                 {fila('HT Over 0.5 %', 'HT_Over05_%', 'HT_Over05_%', '%')}
@@ -5609,6 +5612,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         mask_ht00 = (TOT_HT == 0)
                         n_ht00 = int(mask_ht00.sum())
                         n_ht00_over = int((TOT_2P[mask_ht00] > 1.5).sum()) if n_ht00 > 0 else 0
+                        _mask_o25btts = (TOT > 2.5) & BTTS
                         out[tag] = {'n': n, 'G_n': G_GEP, 'G_pct': round(G_GEP/n*100, 1),
                                     'E_n': E_GEP, 'E_pct': round(E_GEP/n*100, 1),
                                     'P_n': P_GEP, 'P_pct': round(P_GEP/n*100, 1),
@@ -5619,6 +5623,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                     'HT05_n': int((TOT_HT > 0.5).sum()), 'HT05_pct': round(float((TOT_HT > 0.5).mean()*100), 1),
                                     'O15_n': int((TOT > 1.5).sum()), 'O15_pct': round(float((TOT > 1.5).mean()*100), 1),
                                     'O25_n': int((TOT > 2.5).sum()), 'O25_pct': round(float((TOT > 2.5).mean()*100), 1),
+                                    'O25BTTS_n': int(_mask_o25btts.sum()), 'O25BTTS_pct': round(float(_mask_o25btts.mean()*100), 1),
                                     'O35_n': int((TOT > 3.5).sum()), 'O35_pct': round(float((TOT > 3.5).mean()*100), 1),
                                     'G2P_n': int((TOT_2P >= 2).sum()), 'G2P_pct': round(float((TOT_2P >= 2).mean()*100), 1),
                                     'HT00_n': n_ht00, 'HT00_O15_n': n_ht00_over, 'HT00_O15_pct': round(n_ht00_over/n_ht00*100, 1) if n_ht00 else 0.0}
@@ -5744,6 +5749,16 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             h += "<div style='padding-left:14px;font-size:11px;color:#444'>Local: " + sX['L'].get(kj, '') + "</div>"
                             h += "<div style='padding-left:14px;font-size:11px;color:#444'>Visitante: " + sX['V'].get(kj, '') + "</div>"
                     h += "<div style='padding-left:14px;font-size:11px;color:#444'>Visitante: " + sX['V'].get('J_U25', '') + "</div>"
+                    _cT_o25b = cell_f2(sX['T']['O25BTTS_n'], nT, sX['T']['O25BTTS_pct'], sY['T']['O25BTTS_pct'])
+                    _cL_o25b = cell_f2(sX['L']['O25BTTS_n'], nL, sX['L']['O25BTTS_pct'], sY['L']['O25BTTS_pct'])
+                    _cV_o25b = cell_f2(sX['V']['O25BTTS_n'], nV, sX['V']['O25BTTS_pct'], sY['V']['O25BTTS_pct'])
+                    _es_A_o25b = (nombre == eqA_cruce)
+                    _coin_o25b = (sX['L']['O25BTTS_pct'] > 50 and sY['V']['O25BTTS_pct'] > 50) if _es_A_o25b else (sX['V']['O25BTTS_pct'] > 50 and sY['L']['O25BTTS_pct'] > 50)
+                    _fL_o25b = "🔥 " if _es_A_o25b and _coin_o25b else ""
+                    _fV_o25b = "🔥 " if (not _es_A_o25b) and _coin_o25b else ""
+                    h += "<div><b>Over 2,5 + BTTS SI:</b> Total " + _cT_o25b + " | " + _fL_o25b + "Local " + _cL_o25b + " | " + _fV_o25b + "Visitante " + _cV_o25b + "</div>"
+                    h += "<div style='padding-left:14px;font-size:11px;color:#444'>Local: " + sX['L'].get('J_O25BTTS', '') + "</div>"
+                    h += "<div style='padding-left:14px;font-size:11px;color:#444'>Visitante: " + sX['V'].get('J_O25BTTS', '') + "</div>"
                     # Under 2,5 = resto de Over 2,5
                     uT = cell_f2(nT - sX['T']['O25_n'], nT,
                         round(100 - sX['T']['O25_pct'], 1),
