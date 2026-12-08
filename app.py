@@ -5538,7 +5538,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 def stats_fix2_verde(df_base, equipo):
                     up = str(equipo).upper().strip()
                     out = {}
-                    def _fmt_jorn(d_sub, mask, up_x):
+                    def _fmt_jorn(d_sub, mask, up_x, ht=False):
                         def _num_j(v):
                             # Acepta J1, j1, 1, 1.0
                             try:
@@ -5573,8 +5573,12 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                     if jj is not None:
                                         row = d_sub.iloc[i]
                                         es_loc = str(row['HomeNorm']).upper().strip() == up_x
-                                        gf = int(row['FTHG']) if es_loc else int(row['FTAG'])
-                                        gc = int(row['FTAG']) if es_loc else int(row['FTHG'])
+                                        if ht:
+                                            gf = int(row['HTHG']) if es_loc else int(row['HTAG'])
+                                            gc = int(row['HTAG']) if es_loc else int(row['HTHG'])
+                                        else:
+                                            gf = int(row['FTHG']) if es_loc else int(row['FTAG'])
+                                            gc = int(row['FTAG']) if es_loc else int(row['FTHG'])
                                         j_ok[jj] = f"{gf}-{gc}"
                         except:
                             pass
@@ -5634,7 +5638,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         out[tag]['J_P'] = _fmt_jorn(d, (GF_GEP < GC_GEP), up)
                         out[tag]['J_BTTS'] = _fmt_jorn(d, BTTS, up)
                         out[tag]['J_BTTS_NO'] = _fmt_jorn(d, ~BTTS, up)
-                        out[tag]['J_HT05'] = _fmt_jorn(d, (TOT_HT > 0.5), up)
+                        out[tag]['J_HT05'] = _fmt_jorn(d, (TOT_HT > 0.5), up, ht=True)
                         out[tag]['J_O15'] = _fmt_jorn(d, (TOT > 1.5), up)
                         out[tag]['J_O25'] = _fmt_jorn(d, (TOT > 2.5), up)
                         out[tag]['J_O25BTTS'] = _fmt_jorn(d, _mask_o25btts, up)
