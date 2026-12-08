@@ -3976,10 +3976,12 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
             # equipo se guarda tal cual, sin traducir
             _team_list = df_g['equipo'].astype(str).tolist()
             _tipo_list = df_g['tipo'].astype(str).tolist()
-            for _fid, _mm, _tm, _tp in zip(_fid_list, _m_list, _team_list, _tipo_list):
+            _gol_list = df_g['goleador'].astype(str).tolist() if 'goleador' in df_g.columns else [""] * len(df_g)
+            _asi_list = df_g['asistente'].astype(str).tolist() if 'asistente' in df_g.columns else [""] * len(df_g)
+            for _fid, _mm, _tm, _tp, _gol, _asi in zip(_fid_list, _m_list, _team_list, _tipo_list, _gol_list, _asi_list):
                 if _fid not in ev:
                     ev[_fid] = []
-                ev[_fid].append({'m': int(_mm), 'team': _tm, 'tipo': _tp})
+                ev[_fid].append({'m': int(_mm), 'team': _tm, 'tipo': _tp, 'gol': _gol, 'asi': _asi})
             # ORDENAR 1 VEZ: ya no hay que hacer sorted() en cada partido
             for _fid in ev:
                 ev[_fid].sort(key=lambda x: x.get('m', 0))
@@ -3998,6 +4000,7 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
         eqs_j = st.multiselect("EQUIPOS JORNADAS", equipos_j, default=[], key="eq_jornadas", placeholder="Elige 1 o varios")
         goles_parte2 = st.selectbox("GOLES PARTE2", ["Todo","1ªParte","2ªParte"], index=0, key="goles_parte2")
         ambos_marcan_fix3 = st.selectbox("AMBOS MARCAN FIX3", ["-","SI","NO"], index=0, key="ambos_marcan_fix3")
+        goleadores_fix3 = st.selectbox("GOLEADORES+ASISTENTES", ["OFF", "ON"], index=0, key="goleadores_fix3")
 
         # MIN DESDE/HASTA FIX3 - PEQUEÑO CENTRADO MOVIL
         c_min_a_fix3, c_min_b_fix3 = st.columns([1,1], gap="small")
@@ -4159,7 +4162,16 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
                         _tiene_cand = True
                         _es_mio_c = (_ev.get('team','')==norm_j)
                         _col_c = "#00c800" if _es_mio_c else "#ff2a2a"
-                        _tag_c = f"<span style='color:{_col_c};font-weight:900'>{_mm}'</span>"
+                        _gol_c = str(_ev.get('gol', '') or '').strip()
+                        _asi_c = str(_ev.get('asi', '') or '').strip()
+                        if _gol_c in ("nan", "none"): _gol_c = ""
+                        if _asi_c in ("nan", "none"): _asi_c = ""
+                        _nom_c = ""
+                        if goleadores_fix3 == "on" and _gol_c:
+                            _nom_c = f" <span style='color:#ffc0cb;font-weight:700'>{_gol_c}</span>"
+                            if _asi_c:
+                                _nom_c += f" <span style='color:#ffc0cb;font-weight:400'>(asist. {_asi_c})</span>"
+                        _tag_c = f"<span style='color:{_col_c};font-weight:900'>{_mm}'</span>{_nom_c}"
                         if _mm<=45: _mins_cand_1p.append(_tag_c)
                         else: _mins_cand_2p.append(_tag_c)
                     if hthg==0 and htag==0:
