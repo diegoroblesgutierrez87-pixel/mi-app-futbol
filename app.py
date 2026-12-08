@@ -1149,10 +1149,12 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
             try:
                 _h0 = str(_rr0.get('HomeTeam','')).upper(); _a0 = str(_rr0.get('AwayTeam','')).upper()
                 _hg0 = int(float(_rr0.get('FTHG',0) or 0)); _ag0 = int(float(_rr0.get('FTAG',0) or 0))
+                try: _hthg0 = int(float(_rr0.get('HTHG',0) or 0)); _htag0 = int(float(_rr0.get('HTAG',0) or 0))
+                except: _hthg0 = 0; _htag0 = 0
                 _j0 = int(float(_rr0.get('Jornada',0) or 0))
                 _lg0 = str(_rr0.get('League',''))
                 for _tm0, _gf0, _gc0 in ((_h0, _hg0, _ag0), (_a0, _ag0, _hg0)):
-                    _MAP_J_FILTROS[(_tm0, _j0)] = (_hg0, _ag0, _tm0 == _h0)
+                    _MAP_J_FILTROS[(_tm0, _j0)] = (_hg0, _ag0, _tm0 == _h0, _hthg0, _htag0)
                     _g0 = _GEP_FILTROS.get(_tm0, [0, 0, 0])
                     if _gf0 > _gc0: _g0[0] += 1
                     elif _gf0 == _gc0: _g0[1] += 1
@@ -1243,12 +1245,13 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
             for team_r, pct_r, ok_r, tot_r, jors_r, _lok_r, _ltot_r, _vok_r, _vtot_r in sorted(resumen[liga_name], key=lambda x: x[1], reverse=True):
                 def _j_btts(jj):
                     try:
-                        _hg, _ag, _es_loc = _MAP_J_FILTROS[(str(team_r).upper(), int(jj))]
-                        _gf = _hg if _es_loc else _ag; _gc = _ag if _es_loc else _hg
+                        _hg, _ag, _es_loc, _hthg, _htag = _MAP_J_FILTROS[(str(team_r).upper(), int(jj))]
+                        _dhg, _dag = (_hthg, _htag) if filtro_tipo == "HT Over 0.5" else (_hg, _ag)
+                        _gf = _dhg if _es_loc else _dag; _gc = _dag if _es_loc else _dhg
                         _col = "#2fdd4c" if _gf > _gc else "#DAA520" if _gf == _gc else "#df625b"
                         _txt = "black"
                         _lv = "(L)" if _es_loc else "(V)"
-                        return f"<span style='background:{_col};color:{_txt};padding:0 4px;border-radius:3px;font-weight:900'>J{jj}({_hg}-{_ag}){_lv}</span>"
+                        return f"<span style='background:{_col};color:{_txt};padding:0 4px;border-radius:3px;font-weight:900'>J{jj}({_dhg}-{_dag}){_lv}</span>"
                     except:
                         pass
                     return f"J{jj}"
