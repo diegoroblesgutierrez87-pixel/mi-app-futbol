@@ -639,7 +639,7 @@ with c5: eq2_loc = st.selectbox("Eq2 Condición", ["Todos","Local","Visitante"],
 # --- BUSCADOR POR % ---
 c6,c7,c8 = filtros.columns([2,1,1])
 with c6:
-    filtro_tipo = st.selectbox("Filtro %", ["Ninguno","Ambos SI","Ambos NO","Over 2.5","Under 2.5","HT Over 0.5","Corners Over 9.5","Corners Under 9.5","Amarillas Over 4.5","Amarillas Under 4.5","Tiros Puerta Over 8.5","Tiros Puerta Under 8.5","Tiros Totales Over 24.5","Tiros Totales Under 24.5","Faltas Over 24.5","Faltas Under 24.5","Gana","Pierde","Empata","GanaEmpata","GanaPierde","PierdeEmpata"], key="filtro_tipo")
+    filtro_tipo = st.selectbox("Filtro %", ["Ninguno","Ambos SI","Ambos NO","Over 2.5","Over 2.5+BTTS SI","Under 2.5","HT Over 0.5","Corners Over 9.5","Corners Under 9.5","Amarillas Over 4.5","Amarillas Under 4.5","Tiros Puerta Over 8.5","Tiros Puerta Under 8.5","Tiros Totales Over 24.5","Tiros Totales Under 24.5","Faltas Over 24.5","Faltas Under 24.5","Gana","Pierde","Empata","GanaEmpata","GanaPierde","PierdeEmpata"], key="filtro_tipo")
 with c7:
     filtro_pct = st.number_input("% mínimo", min_value=0, max_value=100, value=60, step=5, key="filtro_pct")
 with c8:
@@ -1046,7 +1046,7 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
         if tot_f is None: tot_f = hf + af
         if filtro_tipo == "Ambos SI": return hg>0 and ag>0
         if filtro_tipo == "Ambos NO": return not (hg>0 and ag>0)
-        if filtro_tipo == "Over 2.5": return (hg+ag) > 2.5
+        if filtro_tipo == "Over 2.5+BTTS SI": return (hg+ag) > 2.5 and hg>0 and ag>0
         if filtro_tipo == "Under 2.5": return (hg+ag) < 2.5
         if filtro_tipo == "HT Over 0.5": return (hthg+htag) > 0.5
         if filtro_tipo == "Corners Over 9.5": return tot_c > 9.5
@@ -1267,12 +1267,12 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                 _p_bt_tot = (_bt[0]/_bt[1]*100) if _bt[1] else 0
                 _p_bt_loc = (_bt[2]/_bt[3]*100) if _bt[3] else 0
                 _p_bt_vis = (_bt[4]/_bt[5]*100) if _bt[5] else 0
-                _btts_txt = f"<br>BTTS SI {_p_bt_tot:.0f}% (L {_p_bt_loc:.0f}% / V {_p_bt_vis:.0f}%)" if filtro_tipo in ("Over 2.5", "Under 2.5") else ""
+                _btts_txt = f"<br>BTTS SI {_p_bt_tot:.0f}% (L {_p_bt_loc:.0f}% / V {_p_bt_vis:.0f}%)" if filtro_tipo in ("Over 2.5", "Under 2.5", "Over 2.5+BTTS SI") else ""
                 _ov = _OVER_FILTROS.get(str(team_r).upper(), [0, 0, 0, 0, 0, 0])
                 _p_ov_tot = (_ov[0]/_ov[1]*100) if _ov[1] else 0
                 _p_ov_loc = (_ov[2]/_ov[3]*100) if _ov[3] else 0
                 _p_ov_vis = (_ov[4]/_ov[5]*100) if _ov[5] else 0
-                _over_txt = f"<br>Over 2.5 {_p_ov_tot:.0f}% (L {_p_ov_loc:.0f}% / V {_p_ov_vis:.0f}%)" if filtro_tipo == "Ambos SI" else ""
+                _over_txt = f"<br>Over 2.5 {_p_ov_tot:.0f}% (L {_p_ov_loc:.0f}% / V {_p_ov_vis:.0f}%)" if filtro_tipo in ("Ambos SI", "Over 2.5+BTTS SI") else ""
                 _ht = _HT_FILTROS.get(str(team_r).upper(), [0, 0, 0, 0, 0, 0])
                 _p_ht_tot = (_ht[0]/_ht[1]*100) if _ht[1] else 0
                 _p_ht_loc = (_ht[2]/_ht[3]*100) if _ht[3] else 0
