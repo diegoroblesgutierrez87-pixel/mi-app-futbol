@@ -5574,12 +5574,13 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                     if jj is not None:
                                         row = d_sub.iloc[i]
                                         es_loc = str(row['HomeNorm']).upper().strip() == up_x
+                                        # SIEMPRE marcador del partido: Local-Visitante, nunca equipo primero
                                         if ht:
-                                            gf = int(row['HTHG']) if es_loc else int(row['HTAG'])
-                                            gc = int(row['HTAG']) if es_loc else int(row['HTHG'])
+                                            gf = int(row['HTHG'])
+                                            gc = int(row['HTAG'])
                                         else:
-                                            gf = int(row['FTHG']) if es_loc else int(row['FTAG'])
-                                            gc = int(row['FTAG']) if es_loc else int(row['FTHG'])
+                                            gf = int(row['FTHG'])
+                                            gc = int(row['FTAG'])
                                         j_ok[jj] = f"{gf}-{gc}"
                         except:
                             pass
@@ -5754,7 +5755,6 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         if kj:
                             h += "<div style='padding-left:14px;font-size:11px;color:#444'>Local: " + sX['L'].get(kj, '') + "</div>"
                             h += "<div style='padding-left:14px;font-size:11px;color:#444'>Visitante: " + sX['V'].get(kj, '') + "</div>"
-                    h += "<div style='padding-left:14px;font-size:11px;color:#444'>Visitante: " + sX['V'].get('J_U25', '') + "</div>"
                     _cT_o25b = cell_f2(sX['T']['O25BTTS_n'], nT, sX['T']['O25BTTS_pct'], sY['T']['O25BTTS_pct'])
                     _cL_o25b = cell_f2(sX['L']['O25BTTS_n'], nL, sX['L']['O25BTTS_pct'], sY['L']['O25BTTS_pct'])
                     _cV_o25b = cell_f2(sX['V']['O25BTTS_n'], nV, sX['V']['O25BTTS_pct'], sY['V']['O25BTTS_pct'])
