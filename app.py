@@ -4167,7 +4167,7 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
                         if _gol_c in ("nan", "none"): _gol_c = ""
                         if _asi_c in ("nan", "none"): _asi_c = ""
                         _nom_c = ""
-                        if goleadores_fix3 == "on" and _gol_c:
+                        if goleadores_fix3 == "ON" and _gol_c:
                             _nom_c = f" <span style='color:#ffc0cb;font-weight:700'>{_gol_c}</span>"
                             if _asi_c:
                                 _nom_c += f" <span style='color:#ffc0cb;font-weight:400'>(asist. {_asi_c})</span>"
