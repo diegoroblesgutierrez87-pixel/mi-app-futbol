@@ -5208,12 +5208,15 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 # --- TABLA COMPARATIVA ---
                 def fila(label, kA, kB, suf=""):
                     va, vb = sA.get(kA, "-"), sB.get(kB, "-")
-                    # Verde = los 2 >50. Gris flojito = solo uno >50
+                    # Verde = los 2 >50. Gris flojito = solo uno >50. Fuego = los 2 >=75
                     bA = ""
                     bB = ""
+                    fuego = ""
                     try:
                         fa = float(va)
                         fb = float(vb)
+                        if suf == "%" and fa >= 75 and fb >= 75:
+                            fuego = "🔥 "
                         if suf == "%" and fa > 50 and fb > 50:
                             bA = "background:#00c853;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
                             bB = "background:#00c853;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
@@ -5223,7 +5226,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             bB = "background:#D9D9D9;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
                     except:
                         bA = bB = ""
-                    return f"<tr style='border-bottom:1px solid #D9D9D9'><td style='padding:3px 6px;font-weight:900'>{label}</td><td style='padding:3px 6px;text-align:center'><span style='{bA}'>{va}{suf}</span></td><td style='padding:3px 6px;text-align:center'><span style='{bB}'>{vb}{suf}</span></td></tr>"
+                    return f"<tr style='border-bottom:1px solid #D9D9D9'><td style='padding:3px 6px;font-weight:900'>{fuego}{label}</td><td style='padding:3px 6px;text-align:center'><span style='{bA}'>{va}{suf}</span></td><td style='padding:3px 6px;text-align:center'><span style='{bB}'>{vb}{suf}</span></td></tr>"
 
                 html_cruce = f"""
                 <div style='font-family:monospace;font-size:11px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:6px;overflow-x:auto'>
