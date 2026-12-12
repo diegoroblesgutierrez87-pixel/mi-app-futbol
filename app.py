@@ -5543,9 +5543,12 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         _lb = _cnt_liga((_df_liga['FTHG'] > 0) & (_df_liga['FTAG'] > 0))
                         _lo15 = _cnt_liga((_df_liga['FTHG'] + _df_liga['FTAG']) > 1.5)
                         _lo25 = _cnt_liga((_df_liga['FTHG'] + _df_liga['FTAG']) > 2.5)
+                        _lht05 = _cnt_liga((_df_liga['HTHG'] + _df_liga['HTAG']) > 0.5)
+                        _lbn = _tot_liga - _lb
+                        _lu25 = _tot_liga - _lo25
                         def _pct_l(_c):
                             return f"{(_c/_tot_liga*100 if _tot_liga else 0):.1f}%"
-                        h += f"<hr style='border:none;border-top:1px solid #000;margin:6px 0'><div><b>LIGA: {_liga_nom}</b> - BTTS SI {_lb}/{_tot_liga} ({_pct_l(_lb)}) - {_lb/_nj_liga:.1f}/jornada | Over 1,5 {_lo15}/{_tot_liga} ({_pct_l(_lo15)}) - {_lo15/_nj_liga:.1f}/jornada | Over 2,5 {_lo25}/{_tot_liga} ({_pct_l(_lo25)}) - {_lo25/_nj_liga:.1f}/jornada</div>"
+                        h += f"<hr style='border:none;border-top:1px solid #000;margin:6px 0'><div><b>LIGA: {_liga_nom}</b> - BTTS SI {_lb}/{_tot_liga} ({_pct_l(_lb)}) - {_lb/_nj_liga:.1f}/jornada | BTTS NO {_lbn}/{_tot_liga} ({_pct_l(_lbn)}) - {_lbn/_nj_liga:.1f}/jornada | HT 0,5 {_lht05}/{_tot_liga} ({_pct_l(_lht05)}) - {_lht05/_nj_liga:.1f}/jornada | Over 1,5 {_lo15}/{_tot_liga} ({_pct_l(_lo15)}) - {_lo15/_nj_liga:.1f}/jornada | Over 2,5 {_lo25}/{_tot_liga} ({_pct_l(_lo25)}) - {_lo25/_nj_liga:.1f}/jornada | Under 2,5 {_lu25}/{_tot_liga} ({_pct_l(_lu25)}) - {_lu25/_nj_liga:.1f}/jornada</div>"
                     except:
                         pass
                     h += "</div>"
