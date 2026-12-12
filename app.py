@@ -5636,9 +5636,8 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
 # ============================================================
 import pathlib
 import pandas as pd
-
-_gf_exp = st.expander("⚽ GOLES FINALES - ROMPE MARCADOR", EXPANDED=FALSE)
-_GF_EXP.__ENTER__()
+_gf_exp = st.expander("⚽ GOLES FINALES - ROMPE MARCADOR")
+_gf_exp.__enter__()
 
 def buscar_parquet_gf(nombre):
     # Busca en: carpeta de la app, carpeta actual, y todo el repo (subcarpetas)
