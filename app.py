@@ -5625,19 +5625,53 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
 # Lo genera el script 15-... : 1º actualiza 4 CSV, 2º genera este parquet
 # Uso en vivo:
 #   2-2 en 82' -> tramo 80-90, fila EMPATANDO
+#  # ============================================================
+# BLOQUE GOLES FINALES 80-90 / 85-90 - ROMPE MARCADOR - PARQUET UNICO
+# Entrada: 1 solo archivo en el repo
+#   Goles-Tardios-ROMPE-MARCADOR.parquet
+# Lo genera el script 15-... : 1º actualiza 4 CSV, 2º genera este parquet
+# Uso en vivo:
+#   2-2 en 82' -> tramo 80-90, fila EMPATANDO
 #   2-2 en 87' -> tramo 85-90, fila EMPATANDO
 # ============================================================
-import os
+import pathlib
 import pandas as pd
 
 st.markdown("## ⚽ GOLES FINALES - ROMPE MARCADOR")
 
-F_PARQUET_GF = "Goles-Tardios-ROMPE-MARCADOR.parquet"
+def buscar_parquet_gf(nombre):
+    # Busca en: carpeta de la app, carpeta actual, y todo el repo (subcarpetas)
+    bases = []
+    try:
+        bases.append(pathlib.Path(__file__).parent)
+    except Exception:
+        pass
+    bases.append(pathlib.Path.cwd())
+    for b in bases:
+        p = b / nombre
+        if p.exists():
+            return p
+        # Busqueda en subcarpetas, por si lo subiste a data/ o a otra carpeta
+        hits = list(b.rglob(nombre))
+        if hits:
+            return hits[0]
+    return None
+
+F_PARQUET_GF = buscar_parquet_gf("Goles-Tardios-ROMPE-MARCADOR.parquet")
 
 tramo_gf = st.radio("TRAMO EN VIVO", ["80-90", "85-90"], horizontal=True, key="gf_tramo")
 
-if not os.path.exists(F_PARQUET_GF):
-    st.warning("Falta Goles-Tardios-ROMPE-MARCADOR.parquet al lado de la app. Corre el script 15-... que lo genera.")
+if F_PARQUET_GF is None:
+    st.warning("Falta Goles-Tardios-ROMPE-MARCADOR.parquet en el repo. Lo he buscado en la carpeta de la app y en todas las subcarpetas.")
+    # Diagnostico: que archivos si ve la app, para ver donde quedo el parquet
+    try:
+        raiz = pathlib.Path(__file__).parent
+    except Exception:
+        raiz = pathlib.Path.cwd()
+    st.caption(f"Carpeta de la app que estoy mirando: {raiz}")
+    st.caption("Parquets que si encuentro en el repo:")
+    st.write([str(p.relative_to(raiz)) for p in raiz.rglob("*.parquet")][:20])
+    st.caption("Si no sale en la lista, no esta desplegado: revisa que no este en .gitignore y dale a Reboot app en Streamlit Cloud.")
 else:
     df_all_gf = pd.read_parquet(F_PARQUET_GF)
     df_gf = df_all_gf[(df_all_gf["Tramo"] == tramo_gf) & (df_all_gf["Nivel"] == "EQUIPO")].copy()
@@ -5681,9 +5715,7 @@ else:
     st.markdown(f"### {eq2_gf} - {est2_gf}")
     st.dataframe(tabla_equipo_gf(eq2_gf, est2_gf), hide_index=True, use_container_width=True)
 
-    st.caption("Ejemplo: 2-2 en 82' -> tramo 80-90, estado EMPATANDO. 2-2 en 87' -> tramo 85-90, estado EMPATANDO. Si TOTAL de los 2 + GLOBAL LIGA tienen % ROMPE alto, conviene entrar.")################################################# ##################################################### #####################################################
-          ##################################################### ##################################################### ##################################################### #####################################################
-          ##################################################### ##################################################### ##################################################### #####################################################
+    st.caption("Ejemplo: 2-2 en 82' -> tramo 80-90, estado EMPATANDO. 2-2 en 87' -> tramo 85-90, estado EMPATANDO. Si TOTAL de los 2 + GLOBAL LIGA tienen % ROMPE alto, conviene entrar.")### ##################################################### #####################################################
           ##################################################### ##################################################### ##################################################### #####################################################
           ##################################################### ##################################################### ##################################################### #####################################################
           ##################################################### ##################################################### ##################################################### #####################################################
