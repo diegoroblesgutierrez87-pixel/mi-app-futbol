@@ -5327,7 +5327,10 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                         else:
                                             gf = int(row['FTHG'])
                                             gc = int(row['FTAG'])
-                                        j_ok[jj] = f"{gf}-{gc}"
+                                        if es_loc:
+                                            j_ok[jj] = f"<b style='color:#111;font-weight:900'>{gf}</b>-{gc}"
+                                        else:
+                                            j_ok[jj] = f"{gf}-<b style='color:#111;font-weight:900'>{gc}</b>"
                         except:
                             pass
                         partes = []
