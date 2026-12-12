@@ -5525,11 +5525,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     # LIGA fuera de aqui: se muestra una sola vez abajo, aparte
                     h += "</div>"
                     return h
-                st.markdown(bloque_f2(eqA_cruce, sA_f2, sB_f2),
-                    unsafe_allow_html=True)
-                st.markdown(bloque_f2(eqB_cruce, sB_f2, sA_f2),
-                    unsafe_allow_html=True)
-                # --- LIGA APARTE, UNA SOLA VEZ ---
+                # --- LIGA AL INICIO, UNA SOLA VEZ ---
                 try:
                     _ligas_unicas = []
                     for _eq in [eqA_cruce, eqB_cruce]:
@@ -5559,6 +5555,11 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         st.markdown(f"<div style='font-family:monospace;font-size:12px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.9'><b>LIGA: {_liga_nom}</b> -<br>BTTS SI {_lb}/{_tot_liga} ({_pct_l2(_lb)}) - {_lb/_nj_liga:.1f}/{_pj_jornada:.0f}<br>BTTS NO {_lbn}/{_tot_liga} ({_pct_l2(_lbn)}) - {_lbn/_nj_liga:.1f}/{_pj_jornada:.0f}<br>HT 0,5 {_lht05}/{_tot_liga} ({_pct_l2(_lht05)}) - {_lht05/_nj_liga:.1f}/{_pj_jornada:.0f}<br>Over 1,5 {_lo15}/{_tot_liga} ({_pct_l2(_lo15)}) - {_lo15/_nj_liga:.1f}/{_pj_jornada:.0f}<br>Over 2,5 {_lo25}/{_tot_liga} ({_pct_l2(_lo25)}) - {_lo25/_nj_liga:.1f}/{_pj_jornada:.0f}<br>Under 2,5 {_lu25}/{_tot_liga} ({_pct_l2(_lu25)}) - {_lu25/_nj_liga:.1f}/{_pj_jornada:.0f}</div>", unsafe_allow_html=True)
                 except:
                     pass
+                st.markdown(bloque_f2(eqA_cruce, sA_f2, sB_f2),
+                    unsafe_allow_html=True)
+                st.markdown(bloque_f2(eqB_cruce, sB_f2, sA_f2),
+                    unsafe_allow_html=True)
+                # LIGA ya mostrada arriba, antes de los equipos
                 import html as _html_cruce, streamlit.components.v1 as _comp_cruce
                 txt_cruce = f"CRUCE {eqA_cruce} vs {eqB_cruce} | Liga={liga_cruce_sel} | Cond={cond_cruce}\n"
                 txt_cruce += f"{eqA_cruce}: {sA['n']} pj ({sA['n_local']}L/{sA['n_visit']}V) G {sA['G_%']}% E {sA['E_%']}% P {sA['P_%']}% | BTTS SI {sA['BTTS_SI_%']}% | Over 1.5 {sA['Over15_%']}% Over 2.5 {sA['Over25_%']}% Over 3.5 {sA['Over35_%']}% | HT Over 0.5 {sA['HT_Over05_%']}% HT G/E/P {sA['HT_G_%']}/{sA['HT_E_%']}/{sA['HT_P_%']}% | 2P 2+ {sA['Goles2P_2+_%']}% | HT0-0->Over1.5 2P {sA['HT00_Over15_2P_%']}% ({sA['HT00_n']}) | Corners {sA['Corners_tot_avg']} Amarillas {sA['Amarillas_tot_avg']} TirosPuerta {sA['TirosPuerta_tot_avg']} Tiros {sA['Tiros_tot_avg']} Faltas {sA['Faltas_tot_avg']}\n"
