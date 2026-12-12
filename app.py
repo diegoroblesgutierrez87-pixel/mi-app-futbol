@@ -5605,7 +5605,81 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
           ##################################################### ##################################################### ##################################################### #####################################################
           ##################################################### ##################################################### ##################################################### #####################################################
 ##################################################### ##################################################### ##################################################### #####################################################
-##################################################### ###################################################### ##################################################### ##################################################### #####################################################
+####################################
+
+
+# ============================================================
+# BLOQUE GOLES FINALES 80-90 / 85-90 - ROMPE MARCADOR
+# Entrada: 4 CSV al lado de la app
+#   Goles-Tardios-80_90-ROMPE-MARCADOR.csv
+#   Goles-Tardios-85_90-ROMPE-MARCADOR.csv
+#   Goles-Tardios-LIGA-80_90-ROMPE-MARCADOR.csv
+#   Goles-Tardios-LIGA-85_90-ROMPE-MARCADOR.csv
+# Uso en vivo:
+#   2-2 en 82' -> tramo 80-90, fila EMPATANDO
+#   2-2 en 87' -> tramo 85-90, fila EMPATANDO
+# ============================================================
+import os
+import pandas as pd
+
+st.markdown("## ⚽ GOLES FINALES - ROMPE MARCADOR")
+
+ARCHIVOS_GF = {
+    "80-90": ("Goles-Tardios-80_90-ROMPE-MARCADOR.csv", "Goles-Tardios-LIGA-80_90-ROMPE-MARCADOR.csv"),
+    "85-90": ("Goles-Tardios-85_90-ROMPE-MARCADOR.csv", "Goles-Tardios-LIGA-85_90-ROMPE-MARCADOR.csv"),
+}
+
+tramo_gf = st.radio("TRAMO EN VIVO", ["80-90", "85-90"], horizontal=True, key="gf_tramo")
+f_eq, f_lg = ARCHIVOS_GF[tramo_gf]
+
+if not os.path.exists(f_eq) or not os.path.exists(f_lg):
+    st.warning(f"Faltan los CSV de goles finales {tramo_gf}. Corre el script 15-... y pon los 4 CSV al lado de la app.")
+else:
+    df_gf = pd.read_csv(f_eq)
+    df_lg = pd.read_csv(f_lg)
+
+    ligas_gf = sorted(df_gf["Liga"].dropna().unique().tolist())
+    liga_gf = st.selectbox("LIGA", ligas_gf, key="gf_liga")
+
+    df_gf_liga = df_gf[df_gf["Liga"] == liga_gf].copy()
+    df_lg_liga = df_lg[df_lg["Liga"] == liga_gf].copy()
+
+    # --- GLOBAL LIGA ---
+    st.markdown(f"### 🌍 GLOBAL LIGA - {liga_gf} - Tramo {tramo_gf}")
+    st.markdown("Lectura: % de partidos que llegaron en ese estado y se metio >=1 gol de cualquiera en el tramo.")
+    df_lg_show = df_lg_liga[["Estado_en_minuto", "Oportunidades_partidos", "Partidos_con_algun_gol_en_tramo", "Pct_rompe_marcador"]].copy()
+    df_lg_show.columns = ["ESTADO", "PARTIDOS", "SE ROMPE", "% ROMPE"]
+    st.dataframe(df_lg_show, hide_index=True, use_container_width=True)
+
+    # --- 2 EQUIPOS EN VIVO ---
+    equipos_gf = sorted(df_gf_liga["Equipo"].dropna().unique().tolist())
+    c1, c2 = st.columns(2)
+    with c1:
+        eq1_gf = st.selectbox("EQUIPO 1 - en vivo", equipos_gf, key="gf_eq1")
+    with c2:
+        eq2_gf = st.selectbox("EQUIPO 2 - en vivo", equipos_gf, key="gf_eq2")
+
+    estado_gf = st.radio("ESTADO ACTUAL EN VIVO", ["GANANDO", "EMPATANDO", "PERDIENDO"], horizontal=True, key="gf_estado")
+    st.caption("Estado de cada equipo por separado: si va 2-2, los 2 van EMPATANDO. Si va 2-1, el que va 2-1 va GANANDO y el otro PERDIENDO.")
+
+    def tabla_equipo_gf(equipo, estado):
+        d = df_gf_liga[(df_gf_liga["Equipo"] == equipo) & (df_gf_liga["Estado_en_minuto"] == estado)].copy()
+        d = d[["Ambito", "Oportunidades", "Partidos_con_algun_gol_en_tramo", "Pct_rompe_marcador", "Goles_a_favor_en_tramo", "Goles_en_contra_en_tramo", "Pct_equipo_marca", "Pct_rival_marca"]]
+        d.columns = ["AMBITO", "PARTIDOS", "SE ROMPE", "% ROMPE", "GF", "GC", "% MARCA", "% LE MARCAN"]
+        return d
+
+    st.markdown(f"### {eq1_gf} - {estado_gf}")
+    st.markdown("**TOTAL = colectivo (lo que pasa cuando este equipo juega). LOCAL / VISITANTE = solo cuando juega en casa / fuera.**")
+    st.dataframe(tabla_equipo_gf(eq1_gf, estado_gf), hide_index=True, use_container_width=True)
+
+    st.markdown(f"### {eq2_gf} - {estado_gf}")
+    st.dataframe(tabla_equipo_gf(eq2_gf, estado_gf), hide_index=True, use_container_width=True)
+
+    st.caption("Ejemplo: 2-2 en 82' -> tramo 80-90, estado EMPATANDO. 2-2 en 87' -> tramo 85-90, estado EMPATANDO. Si TOTAL de los 2 + GLOBAL LIGA tienen % ROMPE alto, conviene entrar.")
+
+
+# 
+################# ###################################################### ##################################################### ##################################################### #####################################################
           ##################################################### ##################################################### ##################################################### #####################################################
           ##################################################### ##################################################### ##################################################### #####################################################
           ##################################################### ##################################################### ##################################################### #####################################################
