@@ -3687,9 +3687,10 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
                         if _mm <= 45:
                             if _ev.get('team','') == _h_norm_once: _c1+=1
                             else: _c2+=1
-                        if MIN_DESDE_FIX3 is not None and _mm < MIN_DESDE_FIX3: continue
-                        if MIN_HASTA_FIX3 is not None and _mm > MIN_HASTA_FIX3: continue
-                        _tiene_cand = True
+                        _hay_franja_fix3 = (MIN_DESDE_FIX3 is not None or MIN_HASTA_FIX3 is not None)
+                        _en_rango_fix3 = (not _hay_franja_fix3) or ((MIN_DESDE_FIX3 is None or _mm >= MIN_DESDE_FIX3) and (MIN_HASTA_FIX3 is None or _mm <= MIN_HASTA_FIX3))
+                        if _en_rango_fix3:
+                            _tiene_cand = True
                         _es_mio_c = (_ev.get('team','')==norm_j)
                         _col_c = "#00c800" if _es_mio_c else "#e46060"
                         _gol_c = str(_ev.get('gol', '') or '').strip()
@@ -3701,7 +3702,8 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
                             _nom_c = f" <span style='color:#ffc0cb;font-weight:700'>{_gol_c}</span>"
                             if _asi_c:
                                 _nom_c += f" <span style='color:#ffc0cb;font-weight:400'>(asist. {_asi_c})</span>"
-                        _tag_c = f"<span style='color:{_col_c};font-weight:900'>{_mm}'</span>{_nom_c}"
+                        _balon_fix3 = " ⚽" if (_hay_franja_fix3 and _en_rango_fix3) else ""
+                        _tag_c = f"<span style='color:{_col_c};font-weight:900'>{_mm}'{_balon_fix3}</span>{_nom_c}"
                         if _mm<=45: _mins_cand_1p.append(_tag_c)
                         else: _mins_cand_2p.append(_tag_c)
                     if hthg==0 and htag==0:
