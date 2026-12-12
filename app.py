@@ -5226,7 +5226,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             bB = "background:#D9D9D9;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
                     except:
                         bA = bB = ""
-                    return f"<tr style='border-bottom:1px solid #D9D9D9'><td style='padding:3px 6px;font-weight:900'>{fuego}{label}</td><td style='padding:3px 6px;text-align:center'><span style='{bA}'>{va}{suf}</span></td><td style='padding:3px 6px;text-align:center'><span style='{bB}'>{vb}{suf}</span></td></tr>"
+                    return f"<tr style='border-bottom:1px solid #D9D9D9'><td style='padding:3px 6px;font-weight:900'>{fuego}{label}</td><td style='padding:3px 6px;text-align:center'><span style='{bA}'>{fuego}{va}{suf}</span></td><td style='padding:3px 6px;text-align:center'><span style='{bB}'>{fuego}{vb}{suf}</span></td></tr>"
 
                 html_cruce = f"""
                 <div style='font-family:monospace;font-size:11px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:6px;overflow-x:auto'>
