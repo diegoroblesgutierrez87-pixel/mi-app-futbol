@@ -5524,21 +5524,25 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     # quitado HT 0-0 - no es pre-partido
                     # --- LIGA: media por jornada / partidos totales y % ---
                     try:
-                        _liga_nom = str(liga_cruce_sel) if liga_cruce_sel != "TODAS" else str(df_lc['League'].iloc[0]) if not df_lc.empty else "-"
-                        _tot_liga = len(df_lc)
-                        try:
-                            if 'jornada_num' in df_lc.columns:
-                                _nj_liga = int(pd.to_numeric(df_lc['jornada_num'], errors='coerce').max()) or 1
-                            else:
-                                _nj_liga = 1
-                        except:
-                            _nj_liga = 1
+                        # Liga del equipo, no la primera del df: si LIGA CRUCE = TODAS, cada equipo usa la suya
+                        if liga_cruce_sel != "TODAS":
+                            _liga_nom = str(liga_cruce_sel)
+                            _df_liga = df_lc
+                        else:
+                            _d_eq_liga = df_cruce[(df_cruce['HomeNorm'] == nombre.upper().strip()) | (df_cruce['AwayNorm'] == nombre.upper().strip())]
+                            _liga_nom = str(_d_eq_liga['League'].astype(str).mode().iloc[0]) if not _d_eq_liga.empty else "-"
+                            _df_liga = df_cruce[df_cruce['League'].astype(str) == _liga_nom]
+                        _tot_liga = len(_df_liga)
+                        _n_eq_liga = len(pd.concat([_df_liga['HomeTeam'], _df_liga['AwayTeam']]).dropna().astype(str).unique())
+                        _pj_jornada = _n_eq_liga / 2 if _n_eq_liga else 1
+                        _nj_liga = int(round(_tot_liga / _pj_jornada)) if _pj_jornada else 1
+                        if _nj_liga < 1: _nj_liga = 1
                         def _cnt_liga(_mask):
                             try: return int(_mask.sum())
                             except: return 0
-                        _lb = _cnt_liga((df_lc['FTHG'] > 0) & (df_lc['FTAG'] > 0))
-                        _lo15 = _cnt_liga((df_lc['FTHG'] + df_lc['FTAG']) > 1.5)
-                        _lo25 = _cnt_liga((df_lc['FTHG'] + df_lc['FTAG']) > 2.5)
+                        _lb = _cnt_liga((_df_liga['FTHG'] > 0) & (_df_liga['FTAG'] > 0))
+                        _lo15 = _cnt_liga((_df_liga['FTHG'] + _df_liga['FTAG']) > 1.5)
+                        _lo25 = _cnt_liga((_df_liga['FTHG'] + _df_liga['FTAG']) > 2.5)
                         def _pct_l(_c):
                             return f"{(_c/_tot_liga*100 if _tot_liga else 0):.1f}%"
                         h += f"<hr style='border:none;border-top:1px solid #000;margin:6px 0'><div><b>LIGA: {_liga_nom}</b> - BTTS SI {_lb}/{_tot_liga} ({_pct_l(_lb)}) - {_lb/_nj_liga:.1f}/jornada | Over 1,5 {_lo15}/{_tot_liga} ({_pct_l(_lo15)}) - {_lo15/_nj_liga:.1f}/jornada | Over 2,5 {_lo25}/{_tot_liga} ({_pct_l(_lo25)}) - {_lo25/_nj_liga:.1f}/jornada</div>"
