@@ -235,6 +235,9 @@ def cargar_todo_lite():
     if not f_parquet.exists():
         return pd.DataFrame()
     df = pd.read_parquet(f_parquet)
+    # CAPAR COREA - no entra en FILTROS ni gasta recursos
+    if 'League' in df.columns:
+        df = df[~df['League'].astype(str).isin(['K LEAGUE 1', 'K LEAGUE 2'])].copy()
     if 'Date' in df.columns:
         df['Date'] = pd.to_datetime(df['Date'], dayfirst=True, errors='coerce')
     # Nations League - unico CSV permitido en FILTROS
@@ -293,6 +296,9 @@ def cargar_goles_lite():
     if not f_parquet.exists():
         return {}
     dg_all = pd.read_parquet(f_parquet)
+    # CAPAR COREA - goles
+    if 'League' in dg_all.columns:
+        dg_all = dg_all[~dg_all['League'].astype(str).isin(['K LEAGUE 1', 'K LEAGUE 2'])].copy()
     # Nations League goles - unico CSV permitido en FILTROS
     try:
         _pg = BASE / "uefa_nations_league_2627_goles.csv"
