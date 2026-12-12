@@ -3325,21 +3325,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                     except:
                         pass
 #########
-                # FIX DEFINITIVO - Usa J_EQ no Jornada de liga
-                if not df_team_base_pred_fix2.empty and 'J_EQ' in df_team_base_pred_fix2.columns:
-                    df_team_base_pred_fix2 = df_team_base_pred_fix2.sort_values('J_EQ')
-                    if not df_team_fix2.empty and 'J_EQ' in df_team_fix2.columns:
-                        df_team_fix2 = df_team_fix2.sort_values('J_EQ')
-                    max_j = int(pd.to_numeric(df_team_base_pred_fix2['J_EQ'], errors='coerce').max())
-                    jornadas_fix2 = list(range(max_j, max(0, max_j-15), -1))
-                else:
-                    max_j = int(pd.to_numeric(df_team_base_pred_fix2['Jornada'], errors='coerce').max()) if not df_team_base_pred_fix2.empty else 0
-                    jornadas_fix2 = list(range(max_j, max(0, max_j-15), -1))
-                    ##########################################
-                                       ######################################## ##########################################
-                                                           ######################################## ##########################################
-                                                                               ######################################## ##########################################
-                                                                                                   ########################################
+#######
 
     if True: # FIX BOTON SIEMPRE VISIBLE AUNQUE NO CONCUERDE
         import html as _html
