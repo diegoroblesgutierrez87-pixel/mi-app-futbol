@@ -1053,6 +1053,7 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
         if filtro_tipo == "Ambos SI": return hg>0 and ag>0
         if filtro_tipo == "Ambos NO": return not (hg>0 and ag>0)
         if filtro_tipo == "Over 2.5+BTTS SI": return (hg+ag) > 2.5 and hg>0 and ag>0
+        if filtro_tipo == "Over 2.5": return (hg+ag) > 2.5
         if filtro_tipo == "Under 2.5": return (hg+ag) < 2.5
         if filtro_tipo == "HT Over 0.5": return (hthg+htag) > 0.5
         if filtro_tipo == "Corners Over 9.5": return tot_c > 9.5
