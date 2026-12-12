@@ -5522,6 +5522,28 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     h += "<div style='padding-left:14px;font-size:11px;color:#444'>Local: " + sX['L'].get('J_U25', '') + "</div>"
                     h += "<div style='padding-left:14px;font-size:11px;color:#444'>Visitante: " + sX['V'].get('J_U25', '') + "</div>"
                     # quitado HT 0-0 - no es pre-partido
+                    # --- LIGA: media por jornada / partidos totales y % ---
+                    try:
+                        _liga_nom = str(liga_cruce_sel) if liga_cruce_sel != "TODAS" else str(df_lc['League'].iloc[0]) if not df_lc.empty else "-"
+                        _tot_liga = len(df_lc)
+                        try:
+                            if 'jornada_num' in df_lc.columns:
+                                _nj_liga = int(pd.to_numeric(df_lc['jornada_num'], errors='coerce').max()) or 1
+                            else:
+                                _nj_liga = 1
+                        except:
+                            _nj_liga = 1
+                        def _cnt_liga(_mask):
+                            try: return int(_mask.sum())
+                            except: return 0
+                        _lb = _cnt_liga((df_lc['FTHG'] > 0) & (df_lc['FTAG'] > 0))
+                        _lo15 = _cnt_liga((df_lc['FTHG'] + df_lc['FTAG']) > 1.5)
+                        _lo25 = _cnt_liga((df_lc['FTHG'] + df_lc['FTAG']) > 2.5)
+                        def _pct_l(_c):
+                            return f"{(_c/_tot_liga*100 if _tot_liga else 0):.1f}%"
+                        h += f"<hr style='border:none;border-top:1px solid #000;margin:6px 0'><div><b>LIGA: {_liga_nom}</b> - BTTS SI {_lb}/{_tot_liga} ({_pct_l(_lb)}) - {_lb/_nj_liga:.1f}/jornada | Over 1,5 {_lo15}/{_tot_liga} ({_pct_l(_lo15)}) - {_lo15/_nj_liga:.1f}/jornada | Over 2,5 {_lo25}/{_tot_liga} ({_pct_l(_lo25)}) - {_lo25/_nj_liga:.1f}/jornada</div>"
+                    except:
+                        pass
                     h += "</div>"
                     return h
                 st.markdown(bloque_f2(eqA_cruce, sA_f2, sB_f2),
