@@ -5522,41 +5522,43 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     h += "<div style='padding-left:14px;font-size:11px;color:#444'>Local: " + sX['L'].get('J_U25', '') + "</div>"
                     h += "<div style='padding-left:14px;font-size:11px;color:#444'>Visitante: " + sX['V'].get('J_U25', '') + "</div>"
                     # quitado HT 0-0 - no es pre-partido
-                    # --- LIGA: media por jornada / partidos totales y % ---
-                    try:
-                        # Liga del equipo, no la primera del df: si LIGA CRUCE = TODAS, cada equipo usa la suya
-                        if liga_cruce_sel != "TODAS":
-                            _liga_nom = str(liga_cruce_sel)
-                            _df_liga = df_lc
-                        else:
-                            _d_eq_liga = df_cruce[(df_cruce['HomeNorm'] == nombre.upper().strip()) | (df_cruce['AwayNorm'] == nombre.upper().strip())]
-                            _liga_nom = str(_d_eq_liga['League'].astype(str).mode().iloc[0]) if not _d_eq_liga.empty else "-"
-                            _df_liga = df_cruce[df_cruce['League'].astype(str) == _liga_nom]
-                        _tot_liga = len(_df_liga)
-                        _n_eq_liga = len(pd.concat([_df_liga['HomeTeam'], _df_liga['AwayTeam']]).dropna().astype(str).unique())
-                        _pj_jornada = _n_eq_liga / 2 if _n_eq_liga else 1
-                        _nj_liga = int(round(_tot_liga / _pj_jornada)) if _pj_jornada else 1
-                        if _nj_liga < 1: _nj_liga = 1
-                        def _cnt_liga(_mask):
-                            try: return int(_mask.sum())
-                            except: return 0
-                        _lb = _cnt_liga((_df_liga['FTHG'] > 0) & (_df_liga['FTAG'] > 0))
-                        _lo15 = _cnt_liga((_df_liga['FTHG'] + _df_liga['FTAG']) > 1.5)
-                        _lo25 = _cnt_liga((_df_liga['FTHG'] + _df_liga['FTAG']) > 2.5)
-                        _lht05 = _cnt_liga((_df_liga['HTHG'] + _df_liga['HTAG']) > 0.5)
-                        _lbn = _tot_liga - _lb
-                        _lu25 = _tot_liga - _lo25
-                        def _pct_l(_c):
-                            return f"{(_c/_tot_liga*100 if _tot_liga else 0):.1f}%"
-                        h += f"<hr style='border:none;border-top:1px solid #000;margin:6px 0'><div><b>LIGA: {_liga_nom}</b> - BTTS SI {_lb}/{_tot_liga} ({_pct_l(_lb)}) - {_lb/_nj_liga:.1f}/jornada | BTTS NO {_lbn}/{_tot_liga} ({_pct_l(_lbn)}) - {_lbn/_nj_liga:.1f}/jornada | HT 0,5 {_lht05}/{_tot_liga} ({_pct_l(_lht05)}) - {_lht05/_nj_liga:.1f}/jornada | Over 1,5 {_lo15}/{_tot_liga} ({_pct_l(_lo15)}) - {_lo15/_nj_liga:.1f}/jornada | Over 2,5 {_lo25}/{_tot_liga} ({_pct_l(_lo25)}) - {_lo25/_nj_liga:.1f}/jornada | Under 2,5 {_lu25}/{_tot_liga} ({_pct_l(_lu25)}) - {_lu25/_nj_liga:.1f}/jornada</div>"
-                    except:
-                        pass
+                    # LIGA fuera de aqui: se muestra una sola vez abajo, aparte
                     h += "</div>"
                     return h
                 st.markdown(bloque_f2(eqA_cruce, sA_f2, sB_f2),
                     unsafe_allow_html=True)
                 st.markdown(bloque_f2(eqB_cruce, sB_f2, sA_f2),
                     unsafe_allow_html=True)
+                # --- LIGA APARTE, UNA SOLA VEZ ---
+                try:
+                    _ligas_unicas = []
+                    for _eq in [eqA_cruce, eqB_cruce]:
+                        if liga_cruce_sel != "TODAS":
+                            _lg = str(liga_cruce_sel)
+                        else:
+                            _d_eq = df_cruce[(df_cruce['HomeNorm'] == _eq.upper().strip()) | (df_cruce['AwayNorm'] == _eq.upper().strip())]
+                            _lg = str(_d_eq['League'].astype(str).mode().iloc[0]) if not _d_eq.empty else "-"
+                        if _lg not in _ligas_unicas:
+                            _ligas_unicas.append(_lg)
+                    for _liga_nom in _ligas_unicas:
+                        _df_liga = df_cruce[df_cruce['League'].astype(str) == _liga_nom]
+                        _tot_liga = len(_df_liga)
+                        if _tot_liga == 0: continue
+                        _n_eq_liga = len(pd.concat([_df_liga['HomeTeam'], _df_liga['AwayTeam']]).dropna().astype(str).unique())
+                        _pj_jornada = _n_eq_liga / 2 if _n_eq_liga else 1
+                        _nj_liga = int(round(_tot_liga / _pj_jornada)) if _pj_jornada else 1
+                        if _nj_liga < 1: _nj_liga = 1
+                        _lb = int(((_df_liga['FTHG'] > 0) & (_df_liga['FTAG'] > 0)).sum())
+                        _lo15 = int(((_df_liga['FTHG'] + _df_liga['FTAG']) > 1.5).sum())
+                        _lo25 = int(((_df_liga['FTHG'] + _df_liga['FTAG']) > 2.5).sum())
+                        _lht05 = int(((_df_liga['HTHG'] + _df_liga['HTAG']) > 0.5).sum())
+                        _lbn = _tot_liga - _lb
+                        _lu25 = _tot_liga - _lo25
+                        def _pct_l2(_c):
+                            return f"{(_c/_tot_liga*100 if _tot_liga else 0):.1f}%"
+                        st.markdown(f"<div style='font-family:monospace;font-size:12px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.9'><b>LIGA: {_liga_nom}</b> - BTTS SI {_lb}/{_tot_liga} ({_pct_l2(_lb)}) - {_lb/_nj_liga:.1f}/jornada | BTTS NO {_lbn}/{_tot_liga} ({_pct_l2(_lbn)}) - {_lbn/_nj_liga:.1f}/jornada | HT 0,5 {_lht05}/{_tot_liga} ({_pct_l2(_lht05)}) - {_lht05/_nj_liga:.1f}/jornada | Over 1,5 {_lo15}/{_tot_liga} ({_pct_l2(_lo15)}) - {_lo15/_nj_liga:.1f}/jornada | Over 2,5 {_lo25}/{_tot_liga} ({_pct_l2(_lo25)}) - {_lo25/_nj_liga:.1f}/jornada | Under 2,5 {_lu25}/{_tot_liga} ({_pct_l2(_lu25)}) - {_lu25/_nj_liga:.1f}/jornada</div>", unsafe_allow_html=True)
+                except:
+                    pass
                 import html as _html_cruce, streamlit.components.v1 as _comp_cruce
                 txt_cruce = f"CRUCE {eqA_cruce} vs {eqB_cruce} | Liga={liga_cruce_sel} | Cond={cond_cruce}\n"
                 txt_cruce += f"{eqA_cruce}: {sA['n']} pj ({sA['n_local']}L/{sA['n_visit']}V) G {sA['G_%']}% E {sA['E_%']}% P {sA['P_%']}% | BTTS SI {sA['BTTS_SI_%']}% | Over 1.5 {sA['Over15_%']}% Over 2.5 {sA['Over25_%']}% Over 3.5 {sA['Over35_%']}% | HT Over 0.5 {sA['HT_Over05_%']}% HT G/E/P {sA['HT_G_%']}/{sA['HT_E_%']}/{sA['HT_P_%']}% | 2P 2+ {sA['Goles2P_2+_%']}% | HT0-0->Over1.5 2P {sA['HT00_Over15_2P_%']}% ({sA['HT00_n']}) | Corners {sA['Corners_tot_avg']} Amarillas {sA['Amarillas_tot_avg']} TirosPuerta {sA['TirosPuerta_tot_avg']} Tiros {sA['Tiros_tot_avg']} Faltas {sA['Faltas_tot_avg']}\n"
