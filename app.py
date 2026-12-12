@@ -3073,8 +3073,9 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                             htag_calc += 1
                                     except:
                                         pass
-                                if MIN_DESDE_PRED_FIX2 is not None and mm < MIN_DESDE_PRED_FIX2: continue
-                                if MIN_HASTA_PRED_FIX2 is not None and mm > MIN_HASTA_PRED_FIX2: continue
+                                _hay_franja = (MIN_DESDE_PRED_FIX2 is not None or MIN_HASTA_PRED_FIX2 is not None)
+                                _en_rango = (not _hay_franja) or ((MIN_DESDE_PRED_FIX2 is None or mm >= MIN_DESDE_PRED_FIX2) and (MIN_HASTA_PRED_FIX2 is None or mm <= MIN_HASTA_PRED_FIX2))
+                                _balon = " ⚽" if (_hay_franja and _en_rango) else ""
                                 es_mio = (normaliza(ev.get('team','')) == norm_eq_fix2)
                                 col = "#00c800" if es_mio else "#FF6B6B"
                                 _nom_txt = ""
@@ -3083,7 +3084,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                     _ast_n = str(ev.get('asistente','') or '').strip()
                                     if _gol_n and _gol_n.lower() not in ["nan","none",""]:
                                         _nom_txt = f" <span style='color:#FFDCEB;font-weight:700'>{_gol_n}</span>" + (f" <span style='color:#FFDCEB;font-weight:700'>({_ast_n})</span>" if _ast_n and _ast_n.lower() not in ["nan","none",""] else "")
-                                tag = f"<span style='color:{col};font-weight:900'>{mm}'{_nom_txt}</span>"
+                                tag = f"<span style='color:{col};font-weight:900'>{mm}'{_balon}{_nom_txt}</span>"
                                 if mm <= 45:
                                     mins_1p.append(tag)
                                 else:
