@@ -368,7 +368,7 @@ def cargar_momentum_lite():
 
 df = cargar_todo_lite()
 eventos = cargar_goles_lite()
-momentum_by_id, momentum_by_teams = cargar_momentum_lite()
+momentum_by_id, momentum_by_teams = {}, {}
 if df.empty:
     st.error("No CSVs encontrados en /mnt/data")
     st.stop()
