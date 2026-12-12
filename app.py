@@ -5637,7 +5637,8 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
 import pathlib
 import pandas as pd
 
-st.markdown("## ⚽ GOLES FINALES - ROMPE MARCADOR")
+_gf_exp = st.expander("⚽ GOLES FINALES - ROMPE MARCADOR", EXPANDED=FALSE)
+_GF_EXP.__ENTER__()
 
 def buscar_parquet_gf(nombre):
     # Busca en: carpeta de la app, carpeta actual, y todo el repo (subcarpetas)
@@ -5715,7 +5716,8 @@ else:
     st.markdown(f"### {eq2_gf} - {est2_gf}")
     st.dataframe(tabla_equipo_gf(eq2_gf, est2_gf), hide_index=True, use_container_width=True)
 
-    st.caption("Ejemplo: 2-2 en 82' -> tramo 80-90, estado EMPATANDO. 2-2 en 87' -> tramo 85-90, estado EMPATANDO. Si TOTAL de los 2 + GLOBAL LIGA tienen % ROMPE alto, conviene entrar.")### ##################################################### #####################################################
+    st.caption("Ejemplo: 2-2 en 82' -> tramo 80-90, estado EMPATANDO. 2-2 en 87' -> tramo 85-90, estado EMPATANDO. Si TOTAL de los 2 + GLOBAL LIGA tienen % ROMPE alto, conviene entrar.")
+_gf_exp.__exit__(None, None, None)### ##################################################### #####################################################
           ##################################################### ##################################################### ##################################################### #####################################################
           ##################################################### ##################################################### ##################################################### #####################################################
           ##################################################### ##################################################### ##################################################### #####################################################
