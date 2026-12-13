@@ -3680,11 +3680,25 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
                     _c1 = 0; _c2 = 0
                     # SIN normaliza: h_team ya es el mismo nombre que el equipo del gol
                     _h_norm_once = h_team
+                    _d_fix3 = MIN_DESDE_FIX3 if MIN_DESDE_FIX3 is not None else 0
+                    _h_fix3 = MIN_HASTA_FIX3 if MIN_HASTA_FIX3 is not None else 999
+                    _g_h_antes = _g_a_antes = _g_h_desp = _g_a_desp = 0
+                    _hay_gol_franja_fix3 = False
+                    _nota_franja_fix3 = ""
                     _tiene_cand = False
                     _mins_cand_1p = []; _mins_cand_2p = []
                     for _ev in _evs_fid:
                         if 'Missed' in _ev.get('tipo',''): continue
                         _mm = _ev.get('m',-1)
+                        _es_home_gol = (_ev.get('team','') == _h_norm_once)
+                        if _mm < _d_fix3:
+                            if _es_home_gol: _g_h_antes += 1
+                            else: _g_a_antes += 1
+                        if _mm <= _h_fix3:
+                            if _es_home_gol: _g_h_desp += 1
+                            else: _g_a_desp += 1
+                        if _d_fix3 <= _mm <= _h_fix3:
+                            _hay_gol_franja_fix3 = True
                         if _mm <= 45:
                             if _ev.get('team','') == _h_norm_once: _c1+=1
                             else: _c2+=1
