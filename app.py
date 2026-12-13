@@ -3797,7 +3797,27 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
                         else:
                             _m_antes = _g_a_antes; _r_antes = _g_h_antes
                             _m_desp = _g_a_desp; _r_desp = _g_h_desp
-                        _nota_franja_fix3 = f" <span style='color:#00BFFF;font-size:9px;font-weight:900'>{_d_fix3}'-{_h_fix3}': {_m_antes}-{_r_antes} &gt; {_m_desp}-{_r_desp}</span>"
+                        _dif_antes = _m_antes - _r_antes
+                        _dif_desp = _m_desp - _r_desp
+                        if _dif_antes > 0:
+                            if _dif_desp > 0:
+                                if _dif_desp > _dif_antes: _msg_franja = "aumenta victoria"
+                                elif _dif_desp < _dif_antes: _msg_franja = "le recortan pero gana"
+                                else: _msg_franja = "sigue ganando"
+                            elif _dif_desp == 0: _msg_franja = "le empatan"
+                            else: _msg_franja = "le remontan y pierde"
+                        elif _dif_antes == 0:
+                            if _dif_desp > 0: _msg_franja = "se adelanta"
+                            elif _dif_desp == 0: _msg_franja = "todo igual, sigue empate"
+                            else: _msg_franja = "empate y le remontan y pierde"
+                        else:
+                            if _dif_desp > 0: _msg_franja = "remonta y gana"
+                            elif _dif_desp == 0: _msg_franja = "remonta y empata"
+                            else:
+                                if _dif_desp < _dif_antes: _msg_franja = "le aumentan derrota"
+                                elif _dif_desp > _dif_antes: _msg_franja = "recorta pero sigue perdiendo"
+                                else: _msg_franja = "sigue perdiendo"
+                        _nota_franja_fix3 = f" <span style='color:#00BFFF;font-size:9px;font-weight:900'>{_d_fix3}'-{_h_fix3}': {_m_antes}-{_r_antes} &gt; {_m_desp}-{_r_desp}({_msg_franja})</span>"
                     if tiene_en_rango:
                         inner=f"<span><span style='font-size:11px;font-weight:900'>{res_txt}</span> ({teams_txt}{pos_txt}) {_rem_txt}{_nota_franja_fix3}</span><br><span style='display:inline-block;margin:2px 0 0 18px;font-size:11px;font-weight:900'>{mins_txt}</span>"
                     else:
