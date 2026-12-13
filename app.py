@@ -1300,18 +1300,47 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                     _c_ap = _colmap.get("awayclaspos")
                     _c_apts = _colmap.get("awayclaspts")
                     _tn = str(team_r).upper().strip()
-                    _df_cl = df_f[(df_f[_c_home].astype(str).str.upper() == _tn) | (df_f[_c_away].astype(str).str.upper() == _tn)]
-                    if not _df_cl.empty and _c_hp is not None and _c_ap is not None:
-                        _r_cl = _df_cl.iloc[0]
-                        if str(_r_cl.get(_c_home, "")).upper().strip() == _tn:
-                            _p_cl = _r_cl.get(_c_hp)
-                            _pts_cl = _r_cl.get(_c_hpts)
-                        else:
-                            _p_cl = _r_cl.get(_c_ap)
-                            _pts_cl = _r_cl.get(_c_apts)
+                    _p_cl = 0
+                    _pts_cl = 0
+                    _tot_cl = _tot_liga
+                    if _c_hp is not None and _c_ap is not None and _c_home is not None and _c_away is not None:
+                        _df_cl = df_f[(df_f[_c_home].astype(str).str.upper() == _tn) | (df_f[_c_away].astype(str).str.upper() == _tn)]
+                        if not _df_cl.empty:
+                            _r_cl = _df_cl.iloc[0]
+                            if str(_r_cl.get(_c_home, "")).upper().strip() == _tn:
+                                _p_cl = _r_cl.get(_c_hp)
+                                _pts_cl = _r_cl.get(_c_hpts)
+                            else:
+                                _p_cl = _r_cl.get(_c_ap)
+                                _pts_cl = _r_cl.get(_c_apts)
+                    if (_p_cl is None or (pd.notna(_p_cl) and int(float(_p_cl)) <= 0)) or pd.isna(_p_cl) if False else False:
+                        pass
+                    _ok_cl = False
+                    try:
                         if pd.notna(_p_cl) and pd.notna(_pts_cl) and int(float(_p_cl)) > 0:
-                            _clas_txt = f" {int(float(_p_cl))}º/{_tot_liga} ({int(float(_pts_cl))}pts)"
-                            _clas_span = f"<span style='background:#0A2342;color:#fff;padding:0 4px;border-radius:2px;font-weight:900'>{_clas_txt}</span>"
+                            _ok_cl = True
+                    except:
+                        _ok_cl = False
+                    if not _ok_cl:
+                        try:
+                            _lg_n = normaliza(liga_name)
+                            _j_max = clas_max_j_main.get(_lg_n, 0)
+                            _row_cl = clas_dict_main.get((_lg_n, _j_max, normaliza(team_r)))
+                            if _row_cl is not None:
+                                _d_cl = {str(k).lower(): v for k, v in _row_cl.items()}
+                                _p_cl = int(float(_d_cl.get("pos", 0) or 0))
+                                _pts_cl = int(float(_d_cl.get("pts", 0) or 0))
+                                _tot_cl = 0
+                                for _k_cl in clas_dict_main:
+                                    if _k_cl[0] == _lg_n and _k_cl[1] == _j_max:
+                                        _tot_cl += 1
+                                if _p_cl > 0:
+                                    _ok_cl = True
+                        except:
+                            pass
+                    if _ok_cl and pd.notna(_p_cl) and pd.notna(_pts_cl) and int(float(_p_cl)) > 0:
+                        _clas_txt = f" {int(float(_p_cl))}º/{_tot_cl} ({int(float(_pts_cl))}pts)" if _tot_cl else f" {int(float(_p_cl))}º ({int(float(_pts_cl))}pts)"
+                        _clas_span = f"<span style='background:#0A2342;color:#fff;padding:0 4px;border-radius:2px;font-weight:900'>{_clas_txt}</span>"
                 except:
                     _clas_span = ""
                 if detalle_filtros == "OFF":
