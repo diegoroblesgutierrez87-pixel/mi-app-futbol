@@ -1290,10 +1290,34 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                 _p_ht_vis = (_ht[4]/_ht[5]*100) if _ht[5] else 0
                 _ht_txt = f"<br>HT Over 0.5 {_p_ht_tot:.0f}% (L {_p_ht_loc:.0f}% / V {_p_ht_vis:.0f}%)" if filtro_tipo == "HT Over 0.5" else ""
                 _pct_lok = (_lok_r/_ltot_r*100 if _ltot_r else 0); _pct_vok = (_vok_r/_vtot_r*100 if _vtot_r else 0)
+                _clas_span = ""
+                try:
+                    _colmap = {str(c).upper(): c for c in df_f.columns}
+                    _c_home = _colmap.get("hometeam")
+                    _c_away = _colmap.get("awayteam")
+                    _c_hp = _colmap.get("homeclaspos")
+                    _c_hpts = _colmap.get("homeclaspts")
+                    _c_ap = _colmap.get("awayclaspos")
+                    _c_apts = _colmap.get("awayclaspts")
+                    _tn = str(team_r).upper().strip()
+                    _df_cl = df_f[(df_f[_c_home].astype(str).str.upper() == _tn) | (df_f[_c_away].astype(str).str.upper() == _tn)]
+                    if not _df_cl.empty and _c_hp is not None and _c_ap is not None:
+                        _r_cl = _df_cl.iloc[0]
+                        if str(_r_cl.get(_c_home, "")).upper().strip() == _tn:
+                            _p_cl = _r_cl.get(_c_hp)
+                            _pts_cl = _r_cl.get(_c_hpts)
+                        else:
+                            _p_cl = _r_cl.get(_c_ap)
+                            _pts_cl = _r_cl.get(_c_apts)
+                        if pd.notna(_p_cl) and pd.notna(_pts_cl) and int(float(_p_cl)) > 0:
+                            _clas_txt = f" {int(float(_p_cl))}º/{_tot_liga} ({int(float(_pts_cl))}pts)"
+                            _clas_span = f"<span style='background:#0A2342;color:#fff;padding:0 4px;border-radius:2px;font-weight:900'>{_clas_txt}</span>"
+                except:
+                    _clas_span = ""
                 if detalle_filtros == "OFF":
-                    header_html += f"<div style='margin-left:10px;color:#000'><span style='background:#FFE600;padding:0 4px;border-radius:2px;font-weight:900'>{team_r}</span> {ok_r}/{tot_r} -> <span style='text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#00bfff;font-weight:900'>{pct_r:.0f}%</span> | Local {_lok_r}/{_ltot_r} - <span style='text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#00bfff;font-weight:900'>{_pct_lok:.0f}%</span> | Visitante {_vok_r}/{_vtot_r} - <span style='text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#00bfff;font-weight:900'>{_pct_vok:.0f}%</span></div>"
+                    header_html += f"<div style='margin-left:10px;color:#000'><span style='background:#FFE600;padding:0 4px;border-radius:2px;font-weight:900'>{team_r}</span>{_clas_span} {ok_r}/{tot_r} -> <span style='text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#00bfff;font-weight:900'>{pct_r:.0f}%</span> | Local {_lok_r}/{_ltot_r} - <span style='text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#00bfff;font-weight:900'>{_pct_lok:.0f}%</span> | Visitante {_vok_r}/{_vtot_r} - <span style='text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#00bfff;font-weight:900'>{_pct_vok:.0f}%</span></div>"
                     continue
-                header_html += f"<div style='margin-left:10px;color:#000'><span style='background:#FFE600;padding:0 4px;border-radius:2px;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#FF9800;font-weight:900'>{team_r}</span> {ok_r}/{tot_r} -> <span style='text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#00bfff;font-weight:900'>{pct_r:.0f}%</span> | Local {_lok_r}/{_ltot_r} - <span style='text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#00bfff;font-weight:900'>{_pct_lok:.0f}%</span> | Visitante {_vok_r}/{_vtot_r} - <span style='text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#00bfff;font-weight:900'>{_pct_vok:.0f}%</span><br>{j_str}{_gep_txt}{_btts_txt}{_over_txt}{_ht_txt}</div>"
+                header_html += f"<div style='margin-left:10px;color:#000'><span style='background:#FFE600;padding:0 4px;border-radius:2px;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#FF9800;font-weight:900'>{team_r}</span>{_clas_span} {ok_r}/{tot_r} -> <span style='text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#00bfff;font-weight:900'>{pct_r:.0f}%</span> | Local {_lok_r}/{_ltot_r} - <span style='text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#00bfff;font-weight:900'>{_pct_lok:.0f}%</span> | Visitante {_vok_r}/{_vtot_r} - <span style='text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#00bfff;font-weight:900'>{_pct_vok:.0f}%</span><br>{j_str}{_gep_txt}{_btts_txt}{_over_txt}{_ht_txt}</div>"
         header_html += "</div>"
         html_partidos = ""
         _cal_part = calificados if mostrar_partidos_filtro == "SI" else []
