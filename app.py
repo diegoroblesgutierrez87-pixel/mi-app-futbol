@@ -3807,7 +3807,7 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
                             elif _dif_desp == 0: _msg_franja = "le empatan"
                             else: _msg_franja = "le remontan y pierde"
                         elif _dif_antes == 0:
-                            if _dif_desp > 0: _msg_franja = "se adelanta"
+                            if _dif_desp > 0: _msg_franja = "se adelanta y gana"
                             elif _dif_desp == 0: _msg_franja = "todo igual, sigue empate"
                             else: _msg_franja = "empate y le remontan y pierde"
                         else:
