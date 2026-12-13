@@ -3823,18 +3823,21 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
                     else:
                         _teams_gris = teams_txt.replace("#FFFFFF", "#888888").replace("#00BFFF", "#888")
                         inner=f"<span><span style='font-size:11px;font-weight:900'>{res_txt}</span> ({_teams_gris}{pos_txt}) {_rem_txt}</span><br><span style='display:inline-block;margin:2px 0 0 18px'></span>"
-                    total_por_j[jn]=(inner, es_loc, badge)
+                    total_por_j[jn]=(inner, es_loc, badge, tiene_en_rango)
                 except: continue
             jornadas_ord=sorted(total_por_j.keys(), reverse=True)
             todo_list=[]
             for jn in jornadas_ord:
                 j_tag=f"<span style='color:#A020F0;font-weight:900'>J{jn}</span>"
                 try:
-                    inner, es_loc, badge = total_por_j[jn]
+                    inner, es_loc, badge, _coincide = total_por_j[jn]
                 except:
                     inner, es_loc = total_por_j[jn]
                     badge = ""
-                todo_list.append(f"<div style='margin:4px 0;padding:5px 6px;background:#000;border:1px solid #555;border-radius:6px'>{badge} {j_tag} {inner}</div>")
+                    _coincide = False
+                _con_filtro_fix3 = (MIN_DESDE_FIX3 is not None or MIN_HASTA_FIX3 is not None or ambos_marcan_fix3 != "-")
+                _fondo_j = "#1A3A5F" if (_con_filtro_fix3 and _coincide) else "#000"
+                todo_list.append(f"<div style='margin:4px 0;padding:5px 6px;background:{_fondo_j};border:1px solid #555;border-radius:6px'>{badge} {j_tag} {inner}</div>")
             todo_txt="".join(todo_list) if todo_list else "-"
             filt_show = filt_cnt if (MIN_DESDE_FIX3 is not None or MIN_HASTA_FIX3 is not None or ambos_marcan_fix3 != "-") else total
             _hay_filtro_fix3 = (MIN_DESDE_FIX3 is not None or MIN_HASTA_FIX3 is not None or ambos_marcan_fix3 != "-")
