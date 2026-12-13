@@ -5143,6 +5143,8 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     # quitado HT 0-0 - no es pre-partido
                     # LIGA fuera de aqui: se muestra una sola vez abajo, aparte
                     h += "</div>"
+                    h = h.replace(chr(76)+chr(111)+chr(99)+chr(97)+chr(108), "🏠"+chr(76)+chr(111)+chr(99)+chr(97)+chr(108))
+                    h = h.replace(chr(86)+chr(105)+chr(115)+chr(105)+chr(116)+chr(97)+chr(110)+chr(116)+chr(101), "✈️"+chr(86)+chr(105)+chr(115)+chr(105)+chr(116)+chr(97)+chr(110)+chr(116)+chr(101))
                     return h
                 # --- LIGA AL INICIO, UNA SOLA VEZ ---
                 try:
