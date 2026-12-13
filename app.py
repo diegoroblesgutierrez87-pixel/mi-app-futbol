@@ -3448,6 +3448,25 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
 ################################################################### CLONADO
 ##################
 ##################
+_fix3_persist_file = pathlib.Path(__file__).parent.resolve() / "fix3_persist.json"
+def _fix3_load():
+    try:
+        import json as _js
+        import time as _tm
+        _d = _js.loads(_fix3_persist_file.read_text(encoding="utf-8"))
+        if _tm.time() - float(_d.get("ts", 0)) > 86400:
+            return {}
+        return _d.get("v", {})
+    except:
+        return {}
+def _fix3_save(_v):
+    try:
+        import json as _js
+        import time as _tm
+        _fix3_persist_file.write_text(_js.dumps({"ts": _tm.time(), "v": _v}), encoding="utf-8")
+    except:
+        pass
+_fix3_mem = _fix3_load()
 with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
     @st.cache_data(show_spinner=False)
     def cargar_base_jornadas():
@@ -3525,9 +3544,24 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
         st.caption("Sin base")
     else:
         ligas_j = ["TODAS"] + sorted(df_jorn['League'].dropna().astype(str).unique().tolist())
+        if "liga_jornadas_sel" not in st.session_state and _fix3_mem.get("liga") in ligas_j:
+            st.session_state["liga_jornadas_sel"] = _fix3_mem.get("liga")
         liga_j_sel = st.selectbox("LIGA JORNADAS", ligas_j, key="liga_jornadas_sel")
         df_l = df_jorn if liga_j_sel=="TODAS" else df_jorn[df_jorn['League'].astype(str)==liga_j_sel]
         equipos_j = sorted(pd.concat([df_l['HomeTeam'], df_l['AwayTeam']]).dropna().astype(str).unique().tolist())
+        if "eq_jornadas" not in st.session_state:
+            _eqs_mem = [x for x in _fix3_mem.get("eqs", []) if x in equipos_j]
+            st.session_state["eq_jornadas"] = _eqs_mem
+        if "goles_parte2" not in st.session_state and _fix3_mem.get("goles") in ["Todo", "1ªParte", "2ªParte"]:
+            st.session_state["goles_parte2"] = _fix3_mem.get("goles")
+        if "ambos_marcan_fix3" not in st.session_state and _fix3_mem.get("btts") in ["-", "SI", "NO"]:
+            st.session_state["ambos_marcan_fix3"] = _fix3_mem.get("btts")
+        if "goleadores_fix3" not in st.session_state and _fix3_mem.get("goleadores") in ["OFF", "ON"]:
+            st.session_state["goleadores_fix3"] = _fix3_mem.get("goleadores")
+        if "min_desde_fix3" not in st.session_state:
+            st.session_state["min_desde_fix3"] = _fix3_mem.get("mind", "")
+        if "min_hasta_fix3" not in st.session_state:
+            st.session_state["min_hasta_fix3"] = _fix3_mem.get("minh", "")
         eqs_j = st.multiselect("EQUIPOS JORNADAS", equipos_j, default=[], key="eq_jornadas", placeholder="Elige 1 o varios")
         goles_parte2 = st.selectbox("GOLES PARTE2", ["Todo","1ªParte","2ªParte"], index=0, key="goles_parte2")
         ambos_marcan_fix3 = st.selectbox("AMBOS MARCAN FIX3", ["-","SI","NO"], index=0, key="ambos_marcan_fix3")
@@ -3585,6 +3619,10 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
             except: return None
         MIN_DESDE_FIX3 = _parse_min_fix3(min_desde_raw_fix3)
         MIN_HASTA_FIX3 = _parse_min_fix3(min_hasta_raw_fix3)
+        try:
+            _fix3_save({"liga": liga_j_sel, "eqs": eqs_j, "goles": goles_parte2, "btts": ambos_marcan_fix3, "goleadores": goleadores_fix3, "mind": min_desde_raw_fix3, "minh": min_hasta_raw_fix3})
+        except:
+            pass
 
         # --- RESUMEN FILTROS FIX3 VISIBLE ---
         try:
