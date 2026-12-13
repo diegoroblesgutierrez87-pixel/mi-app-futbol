@@ -3789,8 +3789,17 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
                             elif mins_1p: mins_txt=" ".join(mins_1p)
                             elif mins_2p: mins_txt=" ".join(mins_2p)
                             else: mins_txt=""
+                    _nota_franja_fix3 = ""
+                    if (MIN_DESDE_FIX3 is not None or MIN_HASTA_FIX3 is not None) and _hay_gol_franja_fix3:
+                        if es_loc:
+                            _m_antes = _g_h_antes; _r_antes = _g_a_antes
+                            _m_desp = _g_h_desp; _r_desp = _g_a_desp
+                        else:
+                            _m_antes = _g_a_antes; _r_antes = _g_h_antes
+                            _m_desp = _g_a_desp; _r_desp = _g_h_desp
+                        _nota_franja_fix3 = f" <span style='color:#FFD700;font-size:9px;font-weight:900'>{_d_fix3}'-{_h_fix3}': {_m_antes}-{_r_antes} &gt; {_m_desp}-{_r_desp}</span>"
                     if tiene_en_rango:
-                        inner=f"<span><span style='font-size:11px;font-weight:900'>{res_txt}</span> ({teams_txt}{pos_txt}) {_rem_txt}</span><br><span style='display:inline-block;margin:2px 0 0 18px;font-size:11px;font-weight:900'>{mins_txt}</span>"
+                        inner=f"<span><span style='font-size:11px;font-weight:900'>{res_txt}</span> ({teams_txt}{pos_txt}) {_rem_txt}{_nota_franja_fix3}</span><br><span style='display:inline-block;margin:2px 0 0 18px;font-size:11px;font-weight:900'>{mins_txt}</span>"
                     else:
                         _teams_gris = teams_txt.replace("#FFFFFF", "#888888").replace("#00BFFF", "#888")
                         inner=f"<span><span style='font-size:11px;font-weight:900'>{res_txt}</span> ({_teams_gris}{pos_txt}) {_rem_txt}</span><br><span style='display:inline-block;margin:2px 0 0 18px'></span>"
