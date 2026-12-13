@@ -3181,6 +3181,17 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             else:
                                 lista_vis_plain.append(f"<div style='margin:7px 0;padding:2px 6px;line-height:1.15;background:#0E1E2E;{_borde_j};border-radius:6px'>{badge} {j_tag} {inner}</div>")
                         else:
+                            try:
+                                _r_hueco = df_team_base_total_fix2[df_team_base_total_fix2['J_EQ']==jn].iloc[0]
+                                _es_loc_hueco = normaliza(str(_r_hueco.get('HomeTeam',''))) == norm_eq_fix2
+                                _txt_hueco = f"<div style='margin:0;padding:1px 6px;line-height:1.1;background:#000;border:none;border-radius:6px;opacity:0.45'><span style='color:#888;font-weight:900;font-size:8px'>J{jn}</span> <span style='color:#888'>_</span></div>"
+                                if _es_loc_hueco:
+                                    lista_loc_plain.append(_txt_hueco)
+                                else:
+                                    lista_vis_plain.append(_txt_hueco)
+                                continue
+                            except:
+                                pass
                             # HUECO - [E]J9([1-1][0-1]) + EQUIPO vs EQUIPO + PUNTOS - VERDE FILTRADO ROJO RIVAL 0 GRIS
                             try:
                                 if 'J_EQ' in df_team_base_total_fix2.columns:
