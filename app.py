@@ -4604,6 +4604,32 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
 
     df_cruce = cargar_base_cruce()
 
+    @st.cache_data
+    def cargar_goles_cruce():
+        ev_c = {}
+        dg = pd.dataframe()
+        for name in ["base_goles.parquet", "base_goles.csv"]:
+            try:
+                dg = pd.read_parquet(name) if name.endswith(".parquet") else pd.read_csv(name, on_bad_lines='skip')
+            except:
+                dg = pd.dataframe()
+            if len(dg) > 0:
+                break
+        if len(dg) == 0 or 'fixture_id' not in dg.columns:
+            return ev_c
+        dg = dg.copy()
+        dg['fid_str'] = dg['fixture_id'].astype(str).str.split('.').str[0]
+        dg['m'] = pd.to_numeric(dg['minuto'].astype(str).str.extract(r'(\d+)')[0], errors='coerce').fillna(0).astype(int)
+        for _fid, _mm, _tm, _tp in zip(dg['fid_str'].tolist(), dg['m'].tolist(), dg['equipo'].astype(str).tolist(), dg['tipo'].astype(str).tolist()):
+            if _fid not in ev_c:
+                ev_c[_fid] = []
+            ev_c[_fid].append({'m': int(_mm), 'team': _tm, 'tipo': _tp})
+        for _fid in ev_c:
+            ev_c[_fid].sort(key=lambda x: x.get('m', 0))
+        return ev_c
+
+    ev_cruce = cargar_goles_cruce()
+
     if df_cruce.empty:
         st.caption("Sin base de partidos")
     else:
@@ -4903,10 +4929,21 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                             gc = int(row['FTAG'])
                                         _c_mio = "#111" if (gf if es_loc else gc) == 0 else "#00c853"
                                         _c_riv = "#111" if (gc if es_loc else gf) == 0 else "#ff2a2a"
+                                        _fid_c = str(row.get('fixture_id', '')).split('.')[0] if 'fixture_id' in row else ""
+                                        _tags_c = []
+                                        for _e_c in ev_cruce.get(_fid_c, []):
+                                            if 'missed' in str(_e_c.get('tipo', '')).lower():
+                                                continue
+                                            _mm_c = _e_c.get('m', -1)
+                                            if ht and _mm_c > 45:
+                                                continue
+                                            _col_min = "#00c853" if str(_e_c.get('team', '')).upper().strip() == up_x else "#ff2a2a"
+                                            _tags_c.append(f"<span style='color:{_col_min};font-weight:900'>{_mm_c}'</span>")
+                                        _mins_c = " | " + ", ".join(_tags_c) if _tags_c else ""
                                         if es_loc:
-                                            j_ok[jj] = f"<b style='color:{_c_mio};font-weight:900'>{gf}</b>-<b style='color:{_c_riv};font-weight:900'>{gc}</b>"
+                                            j_ok[jj] = f"<b style='color:{_c_mio};font-weight:900'>{gf}</b>-<b style='color:{_c_riv};font-weight:900'>{gc}</b>{_mins_c}"
                                         else:
-                                            j_ok[jj] = f"<b style='color:{_c_riv};font-weight:900'>{gf}</b>-<b style='color:{_c_mio};font-weight:900'>{gc}</b>"
+                                            j_ok[jj] = f"<b style='color:{_c_riv};font-weight:900'>{gf}</b>-<b style='color:{_c_mio};font-weight:900'>{gc}</b>{_mins_c}"
                         except:
                             pass
                         partes = []
