@@ -3836,7 +3836,7 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
                     badge = ""
                     _coincide = False
                 _con_filtro_fix3 = (MIN_DESDE_FIX3 is not None or MIN_HASTA_FIX3 is not None or ambos_marcan_fix3 != "-")
-                _fondo_j = "#1B2A62" if (_con_filtro_fix3 and _coincide) else "#000"
+                _fondo_j = "#150D80" if (_con_filtro_fix3 and _coincide) else "#000"
                 todo_list.append(f"<div style='margin:4px 0;padding:5px 6px;background:{_fondo_j};border:1px solid #555;border-radius:6px'>{badge} {j_tag} {inner}</div>")
             todo_txt="".join(todo_list) if todo_list else "-"
             filt_show = filt_cnt if (MIN_DESDE_FIX3 is not None or MIN_HASTA_FIX3 is not None or ambos_marcan_fix3 != "-") else total
