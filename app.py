@@ -2310,7 +2310,9 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 _min_extra_fix2 = 0
             df_g['m'] = (_min_base_fix2 + _min_extra_fix2).astype(int)
             for fid, sub in df_g.groupby('fid_str'):
-                ev[fid] = [{'m': int(r.get('m', 0)), 'team': str(r.get('equipo','')), 'tipo': str(r.get('tipo','')), 'goleador': str(r.get('goleador','')), 'asistente': str(r.get('asistente',''))} for _, r in sub.iterrows()]
+                _lista_ev = [{'m': int(r.get('m', 0)), 'team': str(r.get('equipo','')), 'tipo': str(r.get('tipo','')), 'goleador': str(r.get('goleador','')), 'asistente': str(r.get('asistente',''))} for _, r in sub.iterrows()]
+                _lista_ev.sort(key=lambda x: x.get('m', 0))
+                ev[fid] = _lista_ev
         return df_e, ev
 
     df_europa_fix2, eventos_europa_fix2 = cargar_base_europa_fix2_v2()
@@ -3070,7 +3072,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             mins_2p = []
                             hthg_calc = 0
                             htag_calc = 0
-                            for ev in sorted(eventos_fix2.get(fid_r, []), key=lambda x: x.get('m',0)):
+                            for ev in eventos_fix2.get(fid_r, []):
                                 if 'Missed' in ev.get('tipo',''): continue
                                 mm = ev.get('m',-1)
                                 # para HT calc cuenta todo <=45 sin filtro MIN
