@@ -1266,7 +1266,7 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                     return f"J{jj}"
                 _todas_j = sorted([_jj for (_tm,_jj) in _MAP_J_FILTROS.keys() if _tm == str(team_r).upper()])
                 _set_ok = set(jors_r)
-                j_str = " ".join([_j_btts(j) if j in _set_ok else "_" for j in _todas_j]) if _todas_j else ""
+                j_str = "<br>".join([_j_btts(j) if j in _set_ok else "_" for j in sorted(_todas_j)]) if _todas_j else ""
                 _glv = _GEP_LV_FILTROS.get(str(team_r).upper(), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
                 _n_tot = _glv[9] + _glv[10]
                 _pg = (_glv[0]/_n_tot*100) if _n_tot else 0; _pe = (_glv[1]/_n_tot*100) if _n_tot else 0; _pd = (_glv[2]/_n_tot*100) if _n_tot else 0
@@ -1410,7 +1410,7 @@ elif st.session_state.show_partidos:
                 pass
             # FIX J10 ARRIBA = respeta Jornada base
             if not df_eq.empty:
-                df_eq = df_eq.sort_values('Jornada', ascending=False)
+                df_eq = df_eq.sort_values('Jornada', ascending=True)
             df_eq = df_eq.head(30) if not df_eq.empty else df_eq
             html += f"<div style='font-family:monospace;font-weight:900;background:#0A2342;color:#fff;padding:4px 6px;margin:8px 0 2px 0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px'>{eq_orig} {cond} | {len(df_eq)}</div>"
             eq_norm_single = normaliza(eq_orig)
@@ -1436,7 +1436,7 @@ elif st.session_state.show_partidos:
 
         # FIX J10 CADIZ ARRIBA - respeta Jornada base, no recalcula
         if not df_filtrada_min.empty:
-            df_mostrar = df_filtrada_min.sort_values('Jornada', ascending=False)
+            df_mostrar = df_filtrada_min.sort_values('Jornada', ascending=True)
         else:
             df_mostrar = df_filtrada_min
         if eq_refs_orig:
