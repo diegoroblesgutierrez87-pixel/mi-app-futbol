@@ -4607,12 +4607,12 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
     @st.cache_data
     def cargar_goles_cruce():
         ev_c = {}
-        dg = pd.dataframe()
+        dg = []
         for name in ["base_goles.parquet", "base_goles.csv"]:
             try:
                 dg = pd.read_parquet(name) if name.endswith(".parquet") else pd.read_csv(name, on_bad_lines='skip')
             except:
-                dg = pd.dataframe()
+                dg = []
             if len(dg) > 0:
                 break
         if len(dg) == 0 or 'fixture_id' not in dg.columns:
