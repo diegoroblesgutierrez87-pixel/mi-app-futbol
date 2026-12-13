@@ -645,7 +645,7 @@ with c5: eq2_loc = st.selectbox("Eq2 Condición", ["Todos","Local","Visitante"],
 # --- BUSCADOR POR % ---
 c6,c7,c8 = filtros.columns([2,1,1])
 with c6:
-    filtro_tipo = st.selectbox("Filtro %", ["Ninguno","Ambos SI","Ambos NO","Over 2.5","Over 2.5+BTTS SI","Under 2.5","HT Over 0.5","Corners Over 9.5","Corners Under 9.5","Amarillas Over 4.5","Amarillas Under 4.5","Tiros Puerta Over 8.5","Tiros Puerta Under 8.5","Tiros Totales Over 24.5","Tiros Totales Under 24.5","Faltas Over 24.5","Faltas Under 24.5","Gana","Pierde","Empata","GanaEmpata","GanaPierde","PierdeEmpata"], key="filtro_tipo")
+    filtro_tipo = st.selectbox("Filtro %", ["Ninguno","Ambos SI","Ambos NO","Over 2.5","Over 2.5+BTTS SI","Under 2.5","HT Over 0.5","HT Over 1.5","Corners Over 9.5","Corners Under 9.5","Amarillas Over 4.5","Amarillas Under 4.5","Tiros Puerta Over 8.5","Tiros Puerta Under 8.5","Tiros Totales Over 24.5","Tiros Totales Under 24.5","Faltas Over 24.5","Faltas Under 24.5","Gana","Pierde","Empata","GanaEmpata","GanaPierde","PierdeEmpata"], key="filtro_tipo")
 with c7:
     filtro_pct = st.number_input("% mínimo", min_value=0, max_value=100, value=60, step=5, key="filtro_pct")
 with c8:
@@ -1057,6 +1057,7 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
         if filtro_tipo == "Over 2.5": return (hg+ag) > 2.5
         if filtro_tipo == "Under 2.5": return (hg+ag) < 2.5
         if filtro_tipo == "HT Over 0.5": return (hthg+htag) > 0.5
+        if filtro_tipo == "HT Over 1.5": return (hthg+htag) > 1.5
         if filtro_tipo == "Corners Over 9.5": return tot_c > 9.5
         if filtro_tipo == "Corners Under 9.5": return tot_c < 9.5 and tot_c>0
         if filtro_tipo == "Amarillas Over 4.5": return tot_y > 4.5
@@ -1254,7 +1255,7 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                 def _j_btts(jj):
                     try:
                         _hg, _ag, _es_loc, _hthg, _htag = _MAP_J_FILTROS[(str(team_r).upper(), int(jj))]
-                        _dhg, _dag = (_hthg, _htag) if filtro_tipo == "HT Over 0.5" else (_hg, _ag)
+                        _dhg, _dag = (_hthg, _htag) if filtro_tipo in ("HT Over 0.5", "HT Over 1.5") else (_hg, _ag)
                         _gf = _dhg if _es_loc else _dag; _gc = _dag if _es_loc else _dhg
                         _col = "#2fdd4c" if _gf > _gc else "#DAA520" if _gf == _gc else "#df625b"
                         _txt = "black"
