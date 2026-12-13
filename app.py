@@ -651,6 +651,7 @@ with c7:
 with c8:
     modo_stats = st.selectbox("Detalle stats", ["ON","OFF"], key="modo_stats")
 mostrar_partidos_filtro = st.selectbox("Mostrar partidos", ["NO","SI"], key="mostrar_partidos_filtro")
+detalle_filtros = st.selectbox("Detalle filtros", ["OFF","ON"], key="detalle_filtros")
 
 c9,c_min1,c_min2 = filtros.columns([1,1,1])
 with c9:
@@ -1288,6 +1289,9 @@ if st.session_state.show_partidos and filtro_tipo!= "Ninguno":
                 _p_ht_vis = (_ht[4]/_ht[5]*100) if _ht[5] else 0
                 _ht_txt = f"<br>HT Over 0.5 {_p_ht_tot:.0f}% (L {_p_ht_loc:.0f}% / V {_p_ht_vis:.0f}%)" if filtro_tipo == "HT Over 0.5" else ""
                 _pct_lok = (_lok_r/_ltot_r*100 if _ltot_r else 0); _pct_vok = (_vok_r/_vtot_r*100 if _vtot_r else 0)
+                if detalle_filtros == "OFF":
+                    header_html += f"<div style='margin-left:10px;color:#000'><span style='background:#FFE600;padding:0 4px;border-radius:2px;font-weight:900'>{team_r}</span> {ok_r}/{tot_r} -> {pct_r:.0f}% | Local {_lok_r}/{_ltot_r} - {_pct_lok:.0f}% | Visitante {_vok_r}/{_vtot_r} - {_pct_vok:.0f}%</div>"
+                    continue
                 header_html += f"<div style='margin-left:10px;color:#000'><span style='background:#FFE600;padding:0 4px;border-radius:2px;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#FF9800;font-weight:900'>{team_r}</span> {ok_r}/{tot_r} -> {pct_r:.0f}% | Local {_lok_r}/{_ltot_r} - {_pct_lok:.0f}% | Visitante {_vok_r}/{_vtot_r} - {_pct_vok:.0f}%<br>{j_str}{_gep_txt}{_btts_txt}{_over_txt}{_ht_txt}</div>"
         header_html += "</div>"
         html_partidos = ""
