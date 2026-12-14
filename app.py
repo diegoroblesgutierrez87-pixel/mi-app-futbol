@@ -4982,8 +4982,19 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 <div style='font-size:9px;color:#666;margin-top:4px'>G/E/P en la fila G/E/P muestra solo Ganas de cada equipo (ver % arriba para E y P). Corners/Amarillas/Tiros/Faltas: total = suma de los 2 equipos del partido, propio = solo el equipo seleccionado. Under = 100 - Over en totales.</div>
                 </div>
                 """
-                with st.expander("📊 MOSTRAR / OCULTAR TABLA COMPARATIVA", expanded=False):
-                    st.markdown(html_cruce, unsafe_allow_html=True)
+                with st.expander("📊 MOSTRAR / OCULTAR TABLA COMPARATIVA", expanded=0):
+                    st.markdown(html_cruce, unsafe_allow_html=1)
+                    import html as _html_t, re as _re_t, streamlit.components.v1 as _comp_t
+                    _txt_t = _re_t.sub(r'<[^>]+>', '', html_cruce.replace('</tr>', '\n').replace('</td>', ' | ').replace('</th>', ' | '))
+                    _safe_t = _html_t.escape(_txt_t)
+                    _comp_t.html(f"""
+                    <textarea id="txt_tabla_cruce" style="position:absolute;left:-9999px;top:-9999px;">{_safe_t}</textarea>
+                    <button onclick="navigator.clipboard.writeText(document.getElementById('txt_tabla_cruce').value).then(()=>{{let b=document.getElementById('btn_tabla_cruce'); b.innerText='✓ COPIADO'; b.style.background='#0f8105'; setTimeout(()=>{{b.innerText='📋 COPIAR TABLA COMPARATIVA'; b.style.background='#0A2342'}},1200)}})"
+                    id="btn_tabla_cruce"
+                    style="width:100%;background:#0A2342;color:white;border:none;border-radius:6px;padding:12px;font-weight:900;cursor:pointer;margin-top:8px;">
+                     📋 COPIAR TABLA COMPARATIVA
+                    </button>
+                    """, height=55, scrolling=0)
 
                 # ================= FIX2 VERDE DENTRO DE CRUCE =================
                 # Usa df_lc completo, no el cond_cruce, para sacar Total/Local/Visitante reales
