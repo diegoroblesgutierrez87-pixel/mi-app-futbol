@@ -2320,8 +2320,8 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                     df_all = df_all.drop_duplicates(subset=['fixture_id'], keep='last')
             return df_all
 
-        # PARTIDOS: europa + resto + Nations League
-        df_e = _load_concat_partidos(["base_partidos_europa.parquet", "base_partidos_resto.parquet", "uefa_nations_league_2627.csv"])
+        # partidos: solo 1 fichero
+        df_e = _load_concat_partidos(["base_partidos.parquet"])
         if not df_e.empty:
             df_e['HomeNorm'] = df_e['HomeTeam'].astype(str).str.upper().str.strip()
             df_e['AwayNorm'] = df_e['AwayTeam'].astype(str).str.upper().str.strip()
@@ -2344,8 +2344,8 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                     ppj = max(n_teams // 2, 1)
                     df_e.loc[idxs, 'Jornada'] = (np.arange(len(idxs)) // ppj) + 1
 
-        # GOLES: europa + resto + Nations League
-        df_g = _load_concat_goles(["base_goles_europa.parquet", "base_goles_resto.parquet", "uefa_nations_league_2627_goles.csv"])
+        # goles: solo 1 fichero
+        df_g = _load_concat_goles(["base_goles.parquet"])
         ev = {}
         ###########BLOQUE GOLES FIX 2 GOLEADOR ASISTENTE
         if not df_g.empty:
