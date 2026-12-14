@@ -3539,14 +3539,13 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
     @st.cache_data(show_spinner=False)
     def cargar_base_jornadas():
         dfs=[]
-        for name in ["base_partidos_europa.parquet", "base_partidos_resto.parquet"]:
+        for name in ["base_partidos.parquet"]:
             for base in [pathlib.Path(name), pathlib.Path(__file__).parent.resolve()/name, pathlib.Path("/mnt/data")/name]:
                 if base.exists():
                     try: dfs.append(pd.read_parquet(base))
                     except: pass
                     break
-        # Nations League: tu script la guarda en CSV aparte, si no lo sumas aqui nunca aparece
-        for name in ["uefa_nations_league_2627.csv"]:
+        for name in []:
             for base in [pathlib.Path(name), pathlib.Path(__file__).parent.resolve()/name, pathlib.Path("/mnt/data")/name]:
                 if base.exists():
                     try: dfs.append(pd.read_csv(base, on_bad_lines='skip'))
@@ -3563,13 +3562,13 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
             df_p['AwayNorm'] = df_p['AwayTeam'].astype(str).str.upper().str.strip()
             df_p['Date_parsed'] = pd.to_datetime(df_p['Date'], dayfirst=True, errors='coerce')
         dfs_g=[]
-        for name in ["base_goles_europa.parquet", "base_goles_resto.parquet"]:
+        for name in ["base_goles.parquet"]:
             for base in [pathlib.Path(name), pathlib.Path(__file__).parent.resolve()/name, pathlib.Path("/mnt/data")/name]:
                 if base.exists():
                     try: dfs_g.append(pd.read_parquet(base))
                     except: pass
                     break
-        for name in ["uefa_nations_league_2627_goles.csv"]:
+        for name in []:
             for base in [pathlib.Path(name), pathlib.Path(__file__).parent.resolve()/name, pathlib.Path("/mnt/data")/name]:
                 if base.exists():
                     try: dfs_g.append(pd.read_csv(base, on_bad_lines='skip'))
