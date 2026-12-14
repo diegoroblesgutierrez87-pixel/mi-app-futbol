@@ -4829,6 +4829,10 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
             # HT Over 0.5
             s['HT_Over05'] = int((d['TOT_HT'] > 0.5).sum())
             s['HT_Over05_%'] = pct_over('TOT_HT', 0.5)
+            _ht_loc = d[es_local]['TOT_HT']
+            _ht_vis = d[~es_local]['TOT_HT']
+            s['HT_Over05_L_%'] = round(float((_ht_loc > 0.5).mean() * 100), 1) if len(_ht_loc) else 0.0
+            s['HT_Over05_V_%'] = round(float((_ht_vis > 0.5).mean() * 100), 1) if len(_ht_vis) else 0.0
             s['HT_Under05_%'] = pct_under('TOT_HT', 0.5)
             # Goles 2a parte 2+
             s['Goles2P_2+'] = int((d['TOT_2P'] >= 2).sum())
@@ -4949,7 +4953,9 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 {fila('Over 2.5 + BTTS SI %', 'Over25_BTTS_%', 'Over25_BTTS_%', '%')}
                 {fila('Over 3.5 %', 'Over35_%', 'Over35_%', '%')}
                 {fila('Under 2.5 %', 'Under25_%', 'Under25_%', '%')}
-                {fila('HT Over 0.5 %', 'HT_Over05_%', 'HT_Over05_%', '%')}
+                {fila('HT Over 0.5 Total %', 'HT_Over05_%', 'HT_Over05_%', '%')}
+                {fila('HT Over 0.5 Local %', 'HT_Over05_L_%', 'HT_Over05_L_%', '%')}
+                {fila('HT Over 0.5 Visitante %', 'HT_Over05_V_%', 'HT_Over05_V_%', '%')}
                 {fila('HT Under 0.5 %', 'HT_Under05_%', 'HT_Under05_%', '%')}
                 {fila('HT Gana %', 'HT_G_%', 'HT_G_%', '%')}
                 {fila('HT Empata %', 'HT_E_%', 'HT_E_%', '%')}
