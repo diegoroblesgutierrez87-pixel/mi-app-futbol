@@ -4870,6 +4870,16 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
         if eqA_cruce != "-" and eqB_cruce != "-":
             sA, dA = stats_equipo(df_lc, eqA_cruce)
             sB, dB = stats_equipo(df_lc, eqB_cruce)
+            _sa_loc, _ = stats_equipo(df_lc[df_lc['HomeNorm'] == eqA_cruce.upper().strip()], eqA_cruce)
+            _sa_vis, _ = stats_equipo(df_lc[df_lc['AwayNorm'] == eqA_cruce.upper().strip()], eqA_cruce)
+            _sb_loc, _ = stats_equipo(df_lc[df_lc['HomeNorm'] == eqB_cruce.upper().strip()], eqB_cruce)
+            _sb_vis, _ = stats_equipo(df_lc[df_lc['AwayNorm'] == eqB_cruce.upper().strip()], eqB_cruce)
+            for _k in list(sA.keys()):
+                sA[_k + '_L'] = _sa_loc.get(_k, '-')
+                sA[_k + '_V'] = _sa_vis.get(_k, '-')
+            for _k in list(sB.keys()):
+                sB[_k + '_L'] = _sb_loc.get(_k, '-')
+                sB[_k + '_V'] = _sb_vis.get(_k, '-')
 
             if sA is None or sB is None:
                 st.info(f"Sin historial: A={sA is None} B={sB is None} en {liga_cruce_sel} / {cond_cruce}")
@@ -4916,7 +4926,28 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
 
                 # --- TABLA COMPARATIVA ---
                 def fila(label, kA, kB, suf=""):
-                    va, vb = sA.get(kA, "-"), sB.get(kB, "-")
+                    _out = ""
+                    for _lab, _sk in [("", ""), (" local", "_L"), (" visitante", "_V")]:
+                        va, vb = sA.get(kA + _sk, "-"), sB.get(kB + _sk, "-")
+                        bA = ""
+                        bB = ""
+                        fuego = ""
+                        try:
+                            fa = float(va)
+                            fb = float(vb)
+                            if suf == "%" and fa >= 75 and fb >= 75:
+                                fuego = "🔥 "
+                            if suf == "%" and fa > 50 and fb > 50:
+                                bA = "background:#00c853;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
+                                bB = "background:#00c853;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
+                            elif suf == "%" and fa > 50:
+                                bA = "background:#D9D9D9;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
+                            elif suf == "%" and fb > 50:
+                                bB = "background:#D9D9D9;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
+                        except:
+                            bA = bB = ""
+                        _out += f"<tr style='border-bottom:1px solid #D9D9D9'><td style='padding:3px 6px;font-weight:900'>{fuego}{label}{_lab}</td><td style='padding:3px 6px;text-align:center'><span style='{bA}'>{fuego}{va}{suf}</span></td><td style='padding:3px 6px;text-align:center'><span style='{bB}'>{fuego}{vb}{suf}</span></td></tr>"
+                    return _out
                     # Verde = los 2 >50. Gris flojito = solo uno >50. Fuego = los 2 >=75
                     bA = ""
                     bB = ""
