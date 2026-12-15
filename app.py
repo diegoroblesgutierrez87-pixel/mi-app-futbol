@@ -3994,6 +3994,98 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
 ##################
 ################################################################### CLONADO
 ##################
+
+_fix_live_mem = {}
+with st.expander("LIVE - EMPATE ROTO 80-90 / 85-90 / 90'", expanded=False):
+    @st.cache_data(show_spinner=False)
+    def cargar_base_live_roto():
+        df_live = pd.DataFrame()
+        for name in ["live_empate_roto.parquet"]:
+            for base in [pathlib.Path(name), pathlib.Path(__file__).parent.resolve()/name, pathlib.Path("/mnt/data")/name]:
+                if base.exists():
+                    try:
+                        df_live = pd.read_parquet(base)
+                        break
+                    except:
+                        pass
+            if not df_live.empty:
+                break
+        if df_live.empty:
+            for name in ["live_empate_roto.csv"]:
+                for base in [pathlib.Path(name), pathlib.Path(__file__).parent.resolve()/name, pathlib.Path("/mnt/data")/name]:
+                    if base.exists():
+                        try:
+                            df_live = pd.read_csv(base, on_bad_lines='skip')
+                            break
+                        except:
+                            pass
+                if not df_live.empty:
+                    break
+        if not df_live.empty:
+            df_live['Date_parsed'] = pd.to_datetime(df_live['fecha'], dayfirst=True, errors='coerce')
+            for c in ["empate_80", "empate_85", "empate_90", "rompe_80_90", "rompe_85_90", "rompe_90"]:
+                if c in df_live.columns:
+                    df_live[c] = pd.to_numeric(df_live[c], errors='coerce').fillna(0).astype(int)
+        return df_live
+
+    df_live = cargar_base_live_roto()
+    if df_live.empty:
+        st.caption("Sin live_empate_roto.parquet - ejecuta primero Crear-Live-Empate-Roto.py")
+    else:
+        ligas_live = ["TODAS"] + sorted(df_live['liga'].dropna().astype(str).unique().tolist())
+        liga_live_sel = st.selectbox("LIGA LIVE", ligas_live, key="liga_live_sel")
+        df_ll = df_live if liga_live_sel == "TODAS" else df_live[df_live['liga'].astype(str) == liga_live_sel]
+        franja_live = st.selectbox("FRANJA LIVE", ["80-90", "85-90", "90'"], index=0, key="franja_live_sel")
+        if franja_live == "80-90":
+            _c_emp, _c_rom, _c_min, _c_eq, _c_ant, _c_des, _c_marc = "empate_80", "rompe_80_90", "min_roto_80_90", "equipo_rompe_80_90", "marcador_antes_80_90", "marcador_despues_80_90", "marcador_80"
+            _d_live, _h_live = 80, 90
+        elif franja_live == "85-90":
+            _c_emp, _c_rom, _c_min, _c_eq, _c_ant, _c_des, _c_marc = "empate_85", "rompe_85_90", "min_roto_85_90", "equipo_rompe_85_90", "marcador_antes_85_90", "marcador_despues_85_90", "marcador_85"
+            _d_live, _h_live = 85, 90
+        else:
+            _c_emp, _c_rom, _c_min, _c_eq, _c_ant, _c_des, _c_marc = "empate_90", "rompe_90", "min_roto_90", "equipo_rompe_90", "marcador_antes_90", "marcador_despues_90", "marcador_90"
+            _d_live, _h_live = 90, 999
+        # RESUMEN GLOBAL DE LA FRANJA - sale del parquet, no esta escrito a mano
+        _tot_emp_live = int(df_ll[_c_emp].sum()) if _c_emp in df_ll.columns else 0
+        _tot_rom_live = int(df_ll[_c_rom].sum()) if _c_rom in df_ll.columns else 0
+        _pct_live = round(_tot_rom_live / _tot_emp_live * 100, 1) if _tot_emp_live else 0.0
+        _resumen_live = f"LIVE EMPATE ROTO | LIGA=[{liga_live_sel}] | FRANJA={franja_live} | EMPATE={_tot_emp_live} | ROMPEN={_tot_rom_live} ({_pct_live:.1f}%)"
+        st.markdown(f"<div style='font-family:monospace;font-size:9px;color:#000;font-weight:900;background:#f0f0f0;border:1px solid #0A2342;border-radius:6px;padding:6px 8px;margin:8px 0;white-space:pre-wrap;word-break:break-word;'>{_resumen_live}</div>", unsafe_allow_html=True)
+        equipos_live = sorted(pd.concat([df_ll['local'], df_ll['visitante']]).dropna().astype(str).unique().tolist())
+        eqs_live = st.multiselect("EQUIPOS LIVE", equipos_live, default=[], key="eq_live", placeholder="Elige 1 o varios")
+        if not eqs_live:
+            st.caption("Selecciona equipo(s)")
+        bloques_live = []
+        for eq_live in eqs_live:
+            up_live = eq_live.upper().strip()
+            df_team_live = df_ll[(df_ll['local'].astype(str).str.upper().str.strip() == up_live) | (df_ll['visitante'].astype(str).str.upper().str.strip() == up_live)].copy()
+            df_emp_live = df_team_live[df_team_live[_c_emp] == 1].copy()
+            df_rom_live = df_emp_live[df_emp_live[_c_rom] == 1].copy()
+            df_rom_live = df_rom_live.sort_values('Date_parsed', ascending=False).reset_index(drop=True)
+            total_emp_eq = len(df_emp_live)
+            total_rom_eq = len(df_rom_live)
+            pct_eq = round(total_rom_eq / total_emp_eq * 100, 1) if total_emp_eq else 0.0
+            todo_live = []
+            for rr in df_rom_live.to_dict('records'):
+                try:
+                    h_team = str(rr.get('local', '')).strip()
+                    a_team = str(rr.get('visitante', '')).strip()
+                    es_loc = (h_team.upper().strip() == up_live)
+                    jn = str(rr.get('jornada', '')).strip()
+                    try:
+                        _fin = str(rr.get('marcador_final', '')).split('-')
+                        hg = int(float(_fin[0])); ag = int(float(_fin[1]))
+                    except:
+                        hg, ag = 0, 0
+                    _min_roto = str(rr.get(_c_min, '')).strip()
+                    _eq_rompe = str(rr.get(_c_eq, '')).strip()
+                    _ant = str(rr.get(_c_ant, '')).strip()
+                    _des = str(rr.get(_c_des, '')).strip()
+                    _marc_inicio = str(rr.get(_c_marc, '')).strip()
+                    _es_mio_rompe = (_eq_rompe.upper().strip() == up_live)
+                    # Mensaje igual que la franja de FIX3, pero aqui el antes/despues ya viene del parquet
+                    if _
+
 ################################################################### CLONADO
 ##################
 ################################################################### CLONADO
