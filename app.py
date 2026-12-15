@@ -2589,22 +2589,6 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             if set_2p and (hg_, ag_) in set_2p: return True
                             return False
                         _df_f = _df_f[_df_f.apply(_cumple, axis=1)]
-                # MIN DESDE / HASTA - cuenta solo partidos con gol en ese rango
-                if MIN_DESDE_PRED_FIX2 is not None or MIN_HASTA_PRED_FIX2 is not None:
-                    def _tiene_min_f(rr):
-                        fid = str(rr.get('fixture_id','')).split('.')[0]
-                        evs = eventos_fix2.get(fid, [])
-                        if not evs:
-                            # Sin goles cargados = sin gol en ese rango. No releer el CSV.
-                            return False
-                        for ev in evs:
-                            if 'Missed' in ev.get('tipo',''): continue
-                            mm = ev.get('m',-1)
-                            if MIN_DESDE_PRED_FIX2 is not None and mm < MIN_DESDE_PRED_FIX2: continue
-                            if MIN_HASTA_PRED_FIX2 is not None and mm > MIN_HASTA_PRED_FIX2: continue
-                            return True
-                        return False
-                    _df_f = _df_f[_df_f.apply(_tiene_min_f, axis=1)]
                 return len(_df_f), _tot
             f_h_filt, f_h_tot = _cnt_fut_fix2(h_fut_fix2)
             f_a_filt, f_a_tot = _cnt_fut_fix2(a_fut_fix2)
