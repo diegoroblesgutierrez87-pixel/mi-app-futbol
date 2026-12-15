@@ -4057,6 +4057,14 @@ with st.expander("LIVE - EMPATE ROTO 80-90 / 85-90 / 90'", expanded=False):
         for eq_live in eqs_live:
             up_live = eq_live.upper().strip()
             df_team_live = df_ll[(df_ll['local'].astype(str).str.upper().str.strip() == up_live) | (df_ll['visitante'].astype(str).str.upper().str.strip() == up_live)].copy()
+            _j_nums_live = []
+            for _jj in df_team_live['jornada'].astype(str).tolist():
+                _dd = "".join([ch for ch in _jj if ch.isdigit()])
+                if _dd:
+                    _j_nums_live.append(int(_dd))
+            _jugados_live = len(df_team_live)
+            _ult_j_live = max(_j_nums_live) if _j_nums_live else 0
+            _prim_j_live = min(_j_nums_live) if _j_nums_live else 0
             if modo_live == "goles sin rompe":
                 df_emp_live = df_team_live.copy()
                 df_rom_live = df_team_live[df_team_live[_c_tiene_nr] == 1].copy()
@@ -4116,7 +4124,7 @@ with st.expander("LIVE - EMPATE ROTO 80-90 / 85-90 / 90'", expanded=False):
                 except:
                     continue
             todo_txt_live = "".join(todo_live) if todo_live else "-"
-            linea_live = f"{eq_live.upper()}: {total_rom_eq}/{total_emp_eq} ({pct_eq:.1f}%)<br><br>{todo_txt_live}"
+            linea_live = f"{eq_live.upper()}: {total_rom_eq}/{total_emp_eq} ({pct_eq:.1f}%) | jugados={_jugados_live} | jornadas j{_prim_j_live}-j{_ult_j_live}<br><br>{todo_txt_live}"
             bloques_live.append(linea_live)
         for bloque in bloques_live:
             st.markdown(f"<div style='border:2px solid #0A2342; border-radius:10px; padding:10px; margin:14px 0; background:#000; box-shadow:0 0 6px #000; font-family:monospace; font-size:10px; color:#e8e8e8; line-height:1.6;'>{bloque}</div>", unsafe_allow_html=True)
