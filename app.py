@@ -4021,6 +4021,7 @@ with st.expander("LIVE - EMPATE ROTO 80-90 / 85-90 / 90'", expanded=False):
         df_ll = df_live if liga_live_sel == "TODAS" else df_live[df_live['liga'].astype(str) == liga_live_sel]
         franja_live = st.selectbox("FRANJA LIVE", ["80-90", "85-90", "90'"], index=0, key="franja_live_sel")
         modo_live = st.selectbox("MODO LIVE", ["ROMPE EMPATE", "TODOS LOS GOLES"], index=0, key="modo_live_sel")
+        _es_todos_live = "todos" in str(modo_live).lower()
         if franja_live == "80-90":
             _c_tiene_nr, _c_n_nr, _c_min_nr, _c_eq_nr, _c_ant_nr, _c_des_nr = "tiene_no_rompe_80_90", "n_no_rompe_80_90", "min_no_rompe_80_90", "equipo_no_rompe_80_90", "marcador_antes_no_rompe_80_90", "marcador_despues_no_rompe_80_90"
         elif franja_live == "85-90":
@@ -4037,7 +4038,7 @@ with st.expander("LIVE - EMPATE ROTO 80-90 / 85-90 / 90'", expanded=False):
             _c_emp, _c_rom, _c_min, _c_eq, _c_ant, _c_des, _c_marc = "empate_90", "rompe_90", "min_roto_90", "equipo_rompe_90", "marcador_antes_90", "marcador_despues_90", "marcador_90"
             _d_live, _h_live = 90, 999
         # RESUMEN GLOBAL DE LA FRANJA - sale del parquet, no esta escrito a mano
-        if modo_live == "TODOS LOS GOLES":
+        if _es_todos_live:
             _tot_emp_live = len(df_ll)
             _tot_rom_live = int((((df_ll[_c_rom] == 1) | (df_ll[_c_tiene_nr] == 1)).sum())) if _c_rom in df_ll.columns and _c_tiene_nr in df_ll.columns else 0
             _tot_goles_nr = int(df_ll[_c_rom].sum() + df_ll[_c_n_nr].sum()) if _c_rom in df_ll.columns and _c_n_nr in df_ll.columns else 0
@@ -4065,7 +4066,7 @@ with st.expander("LIVE - EMPATE ROTO 80-90 / 85-90 / 90'", expanded=False):
             _jugados_live = len(df_team_live)
             _ult_j_live = max(_j_nums_live) if _j_nums_live else 0
             _prim_j_live = min(_j_nums_live) if _j_nums_live else 0
-            if modo_live == "todos los goles":
+            if _es_todos_live:
                 df_emp_live = df_team_live.copy()
                 df_rom_live = df_team_live[(df_team_live[_c_rom] == 1) | (df_team_live[_c_tiene_nr] == 1)].copy()
             else:
@@ -4097,7 +4098,7 @@ with st.expander("LIVE - EMPATE ROTO 80-90 / 85-90 / 90'", expanded=False):
                         _etiqueta_franja = "90'"
                     else:
                         _etiqueta_franja = f"{_d_live}'-{_h_live}'"
-                    if modo_live == "todos los goles":
+                    if _es_todos_live:
                         _m_rom = int(rr.get(_c_min, 0) or 0)
                         _m_nr = int(rr.get(_c_min_nr, 0) or 0)
                         if _m_rom > 0 and (_m_nr == 0 or _m_rom < _m_nr):
