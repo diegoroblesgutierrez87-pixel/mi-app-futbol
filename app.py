@@ -4082,9 +4082,53 @@ with st.expander("LIVE - EMPATE ROTO 80-90 / 85-90 / 90'", expanded=False):
                     _ant = str(rr.get(_c_ant, '')).strip()
                     _des = str(rr.get(_c_des, '')).strip()
                     _marc_inicio = str(rr.get(_c_marc, '')).strip()
-                    _es_mio_rompe = (_eq_rompe.upper().strip() == up_live)
-                    # Mensaje igual que la franja de FIX3, pero aqui el antes/despues ya viene del parquet
-                    if _
+                    # Nota de franja - mismo estilo blanco que FIX3
+                    if franja_live == "90'":
+                        _etiqueta_franja = "90'"
+                    else:
+                        _etiqueta_franja = f"{_d_live}'-{_h_live}'"
+                    _nota_live = f" <span style='color:#ffffff;font-size:9px;font-weight:900'>{_etiqueta_franja}: {_ant} &gt; {_des} - rompe {_eq_rompe} {_min_roto}'</span>"
+                    if es_loc:
+                        h_txt = f"<span style='color:#FFFFFF;font-weight:900;'>{h_team}</span>"
+                        a_txt = f"<span style='color:#888888;font-weight:700'>{a_team}</span>"
+                        _c_h = "#00c800" if hg > 0 else "#888"
+                        _c_a = "#ff2a2a" if ag > 0 else "#888"
+                        letra = "G" if hg > ag else "E" if hg == ag else "P"
+                    else:
+                        h_txt = f"<span style='color:#888888;font-weight:700'>{h_team}</span>"
+                        a_txt = f"<span style='color:#FFFFFF;font-weight:900;'>{a_team}</span>"
+                        _c_h = "#ff2a2a" if hg > 0 else "#888"
+                        _c_a = "#00c800" if ag > 0 else "#888"
+                        letra = "G" if ag > hg else "E" if ag == hg else "P"
+                    res_txt = f"[<span style='color:{_c_h};font-weight:900'>{hg}</span>-<span style='color:{_c_a};font-weight:900'>{ag}</span>]"
+                    badge = "<span style='background:#00c800;color:#fff;padding:0 4px;border-radius:3px;font-size:9px;font-weight:900'>G</span>" if letra == "G" else "<span style='background:#ffcc00;color:#000;padding:0 4px;border-radius:3px;font-size:9px;font-weight:900'>E</span>" if letra == "E" else "<span style='background:#ff2a2a;color:#fff;padding:0 4px;border-radius:3px;font-size:9px;font-weight:900'>P</span>"
+                    j_tag = f"<span style='color:#A020F0;font-weight:900'>{jn}</span>" if jn else ""
+                    inner = f"<span><span style='font-size:11px;font-weight:900'>{res_txt}</span>{_nota_live}</span><br><span style='font-size:11px'>{h_txt}</span><br><span style='font-size:11px'>{a_txt}</span>"
+                    todo_live.append(f"<div style='margin:4px 0;padding:5px 6px;background:#110B65E4;border:1px solid #555;border-radius:6px'>{badge} {j_tag} {inner}</div>")
+                except:
+                    continue
+            todo_txt_live = "".join(todo_live) if todo_live else "-"
+            linea_live = f"{eq_live.upper()}: {total_rom_eq}/{total_emp_eq} ({pct_eq:.1f}%)<br><br>{todo_txt_live}"
+            bloques_live.append(linea_live)
+        for bloque in bloques_live:
+            st.markdown(f"<div style='border:2px solid #0A2342; border-radius:10px; padding:10px; margin:14px 0; background:#000; box-shadow:0 0 6px #000; font-family:monospace; font-size:10px; color:#e8e8e8; line-height:1.6;'>{bloque}</div>", unsafe_allow_html=True)
+        if True:
+            import html as _html_live, re as _re_live
+            def _strip_live(s):
+                s = s.replace('</div>', '\n').replace('<br>', '\n').replace('<br/>', '\n').replace('<br />', '\n')
+                return _re_live.sub(r'<[^>]+>', '', s).replace('&nbsp;', ' ').strip()
+            _bloques_clean_live = "\n\n".join([_strip_live(b) for b in bloques_live]) if bloques_live else "SIN DATOS LIVE"
+            _texto_final_live = _resumen_live + "\n\n" + _bloques_clean_live
+            _safe_live = _html_live.escape(_texto_final_live)
+            import streamlit.components.v1 as components
+            components.html(f"""
+            <textarea id="txt_live" style="position:absolute;left:-9999px;top:-9999px;">{_safe_live}</textarea>
+            <button onclick="navigator.clipboard.writeText(document.getElementById('txt_live').value).then(()=>{{let b=document.getElementById('btn_live_copy'); b.innerText='✓ COPIADO LIVE'; b.style.background='#0f8105'; setTimeout(()=>{{b.innerText=' COPIAR LIVE EMPATE ROTO'; b.style.background='#A020F0'}},1200)}})"
+            id="btn_live_copy"
+            style="width:100%;background:#A020F0;color:white;border:none;border-radius:6px;padding:12px;font-weight:900;cursor:pointer;margin-top:10px;">
+             COPIAR LIVE EMPATE ROTO
+            </button>
+            """, height=55, scrolling=False)
 
 ################################################################### CLONADO
 ##################
