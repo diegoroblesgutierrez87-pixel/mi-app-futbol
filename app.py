@@ -5333,6 +5333,72 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
 
                 sA_f2 = stats_fix2_verde(df_lc, eqA_cruce)
                 sB_f2 = stats_fix2_verde(df_lc, eqB_cruce)
+                # --- MURAL CRUCE: lee los 2 CSV de estadisticas ---
+                _todo_mural = {}
+                for _nombre in ["Estadisticas-Por-Equipo.csv", "Estadisticas-Por-Equipo-Goles80.csv"]:
+                    for _base in [pathlib.Path(__file__).parent.resolve() / _nombre, pathlib.Path(_nombre), pathlib.Path("/mnt/data") / _nombre]:
+                        if _base.exists():
+                            try:
+                                _d = pd.read_csv(_base, on_bad_lines="skip")
+                                _d["Equipo_UP"] = _d["Equipo"].astype(str).str.upper().str.strip()
+                                for _k, _v in _d.set_index("Equipo_UP").to_dict("index").items():
+                                    if _k not in _todo_mural:
+                                        _todo_mural[_k] = {}
+                                    _todo_mural[_k].update(_v)
+                            except:
+                                pass
+                            break
+                _mA = _todo_mural.get(eqA_cruce.upper().strip(), {})
+                _mB = _todo_mural.get(eqB_cruce.upper().strip(), {})
+                def _pct_mural(_d, _k):
+                    try:
+                        return float(_d.get(_k, 0) or 0)
+                    except:
+                        return 0.0
+                def _txt_mural(_d, _k, _kp):
+                    return f"{_d.get(_k, '-')} ({_d.get(_kp, '-')}%)"
+                def _linea_mural(_d, _etiqueta, _kT, _kTp, _kL, _kLp, _kV, _kVp):
+                    return f"{_etiqueta}: Total {_txt_mural(_d, _kT, _kTp)} | Local {_txt_mural(_d, _kL, _kLp)} | Visitante {_txt_mural(_d, _kV, _kVp)}"
+                def _bloque_mural(_nombre, _d):
+                    if not _d:
+                        return f"<div style='font-family:monospace;font-size:11px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0'>MURAL { _nombre}: sin datos en Estadisticas-Por-Equipo.csv</div>"
+                    _lineas = []
+                    _lineas.append(_linea_mural(_d, "BTTS SI", "BTTS_SI_Total", "BTTS_SI_Total_%", "BTTS_SI_Local", "BTTS_SI_Local_%", "BTTS_SI_Visitante", "BTTS_SI_Visitante_%"))
+                    _lineas.append(_linea_mural(_d, "HT 0,5", "HT_Over05_Total", "HT_Over05_Total_%", "HT_Over05_Local", "HT_Over05_Local_%", "HT_Over05_Visitante", "HT_Over05_Visitante_%"))
+                    _lineas.append(_linea_mural(_d, "Over 1,5", "Over15_Total", "Over15_Total_%", "Over15_Local", "Over15_Local_%", "Over15_Visitante", "Over15_Visitante_%"))
+                    _lineas.append(_linea_mural(_d, "Over 2,5", "Over25_Total", "Over25_Total_%", "Over25_Local", "Over25_Local_%", "Over25_Visitante", "Over25_Visitante_%"))
+                    _lineas.append(_linea_mural(_d, "Over 2,5 + BTTS SI", "Over25_BTTS_Total", "Over25_BTTS_Total_%", "Over25_BTTS_Local", "Over25_BTTS_Local_%", "Over25_BTTS_Visitante", "Over25_BTTS_Visitante_%"))
+                    _lineas.append(_linea_mural(_d, "HT 0,5 + Over 2,5", "HT05_Over25_Total", "HT05_Over25_Total_%", "HT05_Over25_Local", "HT05_Over25_Local_%", "HT05_Over25_Visitante", "HT05_Over25_Visitante_%"))
+                    _lineas.append(_linea_mural(_d, "Over 3,5", "Over35_Total", "Over35_Total_%", "Over35_Local", "Over35_Local_%", "Over35_Visitante", "Over35_Visitante_%"))
+                    _lineas.append(_linea_mural(_d, "Goles 2ª parte 2+", "Over15_2P_Total", "Over15_2P_Total_%", "Over15_2P_Local", "Over15_2P_Local_%", "Over15_2P_Visitante", "Over15_2P_Visitante_%"))
+                    _lineas.append(_linea_mural(_d, "HT 0-0 -> Over 1,5 2ª", "HT00_Over15_2P_Total", "HT00_Over15_2P_Total_%", "HT00_Over15_2P_Local", "HT00_Over15_2P_Local_%", "HT00_Over15_2P_Visitante", "HT00_Over15_2P_Visitante_%"))
+                    _lineas.append(f"Goles 80+ GANANDO: Total {_d.get('G80_Gana_Total_ConGolFavor','-')}/{_d.get('G80_Gana_Total_Partidos','-')} ({_d.get('G80_Gana_Total_ConGolFavor_%','-')}%) | Local {_d.get('G80_Gana_Local_ConGolFavor','-')}/{_d.get('G80_Gana_Local_Partidos','-')} ({_d.get('G80_Gana_Local_ConGolFavor_%','-')}%) | Visitante {_d.get('G80_Gana_Visitante_ConGolFavor','-')}/{_d.get('G80_Gana_Visitante_Partidos','-')} ({_d.get('G80_Gana_Visitante_ConGolFavor_%','-')}%)")
+                    _lineas.append(f"Goles 80+ EMPATANDO: Total {_d.get('G80_Empata_Total_ConGolFavor','-')}/{_d.get('G80_Empata_Total_Partidos','-')} ({_d.get('G80_Empata_Total_ConGolFavor_%','-')}%) | Local {_d.get('G80_Empata_Local_ConGolFavor','-')}/{_d.get('G80_Empata_Local_Partidos','-')} ({_d.get('G80_Empata_Local_ConGolFavor_%','-')}%) | Visitante {_d.get('G80_Empata_Visitante_ConGolFavor','-')}/{_d.get('G80_Empata_Visitante_Partidos','-')} ({_d.get('G80_Empata_Visitante_ConGolFavor_%','-')}%)")
+                    _lineas.append(f"Goles 80+ PERDIENDO: Total {_d.get('G80_Pierde_Total_ConGolFavor','-')}/{_d.get('G80_Pierde_Total_Partidos','-')} ({_d.get('G80_Pierde_Total_ConGolFavor_%','-')}%) | Local {_d.get('G80_Pierde_Local_ConGolFavor','-')}/{_d.get('G80_Pierde_Local_Partidos','-')} ({_d.get('G80_Pierde_Local_ConGolFavor_%','-')}%) | Visitante {_d.get('G80_Pierde_Visitante_ConGolFavor','-')}/{_d.get('G80_Pierde_Visitante_Partidos','-')} ({_d.get('G80_Pierde_Visitante_ConGolFavor_%','-')}%)")
+                    return "<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:1px solid #333;border-radius:8px;padding:8px;margin:10px 0;line-height:1.6'><b>MURAL " + _nombre + "</b><br>" + "<br>".join(_lineas) + "</div>"
+                st.markdown(_bloque_mural(eqA_cruce, _mA), unsafe_allow_html=True)
+                st.markdown(_bloque_mural(eqB_cruce, _mB), unsafe_allow_html=True)
+                # --- COINCIDENCIAS: A Local + B Visitante, los 2 > 50% ---
+                _coins = []
+                for _et, _kA, _kB in [
+                    ("BTTS SI", "BTTS_SI_Local_%", "BTTS_SI_Visitante_%"),
+                    ("HT 0,5", "HT_Over05_Local_%", "HT_Over05_Visitante_%"),
+                    ("Over 1,5", "Over15_Local_%", "Over15_Visitante_%"),
+                    ("Over 2,5", "Over25_Local_%", "Over25_Visitante_%"),
+                    ("Over 2,5 + BTTS SI", "Over25_BTTS_Local_%", "Over25_BTTS_Visitante_%"),
+                    ("HT 0,5 + Over 2,5", "HT05_Over25_Local_%", "HT05_Over25_Visitante_%"),
+                    ("Over 3,5", "Over35_Local_%", "Over35_Visitante_%"),
+                    ("Goles 2ª parte 2+", "Over15_2P_Local_%", "Over15_2P_Visitante_%"),
+                    ("HT 0-0 -> Over 1,5 2ª", "HT00_Over15_2P_Local_%", "HT00_Over15_2P_Visitante_%"),
+                ]:
+                    _pa = _pct_mural(_mA, _kA)
+                    _pb = _pct_mural(_mB, _kB)
+                    if _pa > 50 and _pb > 50:
+                        _coins.append(f"🔥 {_et}: {eqA_cruce} Local {_pa:.1f}% + {eqB_cruce} Visitante {_pb:.1f}%")
+                if _coins:
+                    st.markdown("<div style='font-family:monospace;font-size:11px;background:#00c853;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.7'><b>COINCIDENCIAS CRUCE - A Local + B Visitante (los 2 > 50%)</b><br>" + "<br>".join(_coins) + "</div>", unsafe_allow_html=True)
+                else:
+                    st.markdown("<div style='font-family:monospace;font-size:11px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0'>COINCIDENCIAS CRUCE: ninguna con los 2 > 50% en A Local + B Visitante</div>", unsafe_allow_html=True)
                 VERDE_F2 = "background:#00c853;color:#000;font-weight:900;padding:1px 6px;border-radius:4px"
                 def fire_f2(pct):
                     return "🔥 " if pct > 50 else ""
