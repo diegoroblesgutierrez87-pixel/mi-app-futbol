@@ -2375,9 +2375,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
     df_fix2 = df_europa_fix2
     eventos_fix2 = eventos_europa_fix2
 
-    # CSV YA VIENE LIMPIO - normaliza rapido, sin quitar tildes
-    def normaliza(x):
-        return str(x).upper().strip()
+    # CSV YA VIENE LIMPIO DEL 11 - sin normaliza, compara directo
 
     # BOTON MOSTRAR PARTIDOS FIX2 BORRADO - SOLO RESUMEN
 
@@ -2385,7 +2383,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
     keywords_eu = ["Eliteserien","Eredivisie","Bundesliga","LaLiga","Premier","Serie A","Ligue","Pro League","First League Bulgaria","Super Lig","Ekstraklasa","Primeira Liga","K League","K LEAGUE","J1 League","J2 League","CSL","Chinese Super League","A-League","MLS","Brasileirao","Liga MX"]
     if not df_europa_fix2.empty and 'League' in df_europa_fix2.columns:
         ligas_europa_set_fix2 = set(df_europa_fix2['League'].dropna().astype(str).tolist())
-        ligas_por_europa = [l for l in ligas_fut_all_fix2 if any(normaliza(l) == normaliza(le) or normaliza(l) in normaliza(le) or normaliza(le) in normaliza(l) for le in ligas_europa_set_fix2)]
+        ligas_por_europa = [l for l in ligas_fut_all_fix2 if any(str(l) == str(le) or str(l) in str(le) or str(le) in str(l) for le in ligas_europa_set_fix2)]
         ligas_por_key = [l for l in ligas_fut_all_fix2 if any(k.lower() in l.lower() for k in keywords_eu)]
         ligas_fut_fix2 = sorted(list(set(ligas_por_europa + ligas_por_key)))
         if not ligas_fut_fix2:
@@ -2666,7 +2664,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                     c1=0; c2=0
                                     for ev in eventos_fix2.get(fid, []):
                                         if ev.get('m',999)<=45 and 'Missed' not in ev.get('tipo',''):
-                                            if normaliza(ev.get('team','')) == normaliza(str(rr.get('HomeTeam',''))):
+                                            if str(ev.get('team','')) == str(rr.get('HomeTeam','')):
                                                 c1+=1
                                             else:
                                                 c2+=1
@@ -2704,7 +2702,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                         try:
                             hthg_ = int(float(rr.get('HTHG',0) or 0)); htag_ = int(float(rr.get('HTAG',0) or 0))
                         except: return False
-                        hn_ = normaliza(rr.get('HomeTeam','')); an_ = normaliza(rr.get('AwayTeam',''))
+                        hn_ = str(rr.get('HomeTeam','')); an_ = str(rr.get('AwayTeam',''))
                         if norm_eq_fix2 == hn_:
                             r_ = "GANA" if hthg_ > htag_ else "EMPATE" if hthg_ == htag_ else "PIERDE"
                         elif norm_eq_fix2 == an_:
@@ -2725,7 +2723,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                         try:
                             hg_ = int(float(rr.get('FTHG',0) or 0)); ag_ = int(float(rr.get('FTAG',0) or 0))
                         except: return False
-                        hn_ = normaliza(rr.get('HomeTeam','')); an_ = normaliza(rr.get('AwayTeam',''))
+                        hn_ = str(rr.get('HomeTeam','')); an_ = str(rr.get('AwayTeam',''))
                         if norm_eq_fix2 == hn_:
                             r_ = "GANA" if hg_ > ag_ else "EMPATA" if hg_ == ag_ else "PIERDE"
                         elif norm_eq_fix2 == an_:
@@ -2750,7 +2748,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             return str(s)
                     def _cumple_live_fix2(rr):
                         fid = str(rr.get('fixture_id','')).split('.')[0]
-                        hn_ = normaliza(rr.get('HomeTeam','')); an_ = normaliza(rr.get('AwayTeam',''))
+                        hn_ = str(rr.get('HomeTeam','')); an_ = str(rr.get('AwayTeam',''))
                         hn_c = _strip_acc_l(hn_); an_c = _strip_acc_l(an_)
                         norm_eq_c = _strip_acc_l(norm_eq_fix2)
                         try:
@@ -2831,7 +2829,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                         if _pp.exists():
                             _df_csv = pd.read_csv(_pp, on_bad_lines='skip')
                             _df_csv['Date'] = pd.to_datetime(_df_csv['Date'], dayfirst=True, errors='coerce')
-                            _norm = normaliza(nombre_eq_fix2)
+##
                             _up = nombre_eq_fix2.upper().strip()
                             _df_try = _df_csv[(_df_csv['HomeTeam'].astype(str).str.upper().str.strip() == _up) | (_df_csv['AwayTeam'].astype(str).str.upper().str.strip() == _up)]
                             if not _df_try.empty:
@@ -2886,10 +2884,10 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
 
                 # DESGLOSE LOCAL/VISITANTE FIX CON NORMALIZA - 100% = J_EQ
                 try:
-                    _mask_local_total = df_team_base_total_fix2['HomeTeam'].apply(lambda x: normaliza(str(x))==norm_eq_fix2)
+                    _mask_local_total = df_team_base_total_fix2['HomeTeam'].astype(str) == norm_eq_fix2
                     local_total = int(_mask_local_total.sum())
                     visitante_total = total_fix2 - local_total
-                    _mask_local_filt = df_filtrada_real_fix2['HomeTeam'].apply(lambda x: normaliza(str(x))==norm_eq_fix2) if not df_filtrada_real_fix2.empty else _mask_local_total[:0]
+                    _mask_local_filt = df_filtrada_real_fix2['HomeTeam'].astype(str) == norm_eq_fix2 if not df_filtrada_real_fix2.empty else _mask_local_total[:0]
                     local_filt = int(_mask_local_filt.sum())
                     visitante_filt = filt_fix2 - local_filt
                     desglose = f" [Local:{local_filt}/{local_total} Visitante:{visitante_filt}/{visitante_total}]"
@@ -3029,7 +3027,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             fid_r = str(rr.get('fixture_id','')).split('.')[0]
                             # --- rival + clasificacion FUZZY ---
                             opp_team = str(rr.get('AwayTeam','')).strip() if es_loc else str(rr.get('HomeTeam','')).strip()
-                            opp_norm = normaliza(opp_team)
+##
                             try:
                                 _hr_res = int(float(rr.get('HR', 0) or 0))
                             except:
@@ -3114,8 +3112,8 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                 # para HT calc cuenta todo <=45 sin filtro MIN
                                 if mm <= 45:
                                     try:
-                                        t = normaliza(ev.get('team',''))
-                                        hn_tmp = normaliza(str(rr.get('HomeTeam','')))
+                                        t = str(ev.get('team',''))
+                                        hn_tmp = str(rr.get('HomeTeam',''))
                                         if t == hn_tmp:
                                             hthg_calc += 1
                                         else:
@@ -3125,7 +3123,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                 _hay_franja = (MIN_DESDE_PRED_FIX2 is not None or MIN_HASTA_PRED_FIX2 is not None)
                                 _en_rango = (not _hay_franja) or ((MIN_DESDE_PRED_FIX2 is None or mm >= MIN_DESDE_PRED_FIX2) and (MIN_HASTA_PRED_FIX2 is None or mm <= MIN_HASTA_PRED_FIX2))
                                 _balon = " ⚽" if (_hay_franja and _en_rango) else ""
-                                es_mio = (normaliza(ev.get('team','')) == norm_eq_fix2)
+                                es_mio = (str(ev.get('team','')) == norm_eq_fix2)
                                 col = "#00c800" if es_mio else "#FF6B6B"
                                 _nom_txt = ""
                                 if st.session_state.get("ver_goleadores_fix2","OFF") != "OFF":
@@ -3174,12 +3172,12 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                     mins_txt = ""
                             # REMONTADA FIX2 - primer gol del partido, equipo ya es el que marca (tambien Own Goal)
                             _rem_txt = ""
-                            _sel_n = normaliza(nombre_eq_fix2)
-                            _hn_n = normaliza(str(rr.get('HomeTeam','')))
-                            _an_n = normaliza(str(rr.get('AwayTeam','')))
+                            _sel_n = norm_eq_fix2
+                            _hn_n = str(rr.get('HomeTeam',''))
+                            _an_n = str(rr.get('AwayTeam',''))
                             for _e0 in sorted(eventos_fix2.get(fid_r, []), key=lambda x: x.get('m',0)):
                                 if 'Missed' in _e0.get('tipo',''): continue
-                                _benef0 = normaliza(_e0.get('team',''))
+                                _benef0 = str(_e0.get('team',''))
                                 _enc0 = _an_n if _benef0 == _hn_n else _hn_n
                                 _gf0, _ga0 = (hg, ag) if _sel_n == _hn_n else (ag, hg)
                                 if _enc0 == _sel_n:
@@ -3229,7 +3227,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                         else:
                             try:
                                 _r_hueco = df_team_base_total_fix2[df_team_base_total_fix2['J_EQ']==jn].iloc[0]
-                                _es_loc_hueco = normaliza(str(_r_hueco.get('HomeTeam',''))) == norm_eq_fix2
+                                _es_loc_hueco = str(_r_hueco.get('HomeTeam','')) == norm_eq_fix2
                                 _txt_hueco = f"<div style='margin:0;padding:1px 6px;line-height:1.1;background:#000;border:none;border-radius:6px;opacity:0.45'><span style='color:#888;font-weight:900;font-size:8px'>J{jn}</span> <span style='color:#888'>_</span></div>"
                                 if _es_loc_hueco:
                                     lista_loc_plain.append(_txt_hueco)
@@ -3245,10 +3243,9 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                     r_base = _df_b.iloc[0] if not _df_b.empty else df_team_base_total_fix2[df_team_base_total_fix2['Jornada']==jn].iloc[0]
                                 else:
                                     r_base = df_team_base_total_fix2[df_team_base_total_fix2['Jornada']==jn].iloc[0]
-                                es_loc_base = normaliza(str(r_base.get('HomeTeam',''))) == norm_eq_fix2
+                                es_loc_base = str(r_base.get('HomeTeam','')) == norm_eq_fix2
                                 _h0 = str(r_base.get('HomeTeam','')).strip()
                                 _a0 = str(r_base.get('AwayTeam','')).strip()
-                                _lg0 = normaliza(r_base.get('League',''))
                                 _j0_antes = int(jn) - 1
                                 try:
                                     _hg = int(float(r_base.get('FTHG',0) or 0)); _ag = int(float(r_base.get('FTAG',0) or 0))
@@ -3261,8 +3258,8 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                         _c1=0; _c2=0
                                         for _ev in eventos_fix2.get(_fid_tmp, []):
                                             if _ev.get('m',999) <=45 and 'Missed' not in _ev.get('tipo',''):
-                                                _t = normaliza(_ev.get('team',''))
-                                                if _t == normaliza(_h0):
+                                                _t = str(_ev.get('team',''))
+                                                if _t == _h0:
                                                     _c1+=1
                                                 else:
                                                     _c2+=1
@@ -3337,7 +3334,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                 if pd.isna(v): return None
                                 return int(float(v))
                             except: return None
-                        if normaliza(_r0_self.get('HomeTeam','')) == norm_eq_fix2:
+                        if str(_r0_self.get('HomeTeam','')) == norm_eq_fix2:
                             _pos_self = _cn3(_r0_self.get('HomeClasPos'))
                         else:
                             _pos_self = _cn3(_r0_self.get('AwayClasPos'))
