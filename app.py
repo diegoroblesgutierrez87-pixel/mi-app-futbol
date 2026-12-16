@@ -5356,7 +5356,12 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     except:
                         return 0.0
                 def _txt_mural(_d, _k, _kp):
-                    return f"{_d.get(_k, '-')} ({_d.get(_kp, '-')}%)"
+                    try:
+                        _p = float(_d.get(_kp, 0) or 0)
+                    except:
+                        _p = 0.0
+                    _f = "🔥 " if _p > 50 else ""
+                    return f"{_f}{_d.get(_k, '-')} ({_d.get(_kp, '-')}%)"
                 def _linea_mural(_d, _etiqueta, _kT, _kTp, _kL, _kLp, _kV, _kVp):
                     return f"{_etiqueta}: Total {_txt_mural(_d, _kT, _kTp)} | Local {_txt_mural(_d, _kL, _kLp)} | Visitante {_txt_mural(_d, _kV, _kVp)}"
                 def _bloque_mural(_nombre, _d):
@@ -5372,9 +5377,16 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _lineas.append(_linea_mural(_d, "Over 3,5", "Over35_Total", "Over35_Total_%", "Over35_Local", "Over35_Local_%", "Over35_Visitante", "Over35_Visitante_%"))
                     _lineas.append(_linea_mural(_d, "Goles 2ª parte 2+", "Over15_2P_Total", "Over15_2P_Total_%", "Over15_2P_Local", "Over15_2P_Local_%", "Over15_2P_Visitante", "Over15_2P_Visitante_%"))
                     _lineas.append(_linea_mural(_d, "HT 0-0 -> Over 1,5 2ª", "HT00_Over15_2P_Total", "HT00_Over15_2P_Total_%", "HT00_Over15_2P_Local", "HT00_Over15_2P_Local_%", "HT00_Over15_2P_Visitante", "HT00_Over15_2P_Visitante_%"))
-                    _lineas.append(f"Goles 80+ GANANDO: Total {_d.get('G80_Gana_Total_ConGolFavor','-')}/{_d.get('G80_Gana_Total_Partidos','-')} ({_d.get('G80_Gana_Total_ConGolFavor_%','-')}%) | Local {_d.get('G80_Gana_Local_ConGolFavor','-')}/{_d.get('G80_Gana_Local_Partidos','-')} ({_d.get('G80_Gana_Local_ConGolFavor_%','-')}%) | Visitante {_d.get('G80_Gana_Visitante_ConGolFavor','-')}/{_d.get('G80_Gana_Visitante_Partidos','-')} ({_d.get('G80_Gana_Visitante_ConGolFavor_%','-')}%)")
-                    _lineas.append(f"Goles 80+ EMPATANDO: Total {_d.get('G80_Empata_Total_ConGolFavor','-')}/{_d.get('G80_Empata_Total_Partidos','-')} ({_d.get('G80_Empata_Total_ConGolFavor_%','-')}%) | Local {_d.get('G80_Empata_Local_ConGolFavor','-')}/{_d.get('G80_Empata_Local_Partidos','-')} ({_d.get('G80_Empata_Local_ConGolFavor_%','-')}%) | Visitante {_d.get('G80_Empata_Visitante_ConGolFavor','-')}/{_d.get('G80_Empata_Visitante_Partidos','-')} ({_d.get('G80_Empata_Visitante_ConGolFavor_%','-')}%)")
-                    _lineas.append(f"Goles 80+ PERDIENDO: Total {_d.get('G80_Pierde_Total_ConGolFavor','-')}/{_d.get('G80_Pierde_Total_Partidos','-')} ({_d.get('G80_Pierde_Total_ConGolFavor_%','-')}%) | Local {_d.get('G80_Pierde_Local_ConGolFavor','-')}/{_d.get('G80_Pierde_Local_Partidos','-')} ({_d.get('G80_Pierde_Local_ConGolFavor_%','-')}%) | Visitante {_d.get('G80_Pierde_Visitante_ConGolFavor','-')}/{_d.get('G80_Pierde_Visitante_Partidos','-')} ({_d.get('G80_Pierde_Visitante_ConGolFavor_%','-')}%)")
+                    def _g80_txt(_d, _kc, _kp, _kpp):
+                        try:
+                            _p = float(_d.get(_kpp, 0) or 0)
+                        except:
+                            _p = 0.0
+                        _f = "🔥 " if _p > 50 else ""
+                        return f"{_f}{_d.get(_kc, '-')}/{_d.get(_kp, '-')} ({_d.get(_kpp, '-')}%)"
+                    _lineas.append(f"Goles 80+ GANANDO: Total {_g80_txt(_d, 'G80_Gana_Total_ConGolFavor', 'G80_Gana_Total_Partidos', 'G80_Gana_Total_ConGolFavor_%')} | Local {_g80_txt(_d, 'G80_Gana_Local_ConGolFavor', 'G80_Gana_Local_Partidos', 'G80_Gana_Local_ConGolFavor_%')} | Visitante {_g80_txt(_d, 'G80_Gana_Visitante_ConGolFavor', 'G80_Gana_Visitante_Partidos', 'G80_Gana_Visitante_ConGolFavor_%')}")
+                    _lineas.append(f"Goles 80+ EMPATANDO: Total {_g80_txt(_d, 'G80_Empata_Total_ConGolFavor', 'G80_Empata_Total_Partidos', 'G80_Empata_Total_ConGolFavor_%')} | Local {_g80_txt(_d, 'G80_Empata_Local_ConGolFavor', 'G80_Empata_Local_Partidos', 'G80_Empata_Local_ConGolFavor_%')} | Visitante {_g80_txt(_d, 'G80_Empata_Visitante_ConGolFavor', 'G80_Empata_Visitante_Partidos', 'G80_Empata_Visitante_ConGolFavor_%')}")
+                    _lineas.append(f"Goles 80+ PERDIENDO: Total {_g80_txt(_d, 'G80_Pierde_Total_ConGolFavor', 'G80_Pierde_Total_Partidos', 'G80_Pierde_Total_ConGolFavor_%')} | Local {_g80_txt(_d, 'G80_Pierde_Local_ConGolFavor', 'G80_Pierde_Local_Partidos', 'G80_Pierde_Local_ConGolFavor_%')} | Visitante {_g80_txt(_d, 'G80_Pierde_Visitante_ConGolFavor', 'G80_Pierde_Visitante_Partidos', 'G80_Pierde_Visitante_ConGolFavor_%')}")
                     return "<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:1px solid #333;border-radius:8px;padding:8px;margin:10px 0;line-height:1.6'><b>MURAL " + _nombre + "</b><br>" + "<br>".join(_lineas) + "</div>"
                 st.markdown(_bloque_mural(eqA_cruce, _mA), unsafe_allow_html=True)
                 st.markdown(_bloque_mural(eqB_cruce, _mB), unsafe_allow_html=True)
