@@ -5593,6 +5593,140 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
 # ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
 # ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
 # ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
+
+# ================= FUTUROS CRUCE =================
+with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
+    import pathlib
+    from datetime import date, timedelta
+
+    @st.cache_data(show_spinner=False)
+    def cargar_futuros_cruce():
+        def _find(name):
+            for b in [pathlib.Path(name), pathlib.Path(__file__).parent.resolve() / name, pathlib.Path("/mnt/data") / name]:
+                if b.exists():
+                    return b
+            return None
+        # Base historica: solo columnas necesarias
+        df = pd.DataFrame()
+        p = _find("base_partidos.parquet")
+        if p:
+            try: df = pd.read_parquet(p)
+            except: df = pd.DataFrame()
+        if df.empty:
+            p = _find("base_partidos.csv")
+            if p:
+                try: df = pd.read_csv(p, on_bad_lines="skip")
+                except: df = pd.DataFrame()
+        # Futuros
+        fut = pd.DataFrame()
+        p = _find("partidos_futuros.parquet")
+        if p:
+            try: fut = pd.read_parquet(p)
+            except: fut = pd.DataFrame()
+        if fut.empty:
+            p = _find("partidos_futuros.csv")
+            if p:
+                try: fut = pd.read_csv(p, on_bad_lines="skip")
+                except: fut = pd.DataFrame()
+        if df.empty or fut.empty:
+            return {}, fut
+        for c in ["FTHG", "FTAG", "HTHG", "HTAG"]:
+            df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0)
+        df["TOT"] = df["FTHG"] + df["FTAG"]
+        df["TOT_HT"] = df["HTHG"] + df["HTAG"]
+        df["TOT_2P"] = df["TOT"] - df["TOT_HT"]
+        # Metricas del bloque verde COINCIDENCIAS CRUCE
+        metricas = {
+            "BTTS SI": (df["FTHG"] > 0) & (df["FTAG"] > 0),
+            "HT 0,5": df["TOT_HT"] > 0.5,
+            "Over 1,5": df["TOT"] > 1.5,
+            "Over 2,5": df["TOT"] > 2.5,
+            "Over 2,5 + BTTS SI": (df["TOT"] > 2.5) & (df["FTHG"] > 0) & (df["FTAG"] > 0),
+            "HT 0,5 + Over 2,5": (df["TOT_HT"] > 0.5) & (df["TOT"] > 2.5),
+            "Over 3,5": df["TOT"] > 3.5,
+            "Goles 2ª parte 2+": df["TOT_2P"] >= 2,
+        }
+        # Una sola pasada: stats[equipo][L/V][metrica] = (cumple, jugados, %)
+        stats = {}
+        home = df["HomeTeam"].astype(str).str.upper().str.strip().tolist()
+        away = df["AwayTeam"].astype(str).str.upper().str.strip().tolist()
+        cols = {k: v.astype(int).tolist() for k, v in metricas.items()}
+        for i in range(len(df)):
+            for equipo, cond in [(home[i], "L"), (away[i], "V")]:
+                s = stats.setdefault(equipo, {"L": {}, "V": {}})[cond]
+                s["_n"] = s.get("_n", 0) + 1
+                for k in cols:
+                    s[k] = s.get(k, 0) + cols[k][i]
+        for equipo in stats:
+            for cond in ("L", "V"):
+                s = stats[equipo][cond]
+                n = s.get("_n", 0)
+                for k in list(metricas):
+                    cumple = s.get(k, 0)
+                    s[k] = (cumple, n, round(cumple / n * 100, 1) if n else 0.0)
+        fut["Date"] = pd.to_datetime(fut["Date"], errors="coerce")
+        return stats, fut.dropna(subset=["Date"])
+
+    _stats_fut, _fut = cargar_futuros_cruce()
+    if _fut.empty or not _stats_fut:
+        st.caption("Sin partidos_futuros.csv o sin base de partidos")
+    else:
+        _hoy = date.today()
+        _c1, _c2, _c3, _c4 = st.columns(4)
+        with _c1:
+            _desde = st.date_input("DESDE", _hoy, key="fut_desde")
+        with _c2:
+            _hasta = st.date_input("HASTA", _hoy + timedelta(days=7), key="fut_hasta")
+        with _c3:
+            _umbral = st.selectbox("UMBRAL % (los 2 >)", [50, 55, 60, 65, 70, 75], key="fut_umbral")
+        with _c4:
+            _min_coin = st.selectbox("MIN COINCIDENCIAS", [1, 2, 3, 4, 5, 6], index=2, key="fut_min_coin")
+        _sel = _fut[(_fut["Date"].dt.date >= _desde) & (_fut["Date"].dt.date <= _hasta)]
+        _alias = {"AUSTRIA VIENNA AM": "AUSTRIA VIENNA", "WIDZEW ODZ": "WIDZEW LODZ"}
+        _salida = []
+        for _, r in _sel.iterrows():
+            _a_nom = str(r["HomeTeam"]).upper().strip()
+            _b_nom = str(r["AwayTeam"]).upper().strip()
+            _a = _stats_fut.get(_alias.get(_a_nom, _a_nom), {}).get("L", {})
+            _b = _stats_fut.get(_alias.get(_b_nom, _b_nom), {}).get("V", {})
+            if not _a or not _b:
+                continue
+            _coins = []
+            for _k in ["BTTS SI", "HT 0,5", "Over 1,5", "Over 2,5", "Over 2,5 + BTTS SI",
+                       "HT 0,5 + Over 2,5", "Over 3,5", "Goles 2ª parte 2+"]:
+                _pa, _pb = _a[_k][2], _b[_k][2]
+                if _pa > _umbral and _pb > _umbral:
+                    _coins.append((_k, _pa, _pb))
+            if len(_coins) >= _min_coin:
+                _fuerza = min(min(_pa, _pb) for _, _pa, _pb in _coins)
+                _salida.append((len(_coins), _fuerza, r, _coins))
+        # Dividido por ligas. Dentro de cada liga: de mayor % a menor %.
+        # El % que ordena es el menor de los dos (A Local y B Visitante):
+        # manda el mas flojo de la coincidencia, no la media.
+        _por_liga = {}
+        for _item in _salida:
+            _por_liga.setdefault(str(_item[2]["League"]), []).append(_item)
+        st.caption(f"{len(_sel)} partidos futuros entre {_desde} y {_hasta} | "
+                   f"{len(_salida)} cumplen {_min_coin}+ coincidencias > {_umbral}% | "
+                   f"{len(_por_liga)} ligas")
+        for _liga in sorted(_por_liga):
+            _items = sorted(_por_liga[_liga],
+                            key=lambda x: (-x[1], -x[0], str(x[2]["Date"])))
+            st.markdown(f"<div style='font-family:monospace;font-size:13px;font-weight:900;"
+                        f"background:#0A2342;color:#fff;padding:6px 8px;border-radius:6px;"
+                        f"margin:14px 0 4px 0'>{_liga} ({len(_items)})</div>",
+                        unsafe_allow_html=True)
+            for _n_coin, _fuerza, r, _coins in _items:
+                _lineas = [f"🔥 {_k}: {r['HomeTeam']} Local {_pa:.1f}% + {r['AwayTeam']} Visitante {_pb:.1f}%"
+                           for _k, _pa, _pb in _coins]
+                st.markdown(
+                    "<div style='font-family:monospace;font-size:11px;background:#00c853;color:#000;"
+                    "border:1px solid #000;border-radius:8px;padding:8px;margin:6px 0;line-height:1.7'>"
+                    f"<b>{str(r['Date'])[:10]} {r.get('Hora','')} | {r.get('jornada','')} | {_fuerza:.1f}%</b><br>"
+                    f"<b>{r['HomeTeam']} vs {r['AwayTeam']}</b> - {_n_coin} coincidencias<br>"
+                    + "<br>".join(_lineas) + "</div>", unsafe_allow_html=True)
+# ================= FIN FUTUROS CRUCE =================
+
 # ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
 # ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
 # ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
