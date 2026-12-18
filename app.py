@@ -5706,9 +5706,12 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
         st.caption(f"{len(_sel)} partidos futuros entre {_desde} y {_hasta} | "
                    f"{len(_salida)} cumplen {_min_coin}+ coincidencias > {_umbral}% | "
                    f"{len(_por_liga)} ligas")
+        _copia_fut = [f"futuros cruce {_desde} a {_hasta} | {_min_coin}+ coincidencias > {_umbral}% | {len(_salida)} partidos"]
         for _liga in sorted(_por_liga):
             _items = sorted(_por_liga[_liga],
                             key=lambda x: (-x[1], -x[0], str(x[2]["Date"])))
+            _copia_fut.append("")
+            _copia_fut.append(f"{_liga} ({len(_items)})")
             st.markdown(f"<div style='font-family:monospace;font-size:13px;font-weight:900;"
                         f"background:#0A2342;color:#fff;padding:6px 8px;border-radius:6px;"
                         f"margin:14px 0 4px 0'>{_liga} ({len(_items)})</div>",
@@ -5716,12 +5719,27 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
             for _n_coin, _fuerza, r, _coins in _items:
                 _lineas = [f"🔥 {_k}: {r['HomeTeam']} Local {_pa:.1f}% + {r['AwayTeam']} Visitante {_pb:.1f}%"
                            for _k, _pa, _pb in _coins]
+                _copia_fut.append(f"{str(r['Date'])[:10]} {r.get('Hora','')} | {r.get('jornada','')} | {_fuerza:.1f}%")
+                _copia_fut.append(f"{r['HomeTeam']} vs {r['AwayTeam']} - {_n_coin} coincidencias")
+                _copia_fut.extend(_lineas)
+                _copia_fut.append("")
                 st.markdown(
                     "<div style='font-family:monospace;font-size:11px;background:#e3efe0;color:#1a2b1a;"
                     "border:1px solid #9db89a;border-radius:8px;padding:8px;margin:6px 0;line-height:1.7'>"
                     f"<b>{str(r['Date'])[:10]} {r.get('Hora','')} | {r.get('jornada','')} | {_fuerza:.1f}%</b><br>"
                     f"<b>{r['HomeTeam']} vs {r['AwayTeam']}</b> - {_n_coin} coincidencias<br>"
                     + "<br>".join(_lineas) + "</div>", unsafe_allow_html=True)
+        import html as _html_fut
+        import streamlit.components.v1 as _comp_fut
+        _txt_fut = _html_fut.escape("\n".join(_copia_fut))
+        _comp_fut.html(f"""
+        <textarea id="txt_fut_cruce" style="position:absolute;left:-9999px;top:-9999px;">{_txt_fut}</textarea>
+        <button onclick="navigator.clipboard.writeText(document.getElementById('txt_fut_cruce').value).then(()=>{{let b=document.getElementById('btn_fut_cruce'); b.innerText='✓ COPIADO'; b.style.background='#0f8105'; setTimeout(()=>{{b.innerText=' COPIAR COINCIDENCIAS FUTUROS'; b.style.background='#0A2342'}},1200)}})"
+        id="btn_fut_cruce"
+        style="width:100%;background:#0A2342;color:white;border:none;border-radius:6px;padding:12px;font-weight:900;cursor:pointer;">
+         COPIAR COINCIDENCIAS FUTUROS ({len(_salida)} partidos)
+        </button>
+        """, height=55, scrolling=False)
 # ================= FIN FUTUROS CRUCE =================
 
 # ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
