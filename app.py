@@ -3188,16 +3188,13 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                     elif _gf0 < _ga0: _rem_txt = "<span style='background:#ff0000;color:#000;padding:0 4px;border-radius:3px;font-size:9px;font-weight:900'>LE REMONTAN-PIERDE</span>"
                                 break
                             # res_txt ya es el FINAL coloreado, siempre se muestra
-                            if _rem_txt:
-                                badge = _rem_txt
-                                _rem_line = ""
-                            else:
-                                _rem_line = ""
+                            # G/E/P primero, mensaje de remontada despues del HT
+                            _rem_line = (" " + _rem_txt) if _rem_txt else ""
                             _col_h_lin = "#fff" if es_loc else "#888"
                             _col_a_lin = "#888" if es_loc else "#fff"
                             _ph_lin = locals().get("pos_self_html", "")
                             _pa_lin = locals().get("pos_opp_html", "")
-                            inner = f"{_rem_line}<span style='font-size:11px;font-weight:900'>{res_txt} {_ht_txt}</span><br><span style='font-size:11px'>{_ph_lin if es_loc else _pa_lin}<span style='color:{_col_h_lin};font-weight:900'>{self_team if es_loc else opp_team}</span></span><br><span style='font-size:11px'>{_pa_lin if es_loc else _ph_lin}<span style='color:{_col_a_lin};font-weight:900'>{opp_team if es_loc else self_team}</span></span><br><span style='display:inline-block;margin:2px 0 0 18px;font-size:11px;font-weight:900'>{mins_txt}</span>"
+                            inner = f"<span style='font-size:11px;font-weight:900'>{res_txt} {_ht_txt}{_rem_line}</span><br><span style='font-size:11px'>{_ph_lin if es_loc else _pa_lin}<span style='color:{_col_h_lin};font-weight:900'>{self_team if es_loc else opp_team}</span></span><br><span style='font-size:11px'>{_pa_lin if es_loc else _ph_lin}<span style='color:{_col_a_lin};font-weight:900'>{opp_team if es_loc else self_team}</span></span><br><span style='display:inline-block;margin:2px 0 0 18px;font-size:11px;font-weight:900'>{mins_txt}</span>"
                             filt_por_j[jn] = (inner, es_loc, badge)
                             continue
                             
