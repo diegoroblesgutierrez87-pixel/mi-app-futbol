@@ -5720,8 +5720,8 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 _lineas = [f"🔥 {_k}: {r['HomeTeam']} Local {_pa:.1f}% + {r['AwayTeam']} Visitante {_pb:.1f}%"
                            for _k, _pa, _pb in _coins]
                 st.markdown(
-                    "<div style='font-family:monospace;font-size:11px;background:#00c853;color:#000;"
-                    "border:1px solid #000;border-radius:8px;padding:8px;margin:6px 0;line-height:1.7'>"
+                    "<div style='font-family:monospace;font-size:11px;background:#e3efe0;color:#1a2b1a;"
+                    "border:1px solid #9db89a;border-radius:8px;padding:8px;margin:6px 0;line-height:1.7'>"
                     f"<b>{str(r['Date'])[:10]} {r.get('Hora','')} | {r.get('jornada','')} | {_fuerza:.1f}%</b><br>"
                     f"<b>{r['HomeTeam']} vs {r['AwayTeam']}</b> - {_n_coin} coincidencias<br>"
                     + "<br>".join(_lineas) + "</div>", unsafe_allow_html=True)
