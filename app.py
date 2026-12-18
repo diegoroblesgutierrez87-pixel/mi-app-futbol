@@ -5723,12 +5723,15 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
             for _n_coin, _fuerza, r, _coins in _items:
                 def _corn_txt(_nom):
                     _s = _stats_fut.get(_alias.get(str(_nom).upper().strip(), str(_nom).upper().strip()), {})
-                    _lp = _s.get("L", {}).get("_corn_pro", 0); _lt = _s.get("L", {}).get("_corn_tot", 0)
-                    _vp = _s.get("V", {}).get("_corn_pro", 0); _vt = _s.get("V", {}).get("_corn_tot", 0)
-                    _tot = round((_lp + _vp) / (_lt + _vt) * 100, 1) if (_lt + _vt) else 0.0
-                    _loc = round(_lp / _lt * 100, 1) if _lt else 0.0
-                    _vis = round(_vp / _vt * 100, 1) if _vt else 0.0
-                    return f"🚩 CORNERS {_nom}: Total {_tot:.1f}% | Local {_loc:.1f}% | Visitante {_vis:.1f}%"
+                    _lp = _s.get("L", {}).get("_corn_pro", 0); _lt = _s.get("L", {}).get("_corn_tot", 0); _ln = _s.get("L", {}).get("_n", 0)
+                    _vp = _s.get("V", {}).get("_corn_pro", 0); _vt = _s.get("V", {}).get("_corn_tot", 0); _vn = _s.get("V", {}).get("_n", 0)
+                    _tf = (_lp + _vp) / (_ln + _vn) if (_ln + _vn) else 0.0
+                    _tc = ((_lt - _lp) + (_vt - _vp)) / (_ln + _vn) if (_ln + _vn) else 0.0
+                    _lf = _lp / _ln if _ln else 0.0
+                    _lc = (_lt - _lp) / _ln if _ln else 0.0
+                    _vf = _vp / _vn if _vn else 0.0
+                    _vc = (_vt - _vp) / _vn if _vn else 0.0
+                    return f"🚩 CORNERS {_nom}: Total {_tf:.1f} a favor / {_tc:.1f} en contra | Local {_lf:.1f} / {_lc:.1f} | Visitante {_vf:.1f} / {_vc:.1f}"
                 _lineas = [_corn_txt(r['HomeTeam']), _corn_txt(r['AwayTeam'])] + [f"🔥 {_k}: {r['HomeTeam']} Local {_pa:.1f}% + {r['AwayTeam']} Visitante {_pb:.1f}%"
                            for _k, _pa, _pb in _coins]
                 _copia_fut.append(f"{str(r['Date'])[:10]} {r.get('Hora','')} | {r.get('jornada','')} | {_fuerza:.1f}%")
