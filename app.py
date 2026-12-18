@@ -5627,7 +5627,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 except: fut = pd.DataFrame()
         if df.empty or fut.empty:
             return {}, fut
-        for c in ["FTHG", "FTAG", "HTHG", "HTAG"]:
+        for c in ["FTHG", "FTAG", "HTHG", "HTAG", "HC", "AC"]:
             df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0)
         df["TOT"] = df["FTHG"] + df["FTAG"]
         df["TOT_HT"] = df["HTHG"] + df["HTAG"]
@@ -5648,10 +5648,14 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
         home = df["HomeTeam"].astype(str).str.upper().str.strip().tolist()
         away = df["AwayTeam"].astype(str).str.upper().str.strip().tolist()
         cols = {k: v.astype(int).tolist() for k, v in metricas.items()}
+        _hc = df["HC"].tolist()
+        _ac = df["AC"].tolist()
         for i in range(len(df)):
-            for equipo, cond in [(home[i], "L"), (away[i], "V")]:
+            for equipo, cond, _pro in [(home[i], "L", _hc[i]), (away[i], "V", _ac[i])]:
                 s = stats.setdefault(equipo, {"L": {}, "V": {}})[cond]
                 s["_n"] = s.get("_n", 0) + 1
+                s["_corn_pro"] = s.get("_corn_pro", 0) + _pro
+                s["_corn_tot"] = s.get("_corn_tot", 0) + _hc[i] + _ac[i]
                 for k in cols:
                     s[k] = s.get(k, 0) + cols[k][i]
         for equipo in stats:
@@ -5717,7 +5721,15 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                         f"margin:14px 0 4px 0'>{_liga} ({len(_items)})</div>",
                         unsafe_allow_html=True)
             for _n_coin, _fuerza, r, _coins in _items:
-                _lineas = [f"🔥 {_k}: {r['HomeTeam']} Local {_pa:.1f}% + {r['AwayTeam']} Visitante {_pb:.1f}%"
+                def _corn_txt(_nom):
+                    _s = _stats_fut.get(_alias.get(str(_nom).upper().strip(), str(_nom).upper().strip()), {})
+                    _lp = _s.get("L", {}).get("_corn_pro", 0); _lt = _s.get("L", {}).get("_corn_tot", 0)
+                    _vp = _s.get("V", {}).get("_corn_pro", 0); _vt = _s.get("V", {}).get("_corn_tot", 0)
+                    _tot = round((_lp + _vp) / (_lt + _vt) * 100, 1) if (_lt + _vt) else 0.0
+                    _loc = round(_lp / _lt * 100, 1) if _lt else 0.0
+                    _vis = round(_vp / _vt * 100, 1) if _vt else 0.0
+                    return f"🚩 CORNERS {_nom}: Total {_tot:.1f}% | Local {_loc:.1f}% | Visitante {_vis:.1f}%"
+                _lineas = [_corn_txt(r['HomeTeam']), _corn_txt(r['AwayTeam'])] + [f"🔥 {_k}: {r['HomeTeam']} Local {_pa:.1f}% + {r['AwayTeam']} Visitante {_pb:.1f}%"
                            for _k, _pa, _pb in _coins]
                 _copia_fut.append(f"{str(r['Date'])[:10]} {r.get('Hora','')} | {r.get('jornada','')} | {_fuerza:.1f}%")
                 _copia_fut.append(f"{r['HomeTeam']} vs {r['AwayTeam']} - {_n_coin} coincidencias")
