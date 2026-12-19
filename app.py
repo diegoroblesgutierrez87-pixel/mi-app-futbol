@@ -5890,7 +5890,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     _lc = (_lt - _lp) / _ln if _ln else 0.0
                     _vf = _vp / _vn if _vn else 0.0
                     _vc = (_vt - _vp) / _vn if _vn else 0.0
-                    return f"🚩 CORNERS {_nom}: Total {_tf:.1f} a favor / {_tc:.1f} en contra | Local {_lf:.1f} / {_lc:.1f} | Visitante {_vf:.1f} / {_vc:.1f}"
+                    return f"🚩 CORNERS {_nom}: Total (a.f.) {_tf:.1f} / (cntr) {_tc:.1f} | Local (a.f.) {_lf:.1f} / (cntr) {_lc:.1f} | Visitante (a.f.) {_vf:.1f} / (cntr) {_vc:.1f}"
                 _lineas = [_corn_txt(r['HomeTeam']), _corn_txt(r['AwayTeam'])] + [f"🔥 {_k}: {r['HomeTeam']} Local {_pa:.1f}% + {r['AwayTeam']} Visitante {_pb:.1f}%"
                            for _k, _pa, _pb in _coins]
                 _copia_fut.append(f"{str(r['Date'])[:10]} {r.get('Hora','')} | {r.get('jornada','')} | {_fuerza:.1f}%")
