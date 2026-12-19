@@ -5890,9 +5890,15 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     _lc = (_lt - _lp) / _ln if _ln else 0.0
                     _vf = _vp / _vn if _vn else 0.0
                     _vc = (_vt - _vp) / _vn if _vn else 0.0
-                    return f"🚩 CORNERS {_nom}: Total (a.f.) {_tf:.1f} / (cntr) {_tc:.1f} | Local (a.f.) {_lf:.1f} / (cntr) {_lc:.1f} | Visitante (a.f.) {_vf:.1f} / (cntr) {_vc:.1f}"
-                _lineas = [_corn_txt(r['HomeTeam']), _corn_txt(r['AwayTeam'])] + [f"🔥 {_k}: {r['HomeTeam']} Local {_pa:.1f}% + {r['AwayTeam']} Visitante {_pb:.1f}%"
-                           for _k, _pa, _pb in _coins]
+                    return [f"🚩 CORNERS {_nom}:",
+                            f"↳ Total (a.f.) {_tf:.1f} / (cntr) {_tc:.1f}",
+                            f"↳ Local (a.f.) {_lf:.1f} / (cntr) {_lc:.1f}",
+                            f"↳ Visitante (a.f.) {_vf:.1f} / (cntr) {_vc:.1f}"]
+                _lineas = _corn_txt(r['HomeTeam']) + _corn_txt(r['AwayTeam'])
+                for _k, _pa, _pb in _coins:
+                    _lineas.append(f"🔥 {_k}:")
+                    _lineas.append(f"↳ {r['HomeTeam']} Local {_pa:.1f}%")
+                    _lineas.append(f"↳ {r['AwayTeam']} Visitante {_pb:.1f}%")
                 _copia_fut.append(f"{str(r['Date'])[:10]} {r.get('Hora','')} | {r.get('jornada','')} | {_fuerza:.1f}%")
                 _copia_fut.append(f"{r['HomeTeam']} vs {r['AwayTeam']} - {_n_coin} coincidencias")
                 _copia_fut.extend(_lineas)
