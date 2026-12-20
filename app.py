@@ -5133,7 +5133,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _p_marca_live = (_tasa_live(_rA_live, _kA_live) + _tasa_live(_rB_live, _kB_live)) / 2
                     _partes_live = [(0.30, _p_eq_live), (0.20, _p_marca_live)] + ([(0.50, _p_hist_live)] if _p_hist_live is not None else [])
                     _p_live = sum(_w * _p for _w, _p in _partes_live) / sum(_w for _w, _p in _partes_live)
-                    _verd_live, _col_live = ("✅ SÍ cae otro", "#00c853") if _p_live >= 0.55 else ("🟡 POSIBLE", "#ffd600") if _p_live >= 0.40 else ("🟠 FLOJO", "#ff9100") if _p_live >= 0.28 else ("❌ NO cae", "#ff2a2a")
+                    _verd_live, _col_live = ("🔥 CAE CASI SEGURO", "#00e676") if _p_live >= 0.75 else ("🟢 MUY PROBABLE", "#00c853") if _p_live >= 0.65 else ("🟢 PINTA A QUE CAE", "#69f0ae") if _p_live >= 0.55 else ("🟡 50/50 ARRIESGADO", "#ffd600") if _p_live >= 0.45 else ("🟡 OJO, PUEDE CAER", "#ffea00") if _p_live >= 0.35 else ("🟠 DIFÍCIL", "#ff9100") if _p_live >= 0.25 else ("🔴 MUY DIFÍCIL", "#ff5252") if _p_live >= 0.15 else ("⛔ NO METER", "#ff2a2a")
                     _hist_txt_live = f"Hist {_p_hist_live*100:.0f}% (n={_n_hist_live}) | " if _p_hist_live is not None else ""
                     st.markdown(f"<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:2px solid {_col_live};border-radius:8px;padding:8px;margin:6px 0;line-height:1.6'><b style='font-size:15px;color:{_col_live}'>⚽ 2º GOL HT: {_p_live*100:.0f}% {_verd_live}</b><br>{_hist_txt_live}Equipos gf/gc {_p_eq_live*100:.0f}% | Marca/encaja {_p_marca_live*100:.0f}% | Exp HT {_exp_live:.2f}</div>", unsafe_allow_html=True)
                 # --- TABLA COMPARATIVA ---
