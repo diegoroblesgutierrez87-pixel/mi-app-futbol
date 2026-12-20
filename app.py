@@ -5462,7 +5462,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     if _pa >= 25 and _pb >= 25:
                         _coins.append(f"🔥 FRANJA {_fr} {eqB_cruce} marca Visitante {_pb:.1f}% + {eqA_cruce} encaja Local {_pa:.1f}%")
                 if _coins:
-                    _hueco_coins.markdown("<div style='font-family:monospace;font-size:11px;background:#00c853;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.7'><b>COINCIDENCIAS CRUCE - A Local + B Visitante (los 2 > 50%)</b><br>" + "<br>".join(_coins) + "</div>", unsafe_allow_html=True)
+                    _hueco_coins.markdown("<div style='font-family:monospace;font-size:11px;background:#e3efe0;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.7'><b>COINCIDENCIAS CRUCE - A Local + B Visitante (los 2 > 50%)</b><br>" + "<br>".join(_coins) + "</div>", unsafe_allow_html=True)
                 else:
                     _hueco_coins.markdown("<div style='font-family:monospace;font-size:11px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0'>COINCIDENCIAS CRUCE: ninguna con los 2 > 50% en A Local + B Visitante</div>", unsafe_allow_html=True)
                 VERDE_F2 = "background:#00c853;color:#000;font-weight:900;padding:1px 6px;border-radius:4px"
