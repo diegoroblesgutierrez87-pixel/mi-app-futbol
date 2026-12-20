@@ -5047,6 +5047,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 st.info(f"Sin historial: A={sA is None} B={sB is None} en {liga_cruce_sel} / {cond_cruce}")
             else:
                 _hueco_coins = st.empty()
+                _hueco_liga = st.container()
                 # --- CRUCE COMBINADO: A en casa + B fuera (el escenario real del partido) ---
                 # Si cond = Todos, el cruce usa A Local + B Visitante. Si cond = Local/Visitante, usa esa condicion para ambos.
                 if cond_cruce == "Todos":
@@ -5580,7 +5581,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         _lu25 = _tot_liga - _lo25
                         def _pct_l2(_c):
                             return f"{(_c/_tot_liga*100 if _tot_liga else 0):.1f}%"
-                        st.markdown(f"<div style='font-family:monospace;font-size:12px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.9'><b>LIGA: {_liga_nom}</b> -<br>BTTS SI {_lb}/{_tot_liga} ({_pct_l2(_lb)}) - {_lb/_nj_liga:.1f}/{_pj_jornada:.0f}<br>BTTS NO {_lbn}/{_tot_liga} ({_pct_l2(_lbn)}) - {_lbn/_nj_liga:.1f}/{_pj_jornada:.0f}<br>HT 0,5 {_lht05}/{_tot_liga} ({_pct_l2(_lht05)}) - {_lht05/_nj_liga:.1f}/{_pj_jornada:.0f}<br>Over 1,5 {_lo15}/{_tot_liga} ({_pct_l2(_lo15)}) - {_lo15/_nj_liga:.1f}/{_pj_jornada:.0f}<br>Over 2,5 {_lo25}/{_tot_liga} ({_pct_l2(_lo25)}) - {_lo25/_nj_liga:.1f}/{_pj_jornada:.0f}<br>Under 2,5 {_lu25}/{_tot_liga} ({_pct_l2(_lu25)}) - {_lu25/_nj_liga:.1f}/{_pj_jornada:.0f}</div>", unsafe_allow_html=True)
+                        _hueco_liga.markdown(f"<div style='font-family:monospace;font-size:12px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.9'><b>LIGA: {_liga_nom}</b> -<br>BTTS SI {_lb}/{_tot_liga} ({_pct_l2(_lb)}) - {_lb/_nj_liga:.1f}/{_pj_jornada:.0f}<br>BTTS NO {_lbn}/{_tot_liga} ({_pct_l2(_lbn)}) - {_lbn/_nj_liga:.1f}/{_pj_jornada:.0f}<br>HT 0,5 {_lht05}/{_tot_liga} ({_pct_l2(_lht05)}) - {_lht05/_nj_liga:.1f}/{_pj_jornada:.0f}<br>Over 1,5 {_lo15}/{_tot_liga} ({_pct_l2(_lo15)}) - {_lo15/_nj_liga:.1f}/{_pj_jornada:.0f}<br>Over 2,5 {_lo25}/{_tot_liga} ({_pct_l2(_lo25)}) - {_lo25/_nj_liga:.1f}/{_pj_jornada:.0f}<br>Under 2,5 {_lu25}/{_tot_liga} ({_pct_l2(_lu25)}) - {_lu25/_nj_liga:.1f}/{_pj_jornada:.0f}</div>", unsafe_allow_html=True)
                 except:
                     pass
                 st.markdown(bloque_f2(eqA_cruce, sA_f2, sB_f2),
