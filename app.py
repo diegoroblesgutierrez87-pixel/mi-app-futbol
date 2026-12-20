@@ -5120,8 +5120,10 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _dfB_live = df_lc[df_lc['AwayNorm'] == eqB_cruce.upper().strip()]
                     def _ms_live(_s):
                         return (float(_s.sum()) + 4 * 0.55) / (len(_s) + 4) if len(_s) else 0.55
-                    _exp_live = (_ms_live(_dfA_live['HTHG']) + _ms_live(_dfB_live['HTHG'])) / 2 + (_ms_live(_dfB_live['HTAG']) + _ms_live(_dfA_live['HTAG'])) / 2
-                    _p_eq_live = 1 - _math_live.exp(-(_exp_live / 45) * (max(0, 45 - int(_actual_live)) + 1))
+                    _eA = _equipos_ht.get(eqA_cruce.upper().strip(), {})
+                    _eB = _equipos_ht.get(eqB_cruce.upper().strip(), {})
+                    _exp_live = (float(_eA.get("Atq_L", 0.64)) + float(_eB.get("Def_V", 0.64))) / 2 + (float(_eB.get("Atq_V", 0.64)) + float(_eA.get("Def_L", 0.64))) / 2
+                    _p_eq_live = 1 - _math_live.exp(-_exp_live * ((46 - int(_actual_live)) / 46) ** 0.82 * 1.15)
                     _listas_live = [sorted([_e['m'] for _e in _evs if _e['m'] <= 45 and 'missed' not in str(_e.get('tipo', '')).lower()]) for _evs in ev_cruce.values()]
                     _listas_live = [_v for _v in _listas_live if _v]
                     def _hist_live(_vent):
