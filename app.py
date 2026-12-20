@@ -5102,12 +5102,18 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                 pass
                     return {}
                 _live_ht = _cargar_live_ht()
-                _equipos_ht = {}
-                try:
-                    _de = pd.read_parquet("estadisticas-equipos-ht.parquet")
-                    _equipos_ht = _de.assign(equipo_up=_de["equipo"].astype(str).str.upper().str.strip()).set_index("equipo_up").to_dict("index")
-                except:
-                    _equipos_ht = {}
+                @st.cache_data(show_spinner=false)
+                def _cargar_equipos_ht():
+                    for _b in [pathlib.path("estadisticas-equipos-ht.parquet"), pathlib.path(__file__).parent.resolve() / "estadisticas-equipos-ht.parquet"]:
+                        if _b.exists():
+                            try:
+                                _d = pd.read_parquet(_b)
+                                _d["equipo_up"] = _d["equipo"].astype(str).str.upper().str.strip()
+                                return _d.set_index("equipo_up").to_dict("index")
+                            except:
+                                pass
+                    return {}
+                _equipos_ht = _cargar_equipos_ht()
                 _cl1, _cl2, _cl3 = st.columns([1, 1, 1])
                 with _cl1:
                     _min1_live = st.number_input("⚽ Min 1er gol", 1, 45, 16, key="live_min1_ht")
