@@ -5432,7 +5432,26 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _pa = _pct_mural(_mA, _kA)
                     _pb = _pct_mural(_mB, _kB)
                     if _pa > 50 and _pb > 50:
-                        _coins.append(f"🔥 {_et}: {eqA_cruce} Local {_pa:.1f}% + {eqB_cruce} Visitante {_pb:.1f}%")
+                        def _sub_coin(_p, _d, _kp):
+                            _ku = _kp.replace("_%", "_Ult4")
+                            if _ku not in _d:
+                                return f"{_p:.1f}%"
+                            try:
+                                _un, _ud = [float(_x) for _x in str(_d[_ku]).split("/")]
+                                _ur = _un / _ud if _ud else 0
+                            except:
+                                return f"{_p:.1f}%"
+                            if (_ur == 1 and _p < 65) or (_p >= 65 and _ur <= 0.2):
+                                _col = "#ff2a2a"
+                            elif _p >= 75 or (_p > 50 and _ur < 0.6):
+                                _col = "#ffd600"
+                            elif _p > 50 and _ur >= 0.6:
+                                _col = "#00c853"
+                            else:
+                                _col = ""
+                            _t = f"{_p:.1f}% [ult4 {_d[_ku]}]"
+                            return f"<span style='text-decoration:underline;text-decoration-color:{_col};text-decoration-thickness:3px;text-underline-offset:3px'>{_t}</span>" if _col else _t
+                        _coins.append(f"🔥 {_et}: {eqA_cruce} Local {_sub_coin(_pa, _mA, _kA)} + {eqB_cruce} Visitante {_sub_coin(_pb, _mB, _kB)}")
                 for _fr in ["01-15", "16-30", "31-45+", "46-60", "61-75", "76-90+"]:
                     _pa = _pct_mural(_mA, f"{_fr}_Favor_Local_%")
                     _pb = _pct_mural(_mB, f"{_fr}_Contra_Visitante_%")
