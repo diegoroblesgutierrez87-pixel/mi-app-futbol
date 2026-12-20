@@ -5331,7 +5331,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 sB_f2 = stats_fix2_verde(df_lc, eqB_cruce)
                 # --- MURAL CRUCE: lee los 2 CSV de estadisticas ---
                 _todo_mural = {}
-                for _nombre in ["Estadisticas-Por-Equipo.csv", "Estadisticas-Por-Equipo-Goles80.csv", "Estadisticas-Franjas-Goles.parquet"]:
+                for _nombre in ["Estadisticas-Por-Equipo.parquet", "Estadisticas-Por-Equipo-Goles80.csv", "Estadisticas-Franjas-Goles.parquet"]:
                     for _base in [pathlib.Path(__file__).parent.resolve() / _nombre, pathlib.Path(_nombre), pathlib.Path("/mnt/data") / _nombre]:
                         if _base.exists():
                             try:
