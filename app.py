@@ -5358,7 +5358,25 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         _p = 0.0
                     _f = "🔥 " if _p > 50 else ""
                     _u = f" [{_ku.rsplit('_', 1)[-1].lower()} {_d[_ku]}]" if _ku and _ku in _d else ""
-                    return f"{_f}{_d.get(_k, '-')} ({_d.get(_kp, '-')}%){_u}"
+                    _txt = f"{_f}{_d.get(_k, '-')} ({_d.get(_kp, '-')}%){_u}"
+                    if _ku and _ku in _d:
+                        try:
+                            _un, _ud = [float(_x) for _x in str(_d[_ku]).split("/")]
+                            _ur = _un / _ud if _ud else 0
+                        except:
+                            _ur = -1
+                        if _ur >= 0:
+                            if (_ur == 1 and _p < 65) or (_p >= 65 and _ur <= 0.2):
+                                _col = "#ff2a2a"
+                            elif _p >= 75 or (_p > 50 and _ur < 0.6):
+                                _col = "#ffd600"
+                            elif _p > 50 and _ur >= 0.6:
+                                _col = "#00c853"
+                            else:
+                                _col = ""
+                            if _col:
+                                _txt = f"<span style='text-decoration:underline;text-decoration-color:{_col};text-decoration-thickness:3px;text-underline-offset:3px'>{_txt}</span>"
+                    return _txt
                 def _linea_mural(_d, _etiqueta, _kT, _kTp, _kL, _kLp, _kV, _kVp):
                     return f"{_etiqueta}: Total {_txt_mural(_d, _kT, _kTp, _kT + '_Ult5')} | Local {_txt_mural(_d, _kL, _kLp, _kL + '_Ult4')} | Visitante {_txt_mural(_d, _kV, _kVp, _kV + '_Ult4')}"
                 _murales_txt = []
