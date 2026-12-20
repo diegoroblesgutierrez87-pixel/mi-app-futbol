@@ -5361,6 +5361,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     return f"{_f}{_d.get(_k, '-')} ({_d.get(_kp, '-')}%){_u}"
                 def _linea_mural(_d, _etiqueta, _kT, _kTp, _kL, _kLp, _kV, _kVp):
                     return f"{_etiqueta}: Total {_txt_mural(_d, _kT, _kTp, _kT + '_Ult5')} | Local {_txt_mural(_d, _kL, _kLp, _kL + '_Ult4')} | Visitante {_txt_mural(_d, _kV, _kVp, _kV + '_Ult4')}"
+                _murales_txt = []
                 def _bloque_mural(_nombre, _d):
                     if not _d:
                         return f"<div style='font-family:monospace;font-size:11px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0'>MURAL { _nombre}: sin datos en Estadisticas-Por-Equipo.csv</div>"
@@ -5388,9 +5389,15 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     for _fr in ["01-15", "16-30", "31-45+", "46-60", "61-75", "76-90+"]:
                         for _tp in ["Favor", "Contra", "Totales"]:
                             _lineas.append(_linea_mural(_d, f"{_fr} {_tp}", f"{_fr}_{_tp}_Total", f"{_fr}_{_tp}_Total_%", f"{_fr}_{_tp}_Local", f"{_fr}_{_tp}_Local_%", f"{_fr}_{_tp}_Visitante", f"{_fr}_{_tp}_Visitante_%"))
+                    _murales_txt.append("mural " + _nombre + "\n" + "\n".join([_l.replace("<b>", "").replace("</b>", "") for _l in _lineas]))
                     return "<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:1px solid #333;border-radius:8px;padding:8px;margin:10px 0;line-height:1.6'><b>MURAL " + _nombre + "</b><br>" + "<br>".join(_lineas) + "</div>"
                 st.markdown(_bloque_mural(eqA_cruce, _mA), unsafe_allow_html=True)
                 st.markdown(_bloque_mural(eqB_cruce, _mB), unsafe_allow_html=True)
+                import html as _html_m, streamlit.components.v1 as _comp_m
+                _comp_m.html(f"""
+                <textarea id="txt_murales" style="position:absolute;left:-9999px">{_html_m.escape(chr(10).join(_murales_txt))}</textarea>
+                <button onclick="navigator.clipboard.writeText(document.getElementById('txt_murales').value).then(()=>{{let b=document.getElementById('btn_murales'); b.innerText='✓ COPIADO'; b.style.background='#0f8105'; setTimeout(()=>{{b.innerText='📋 COPIAR MURALES'; b.style.background='#0A2342'}},1200)}})" id="btn_murales" style="width:100%;background:#0A2342;color:white;border:none;border-radius:6px;padding:12px;font-weight:900;cursor:pointer">📋 COPIAR MURALES</button>
+                """, height=55, scrolling=0)
                 # --- COINCIDENCIAS: A Local + B Visitante, los 2 > 50% ---
                 _coins = []
                 for _et, _kA, _kB in [
