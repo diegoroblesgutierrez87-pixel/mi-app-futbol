@@ -5351,15 +5351,16 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         return float(_d.get(_k, 0) or 0)
                     except:
                         return 0.0
-                def _txt_mural(_d, _k, _kp):
+                def _txt_mural(_d, _k, _kp, _ku=None):
                     try:
                         _p = float(_d.get(_kp, 0) or 0)
                     except:
                         _p = 0.0
                     _f = "🔥 " if _p > 50 else ""
-                    return f"{_f}{_d.get(_k, '-')} ({_d.get(_kp, '-')}%)"
+                    _u = f" [{_ku.rsplit('_', 1)[-1].lower()} {_d[_ku]}]" if _ku and _ku in _d else ""
+                    return f"{_f}{_d.get(_k, '-')} ({_d.get(_kp, '-')}%){_u}"
                 def _linea_mural(_d, _etiqueta, _kT, _kTp, _kL, _kLp, _kV, _kVp):
-                    return f"{_etiqueta}: Total {_txt_mural(_d, _kT, _kTp)} | Local {_txt_mural(_d, _kL, _kLp)} | Visitante {_txt_mural(_d, _kV, _kVp)}"
+                    return f"{_etiqueta}: Total {_txt_mural(_d, _kT, _kTp, _kT + '_Ult5')} | Local {_txt_mural(_d, _kL, _kLp, _kL + '_Ult4')} | Visitante {_txt_mural(_d, _kV, _kVp, _kV + '_Ult4')}"
                 def _bloque_mural(_nombre, _d):
                     if not _d:
                         return f"<div style='font-family:monospace;font-size:11px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0'>MURAL { _nombre}: sin datos en Estadisticas-Por-Equipo.csv</div>"
