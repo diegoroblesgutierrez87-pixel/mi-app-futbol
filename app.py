@@ -5844,6 +5844,8 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
         df["TOT"] = df["FTHG"] + df["FTAG"]
         df["TOT_HT"] = df["HTHG"] + df["HTAG"]
         df["TOT_2P"] = df["TOT"] - df["TOT_HT"]
+        df["Date"] = pd.to_datetime(df["Date"], dayfirst=True, errors="coerce")
+        df = df.sort_values("Date", kind="stable").reset_index(drop=True)
         # Metricas del bloque verde COINCIDENCIAS CRUCE
         metricas = {
             "BTTS SI": (df["FTHG"] > 0) & (df["FTAG"] > 0),
@@ -5870,6 +5872,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 s["_corn_tot"] = s.get("_corn_tot", 0) + _hc[i] + _ac[i]
                 for k in cols:
                     s[k] = s.get(k, 0) + cols[k][i]
+                    s.setdefault("_u_" + k, []).append(cols[k][i])
         for equipo in stats:
             for cond in ("L", "V"):
                 s = stats[equipo][cond]
@@ -5877,6 +5880,8 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 for k in list(metricas):
                     cumple = s.get(k, 0)
                     s[k] = (cumple, n, round(cumple / n * 100, 1) if n else 0.0)
+                    _ult4 = s.get("_u_" + k, [])[-4:]
+                    s["_ult_" + k] = f"{sum(_ult4)}/{len(_ult4)}"
         fut["Date"] = pd.to_datetime(fut["Date"], errors="coerce")
         return stats, fut.dropna(subset=["Date"])
 
@@ -5909,9 +5914,9 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                        "HT 0,5 + Over 2,5", "Over 3,5", "Goles 2ª parte 2+"]:
                 _pa, _pb = _a[_k][2], _b[_k][2]
                 if _pa > _umbral and _pb > _umbral:
-                    _coins.append((_k, _pa, _pb))
+                    _coins.append((_k, _pa, _pb, _a.get("_ult_" + _k, "-"), _b.get("_ult_" + _k, "-")))
             if len(_coins) >= _min_coin:
-                _fuerza = min(min(_pa, _pb) for _, _pa, _pb in _coins)
+                _fuerza = min(min(_pa, _pb) for _, _pa, _pb, _ua, _ub in _coins)
                 _salida.append((len(_coins), _fuerza, r, _coins))
         # Dividido por ligas. Dentro de cada liga: de mayor % a menor %.
         # El % que ordena es el menor de los dos (A Local y B Visitante):
@@ -5948,10 +5953,28 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                             f"Local (a.f.) {_lf:.1f} / (cntr) {_lc:.1f}",
                             f"Visitante (a.f.) {_vf:.1f} / (cntr) {_vc:.1f}"]
                 _lineas = _corn_txt(r['HomeTeam']) + _corn_txt(r['AwayTeam'])
-                for _k, _pa, _pb in _coins:
+                def _sub_fut(_p, _u):
+                    try:
+                        _un, _ud = [float(_x) for _x in str(_u).split("/")]
+                        _ur = _un / _ud if _ud else 0
+                    except:
+                        return f"{_p:.1f}%"
+                    if (_ur == 1 and _p < 65) or (_p >= 65 and _ur <= 0.2):
+                        _col = "#ff2a2a"
+                    elif _p >= 75 or (_p > 50 and _ur < 0.6):
+                        _col = "#ffd600"
+                    elif _p > 50 and _ur >= 0.6:
+                        _col = "#00c853"
+                    else:
+                        _col = ""
+                    _t = f"{_p:.1f}% [ult4 {_u}]"
+                    return f"<span style='text-decoration:underline;text-decoration-color:{_col};text-decoration-thickness:3px;text-underline-offset:3px'>{_t}</span>" if _col else _t
+                for _k, _pa, _pb, _ua, _ub in _coins:
+                    _base = {"BTTS SI": 55, "HT 0,5": 72, "Over 1,5": 78, "Over 2,5": 56, "Over 2,5 + BTTS SI": 38, "HT 0,5 + Over 2,5": 42, "Over 3,5": 35, "Goles 2ª parte 2+": 45}.get(_k, 50)
+                    _g = round(((_pa + _base) / 2 + (_pb + _base) / 2) / 2, 1)
                     _lineas.append(f"🔥 {_k}:")
-                    _lineas.append(f"{r['HomeTeam']} Local {_pa:.1f}%")
-                    _lineas.append(f"{r['AwayTeam']} Visitante {_pb:.1f}%")
+                    _lineas.append(f"{r['HomeTeam']} Local {_sub_fut(_pa, _ua)}")
+                    _lineas.append(f"{r['AwayTeam']} Visitante {_sub_fut(_pb, _ub)} => <span style='color:#9c27b0;font-weight:900'>{_g:.1f}%</span>")
                 _copia_fut.append(f"{str(r['Date'])[:10]} {r.get('Hora','')} | {r.get('jornada','')} | {_fuerza:.1f}%")
                 _copia_fut.append(f"{r['HomeTeam']} vs {r['AwayTeam']} - {_n_coin} coincidencias")
                 _copia_fut.extend(_lineas)
