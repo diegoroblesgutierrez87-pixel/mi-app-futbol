@@ -5133,8 +5133,8 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _p_marca_live = (_tasa_live(_rA_live, _kA_live) + _tasa_live(_rB_live, _kB_live)) / 2
                     _partes_live = [(0.30, _p_eq_live), (0.20, _p_marca_live)] + ([(0.50, _p_hist_live)] if _p_hist_live is not None else [])
                     _p_live = sum(_w * _p for _w, _p in _partes_live) / sum(_w for _w, _p in _partes_live)
-                    _franja_live, _ajuste_live = ("🔥 MUY GOLEADOR", 0.06) if _exp_live >= 1.50 else ("🟢 GOLEADOR", 0.01) if _exp_live >= 1.30 else ("⚪ NORMAL", 0.0) if _exp_live >= 1.10 else ("🟠 POCO GOLEADOR", -0.02) if _exp_live >= 0.90 else ("🔴 MUY CERRADO", -0.06)
-                    _p_live = min(0.99, max(0.01, _p_live + _ajuste_live))
+                    _franja_live, _ajuste_live = ("🔥 MUY GOLEADOR", 0.10) if _exp_live >= 1.45 else ("🟢 GOLEADOR", 0.03) if _exp_live >= 1.30 else ("⚪ NORMAL", 0.0) if _exp_live >= 1.10 else ("🟠 POCO GOLEADOR", -0.04) if _exp_live >= 0.90 else ("🔴 MUY CERRADO", -0.10)
+                    _p_live = min(0.99, max(0.01, _p_live + _ajuste_live * max(0, 45 - int(_actual_live)) / 30))
                     _verd_live, _col_live = ("🔥 CAE CASI SEGURO", "#00e676") if _p_live >= 0.75 else ("🟢 MUY PROBABLE", "#00c853") if _p_live >= 0.65 else ("🟢 PINTA A QUE CAE", "#69f0ae") if _p_live >= 0.55 else ("🟡 50/50 ARRIESGADO", "#ffd600") if _p_live >= 0.45 else ("🟡 OJO, PUEDE CAER", "#ffea00") if _p_live >= 0.35 else ("🟠 DIFÍCIL", "#ff9100") if _p_live >= 0.25 else ("🔴 MUY DIFÍCIL", "#ff5252") if _p_live >= 0.15 else ("⛔ NO METER", "#ff2a2a")
                     _verd_live = _verd_live + " · " + _franja_live
                     _hist_txt_live = f"Hist {_p_hist_live*100:.0f}% (n={_n_hist_live}) | " if _p_hist_live is not None else ""
