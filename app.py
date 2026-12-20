@@ -5102,14 +5102,14 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                 pass
                     return {}
                 _live_ht = _cargar_live_ht()
-                @st.cache_data(show_spinner=false)
+                @st.cache_data(show_spinner=False)
                 def _cargar_equipos_ht():
-                    for _b in [pathlib.path("estadisticas-equipos-ht.parquet"), pathlib.path(__file__).parent.resolve() / "estadisticas-equipos-ht.parquet"]:
+                    for _b in [pathlib.Path("Estadisticas-Equipos-HT.parquet"), pathlib.Path(__file__).parent.resolve() / "Estadisticas-Equipos-HT.parquet"]:
                         if _b.exists():
                             try:
                                 _d = pd.read_parquet(_b)
-                                _d["equipo_up"] = _d["equipo"].astype(str).str.upper().str.strip()
-                                return _d.set_index("equipo_up").to_dict("index")
+                                _d["Equipo_UP"] = _d["Equipo"].astype(str).str.upper().str.strip()
+                                return _d.set_index("Equipo_UP").to_dict("index")
                             except:
                                 pass
                     return {}
