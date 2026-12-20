@@ -5088,6 +5088,54 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         cruce_ht05 = round((htA + htB) / 2, 1)
                     st.markdown(f"<div style='font-family:monospace;font-size:11px;font-weight:900;background:#0A2342;color:#fff;padding:6px 8px;border-radius:6px;margin:6px 0'>CRUCE REAL: {eqA_cruce} (Local {len(dfA_loc)}) + {eqB_cruce} (Visitante {len(dfB_vis)}) | Media goles/partido cruce: {cruce_tot_avg} | BTTS SI cruce: {cruce_btts}% | Over 1.5 cruce: {cruce_over15}% | Over 2.5 cruce: {cruce_over25}% | HT Over 0.5 cruce: {cruce_ht05}%</div>", unsafe_allow_html=True)
 
+                # --- INDICADOR 2o GOL HT LIVE (lee Estadisticas-Live-HT.parquet) ---
+                import math as _math_live
+                @st.cache_data(show_spinner=False)
+                def _cargar_live_ht():
+                    for _b in [pathlib.Path("Estadisticas-Live-HT.parquet"), pathlib.Path(__file__).parent.resolve() / "Estadisticas-Live-HT.parquet"]:
+                        if _b.exists():
+                            try:
+                                _d = pd.read_parquet(_b)
+                                _d["Equipo_UP"] = _d["Equipo"].astype(str).str.upper().str.strip()
+                                return _d.set_index("Equipo_UP").to_dict("index")
+                            except:
+                                pass
+                    return {}
+                _live_ht = _cargar_live_ht()
+                _cl1, _cl2, _cl3 = st.columns([1, 1, 1])
+                with _cl1:
+                    _min1_live = st.number_input("⚽ Min 1er gol", 1, 45, 16, key="live_min1_ht")
+                with _cl2:
+                    _actual_live = st.number_input("⏱ Min actual", 1, 45, 33, key="live_actual_ht")
+                with _cl3:
+                    _quien_live = st.selectbox("Marcó primero", ["🏠 Local", "✈ Visitante"], key="live_quien_ht")
+                if _actual_live >= _min1_live:
+                    _dfA_live = df_lc[df_lc['HomeNorm'] == eqA_cruce.upper().strip()]
+                    _dfB_live = df_lc[df_lc['AwayNorm'] == eqB_cruce.upper().strip()]
+                    def _ms_live(_s):
+                        return (float(_s.sum()) + 4 * 0.55) / (len(_s) + 4) if len(_s) else 0.55
+                    _exp_live = (_ms_live(_dfA_live['HTHG']) + _ms_live(_dfB_live['HTHG'])) / 2 + (_ms_live(_dfB_live['HTAG']) + _ms_live(_dfA_live['HTAG'])) / 2
+                    _p_eq_live = 1 - _math_live.exp(-(_exp_live / 45) * (max(0, 45 - int(_actual_live)) + 1))
+                    _listas_live = [sorted([_e['m'] for _e in _evs if _e['m'] <= 45 and 'missed' not in str(_e.get('tipo', '')).lower()]) for _evs in ev_cruce.values()]
+                    _listas_live = [_v for _v in _listas_live if _v]
+                    def _hist_live(_vent):
+                        _coh = [_v for _v in _listas_live if abs(_v[0] - _min1_live) <= _vent and (len(_v) == 1 or _v[1] > _actual_live)]
+                        return (sum(1 for _v in _coh if len(_v) >= 2) / len(_coh), len(_coh)) if _coh else (None, 0)
+                    _p_hist_live, _n_hist_live = _hist_live(5)
+                    if _n_hist_live < 30:
+                        _p_hist_live, _n_hist_live = _hist_live(10)
+                    _rA_live = _live_ht.get(eqA_cruce.upper().strip(), {})
+                    _rB_live = _live_ht.get(eqB_cruce.upper().strip(), {})
+                    _kA_live = "L_marca" if _quien_live.startswith("🏠") else "L_encaja"
+                    _kB_live = "V_encaja" if _quien_live.startswith("🏠") else "V_marca"
+                    def _tasa_live(_r, _k):
+                        return (float(_r.get(_k + "_otro", 0) or 0) + 4 * 0.52) / (float(_r.get(_k + "_n", 0) or 0) + 4)
+                    _p_marca_live = (_tasa_live(_rA_live, _kA_live) + _tasa_live(_rB_live, _kB_live)) / 2
+                    _partes_live = [(0.30, _p_eq_live), (0.20, _p_marca_live)] + ([(0.50, _p_hist_live)] if _p_hist_live is not None else [])
+                    _p_live = sum(_w * _p for _w, _p in _partes_live) / sum(_w for _w, _p in _partes_live)
+                    _verd_live, _col_live = ("✅ SÍ cae otro", "#00c853") if _p_live >= 0.55 else ("🟡 POSIBLE", "#ffd600") if _p_live >= 0.40 else ("🟠 FLOJO", "#ff9100") if _p_live >= 0.28 else ("❌ NO cae", "#ff2a2a")
+                    _hist_txt_live = f"Hist {_p_hist_live*100:.0f}% (n={_n_hist_live}) | " if _p_hist_live is not None else ""
+                    st.markdown(f"<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:2px solid {_col_live};border-radius:8px;padding:8px;margin:6px 0;line-height:1.6'><b style='font-size:15px;color:{_col_live}'>⚽ 2º GOL HT: {_p_live*100:.0f}% {_verd_live}</b><br>{_hist_txt_live}Equipos gf/gc {_p_eq_live*100:.0f}% | Marca/encaja {_p_marca_live*100:.0f}% | Exp HT {_exp_live:.2f}</div>", unsafe_allow_html=True)
                 # --- TABLA COMPARATIVA ---
                 def fila(label, kA, kB, suf=""):
                     _out = ""
