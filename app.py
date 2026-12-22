@@ -5521,16 +5521,16 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         _ha, _adja = _sub_coin(_pa, _mA, _kA)
                         _hb, _adjb = _sub_coin(_pb, _mB, _kB)
                         _glob = f" => <span style='color:#9c27b0;font-weight:900'>{round((_adja + _adjb) / 2, 1):.1f}%</span>" if _adja is not None and _adjb is not None else ""
-                        _coins.append(f"🔥 <b>{_et}:</b><br>&nbsp;&nbsp;{eqA_cruce} Local {_ha}<br>&nbsp;&nbsp;{eqB_cruce} Visitante {_hb}{_glob}<br>")
+                        _coins.append(f"🔥 <b>{_et}:</b><br>&nbsp;&nbsp;{eqA_cruce} Local {_ha}<br>&nbsp;&nbsp;{eqB_cruce} Visitante {_hb}{_glob}")
                 for _fr in ["01-15", "16-30", "31-45+", "46-60", "61-75", "76-90+"]:
                     _pa = _pct_mural(_mA, f"{_fr}_Favor_Local_%")
                     _pb = _pct_mural(_mB, f"{_fr}_Contra_Visitante_%")
                     if _pa >= 25 and _pb >= 25:
-                        _coins.append(f"🔥 <b>FRANJA {_fr}:</b><br>&nbsp;&nbsp;{eqA_cruce} marca Local {_pa:.1f}%<br>&nbsp;&nbsp;{eqB_cruce} encaja Visitante {_pb:.1f}%<br>")
+                        _coins.append(f"🔥 <b>FRANJA {_fr}:</b><br>&nbsp;&nbsp;{eqA_cruce} marca Local {_pa:.1f}%<br>&nbsp;&nbsp;{eqB_cruce} encaja Visitante {_pb:.1f}%")
                     _pa = _pct_mural(_mA, f"{_fr}_Contra_Local_%")
                     _pb = _pct_mural(_mB, f"{_fr}_Favor_Visitante_%")
                     if _pa >= 25 and _pb >= 25:
-                        _coins.append(f"🔥 <b>FRANJA {_fr}:</b><br>&nbsp;&nbsp;{eqB_cruce} marca Visitante {_pb:.1f}%<br>&nbsp;&nbsp;{eqA_cruce} encaja Local {_pa:.1f}%<br>")
+                        _coins.append(f"🔥 <b>FRANJA {_fr}:</b><br>&nbsp;&nbsp;{eqB_cruce} marca Visitante {_pb:.1f}%<br>&nbsp;&nbsp;{eqA_cruce} encaja Local {_pa:.1f}%")
                 if _coins:
                     _hueco_coins.markdown("<div style='font-family:monospace;font-size:11px;background:#e3efe0;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.7'><b>COINCIDENCIAS CRUCE - A Local + B Visitante (los 2 > 50%)</b><br>" + "<br>".join(_coins) + "</div>", unsafe_allow_html=True)
                 else:
