@@ -5442,7 +5442,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                 _txt = f"<span style='text-decoration:underline;text-decoration-color:{_col};text-decoration-thickness:3px;text-underline-offset:3px'>{_txt}</span>"
                     return _txt
                 def _linea_mural(_d, _etiqueta, _kT, _kTp, _kL, _kLp, _kV, _kVp):
-                    return f"{_etiqueta}: Total {_txt_mural(_d, _kT, _kTp, _kT + '_Ult5')} | Local {_txt_mural(_d, _kL, _kLp, _kL + '_Ult4')} | Visitante {_txt_mural(_d, _kV, _kVp, _kV + '_Ult4')}"
+                    return f"<b>{_etiqueta}:</b><br>&nbsp;&nbsp;Total {_txt_mural(_d, _kT, _kTp, _kT + '_Ult5')}<br>&nbsp;&nbsp;Local {_txt_mural(_d, _kL, _kLp, _kL + '_Ult4')} |<br>&nbsp;&nbsp;Visitante {_txt_mural(_d, _kV, _kVp, _kV + '_Ult4')}"
                 _murales_txt = []
                 def _bloque_mural(_nombre, _d):
                     if not _d:
@@ -5464,14 +5464,14 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             _p = 0.0
                         _f = "🔥 " if _p > 50 else ""
                         return f"{_f}{_d.get(_kc, '-')}/{_d.get(_kp, '-')} ({_d.get(_kpp, '-')}%)"
-                    _lineas.append(f"Goles 80+ GANANDO: Total {_g80_txt(_d, 'G80_Gana_Total_ConGolFavor', 'G80_Gana_Total_Partidos', 'G80_Gana_Total_ConGolFavor_%')} | Local {_g80_txt(_d, 'G80_Gana_Local_ConGolFavor', 'G80_Gana_Local_Partidos', 'G80_Gana_Local_ConGolFavor_%')} | Visitante {_g80_txt(_d, 'G80_Gana_Visitante_ConGolFavor', 'G80_Gana_Visitante_Partidos', 'G80_Gana_Visitante_ConGolFavor_%')}")
-                    _lineas.append(f"Goles 80+ EMPATANDO: Total {_g80_txt(_d, 'G80_Empata_Total_ConGolFavor', 'G80_Empata_Total_Partidos', 'G80_Empata_Total_ConGolFavor_%')} | Local {_g80_txt(_d, 'G80_Empata_Local_ConGolFavor', 'G80_Empata_Local_Partidos', 'G80_Empata_Local_ConGolFavor_%')} | Visitante {_g80_txt(_d, 'G80_Empata_Visitante_ConGolFavor', 'G80_Empata_Visitante_Partidos', 'G80_Empata_Visitante_ConGolFavor_%')}")
-                    _lineas.append(f"Goles 80+ PERDIENDO: Total {_g80_txt(_d, 'G80_Pierde_Total_ConGolFavor', 'G80_Pierde_Total_Partidos', 'G80_Pierde_Total_ConGolFavor_%')} | Local {_g80_txt(_d, 'G80_Pierde_Local_ConGolFavor', 'G80_Pierde_Local_Partidos', 'G80_Pierde_Local_ConGolFavor_%')} | Visitante {_g80_txt(_d, 'G80_Pierde_Visitante_ConGolFavor', 'G80_Pierde_Visitante_Partidos', 'G80_Pierde_Visitante_ConGolFavor_%')}")
+                    _lineas.append(f"<b>Goles 80+ GANANDO:</b><br>&nbsp;&nbsp;Total {_g80_txt(_d, 'G80_Gana_Total_ConGolFavor', 'G80_Gana_Total_Partidos', 'G80_Gana_Total_ConGolFavor_%')}<br>&nbsp;&nbsp;Local {_g80_txt(_d, 'G80_Gana_Local_ConGolFavor', 'G80_Gana_Local_Partidos', 'G80_Gana_Local_ConGolFavor_%')} |<br>&nbsp;&nbsp;Visitante {_g80_txt(_d, 'G80_Gana_Visitante_ConGolFavor', 'G80_Gana_Visitante_Partidos', 'G80_Gana_Visitante_ConGolFavor_%')}")
+                    _lineas.append(f"<b>Goles 80+ EMPATANDO:</b><br>&nbsp;&nbsp;Total {_g80_txt(_d, 'G80_Empata_Total_ConGolFavor', 'G80_Empata_Total_Partidos', 'G80_Empata_Total_ConGolFavor_%')}<br>&nbsp;&nbsp;Local {_g80_txt(_d, 'G80_Empata_Local_ConGolFavor', 'G80_Empata_Local_Partidos', 'G80_Empata_Local_ConGolFavor_%')} |<br>&nbsp;&nbsp;Visitante {_g80_txt(_d, 'G80_Empata_Visitante_ConGolFavor', 'G80_Empata_Visitante_Partidos', 'G80_Empata_Visitante_ConGolFavor_%')}")
+                    _lineas.append(f"<b>Goles 80+ PERDIENDO:</b><br>&nbsp;&nbsp;Total {_g80_txt(_d, 'G80_Pierde_Total_ConGolFavor', 'G80_Pierde_Total_Partidos', 'G80_Pierde_Total_ConGolFavor_%')}<br>&nbsp;&nbsp;Local {_g80_txt(_d, 'G80_Pierde_Local_ConGolFavor', 'G80_Pierde_Local_Partidos', 'G80_Pierde_Local_ConGolFavor_%')} |<br>&nbsp;&nbsp;Visitante {_g80_txt(_d, 'G80_Pierde_Visitante_ConGolFavor', 'G80_Pierde_Visitante_Partidos', 'G80_Pierde_Visitante_ConGolFavor_%')}")
                     _lineas.append("<b>FRANJAS GOLES (n y % de sus goles)</b>")
                     for _fr in ["01-15", "16-30", "31-45+", "46-60", "61-75", "76-90+"]:
                         for _tp in ["Favor", "Contra", "Totales"]:
                             _lineas.append(_linea_mural(_d, f"{_fr} {_tp}", f"{_fr}_{_tp}_Total", f"{_fr}_{_tp}_Total_%", f"{_fr}_{_tp}_Local", f"{_fr}_{_tp}_Local_%", f"{_fr}_{_tp}_Visitante", f"{_fr}_{_tp}_Visitante_%"))
-                    _murales_txt.append("mural " + _nombre + "\n" + "\n".join([_l.replace("<b>", "").replace("</b>", "") for _l in _lineas]))
+                    _murales_txt.append("mural " + _nombre + "\n" + "\n".join([_l.replace("<b>", "").replace("</b>", "").replace("<br>", "\n").replace("&nbsp;", " ") for _l in _lineas]))
                     return "<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:1px solid #333;border-radius:8px;padding:8px;margin:10px 0;line-height:1.6'><b>MURAL " + _nombre + "</b><br>" + "<br>".join(_lineas) + "</div>"
                 st.markdown(_bloque_mural(eqA_cruce, _mA), unsafe_allow_html=True)
                 st.markdown(_bloque_mural(eqB_cruce, _mB), unsafe_allow_html=True)
