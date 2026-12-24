@@ -2375,9 +2375,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
     df_fix2 = df_europa_fix2
     eventos_fix2 = eventos_europa_fix2
 
-    # CSV YA VIENE LIMPIO - normaliza rapido, sin quitar tildes
-    def normaliza(x):
-        return str(x).upper().strip()
+    # CSV YA VIENE LIMPIO DEL 11 - sin normaliza, compara directo
 
     # BOTON MOSTRAR PARTIDOS FIX2 BORRADO - SOLO RESUMEN
 
@@ -2385,7 +2383,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
     keywords_eu = ["Eliteserien","Eredivisie","Bundesliga","LaLiga","Premier","Serie A","Ligue","Pro League","First League Bulgaria","Super Lig","Ekstraklasa","Primeira Liga","K League","K LEAGUE","J1 League","J2 League","CSL","Chinese Super League","A-League","MLS","Brasileirao","Liga MX"]
     if not df_europa_fix2.empty and 'League' in df_europa_fix2.columns:
         ligas_europa_set_fix2 = set(df_europa_fix2['League'].dropna().astype(str).tolist())
-        ligas_por_europa = [l for l in ligas_fut_all_fix2 if any(normaliza(l) == normaliza(le) or normaliza(l) in normaliza(le) or normaliza(le) in normaliza(l) for le in ligas_europa_set_fix2)]
+        ligas_por_europa = [l for l in ligas_fut_all_fix2 if any(str(l) == str(le) or str(l) in str(le) or str(le) in str(l) for le in ligas_europa_set_fix2)]
         ligas_por_key = [l for l in ligas_fut_all_fix2 if any(k.lower() in l.lower() for k in keywords_eu)]
         ligas_fut_fix2 = sorted(list(set(ligas_por_europa + ligas_por_key)))
         if not ligas_fut_fix2:
@@ -2666,7 +2664,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                     c1=0; c2=0
                                     for ev in eventos_fix2.get(fid, []):
                                         if ev.get('m',999)<=45 and 'Missed' not in ev.get('tipo',''):
-                                            if normaliza(ev.get('team','')) == normaliza(str(rr.get('HomeTeam',''))):
+                                            if str(ev.get('team','')) == str(rr.get('HomeTeam','')):
                                                 c1+=1
                                             else:
                                                 c2+=1
@@ -2704,7 +2702,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                         try:
                             hthg_ = int(float(rr.get('HTHG',0) or 0)); htag_ = int(float(rr.get('HTAG',0) or 0))
                         except: return False
-                        hn_ = normaliza(rr.get('HomeTeam','')); an_ = normaliza(rr.get('AwayTeam',''))
+                        hn_ = str(rr.get('HomeTeam','')); an_ = str(rr.get('AwayTeam',''))
                         if norm_eq_fix2 == hn_:
                             r_ = "GANA" if hthg_ > htag_ else "EMPATE" if hthg_ == htag_ else "PIERDE"
                         elif norm_eq_fix2 == an_:
@@ -2725,7 +2723,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                         try:
                             hg_ = int(float(rr.get('FTHG',0) or 0)); ag_ = int(float(rr.get('FTAG',0) or 0))
                         except: return False
-                        hn_ = normaliza(rr.get('HomeTeam','')); an_ = normaliza(rr.get('AwayTeam',''))
+                        hn_ = str(rr.get('HomeTeam','')); an_ = str(rr.get('AwayTeam',''))
                         if norm_eq_fix2 == hn_:
                             r_ = "GANA" if hg_ > ag_ else "EMPATA" if hg_ == ag_ else "PIERDE"
                         elif norm_eq_fix2 == an_:
@@ -2750,7 +2748,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             return str(s)
                     def _cumple_live_fix2(rr):
                         fid = str(rr.get('fixture_id','')).split('.')[0]
-                        hn_ = normaliza(rr.get('HomeTeam','')); an_ = normaliza(rr.get('AwayTeam',''))
+                        hn_ = str(rr.get('HomeTeam','')); an_ = str(rr.get('AwayTeam',''))
                         hn_c = _strip_acc_l(hn_); an_c = _strip_acc_l(an_)
                         norm_eq_c = _strip_acc_l(norm_eq_fix2)
                         try:
@@ -2831,7 +2829,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                         if _pp.exists():
                             _df_csv = pd.read_csv(_pp, on_bad_lines='skip')
                             _df_csv['Date'] = pd.to_datetime(_df_csv['Date'], dayfirst=True, errors='coerce')
-                            _norm = normaliza(nombre_eq_fix2)
+##
                             _up = nombre_eq_fix2.upper().strip()
                             _df_try = _df_csv[(_df_csv['HomeTeam'].astype(str).str.upper().str.strip() == _up) | (_df_csv['AwayTeam'].astype(str).str.upper().str.strip() == _up)]
                             if not _df_try.empty:
@@ -2886,10 +2884,10 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
 
                 # DESGLOSE LOCAL/VISITANTE FIX CON NORMALIZA - 100% = J_EQ
                 try:
-                    _mask_local_total = df_team_base_total_fix2['HomeTeam'].apply(lambda x: normaliza(str(x))==norm_eq_fix2)
+                    _mask_local_total = df_team_base_total_fix2['HomeTeam'].astype(str) == norm_eq_fix2
                     local_total = int(_mask_local_total.sum())
                     visitante_total = total_fix2 - local_total
-                    _mask_local_filt = df_filtrada_real_fix2['HomeTeam'].apply(lambda x: normaliza(str(x))==norm_eq_fix2) if not df_filtrada_real_fix2.empty else _mask_local_total[:0]
+                    _mask_local_filt = df_filtrada_real_fix2['HomeTeam'].astype(str) == norm_eq_fix2 if not df_filtrada_real_fix2.empty else _mask_local_total[:0]
                     local_filt = int(_mask_local_filt.sum())
                     visitante_filt = filt_fix2 - local_filt
                     desglose = f" [Local:{local_filt}/{local_total} Visitante:{visitante_filt}/{visitante_total}]"
@@ -2922,7 +2920,15 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                     _e9 = _em_fix2('G80_Gana_Total_ConGolFavor_%', 'G80_Gana_Local_ConGolFavor_%', 'G80_Gana_Visitante_ConGolFavor_%')
                     _e10 = _em_fix2('G80_Empata_Total_ConGolFavor_%', 'G80_Empata_Local_ConGolFavor_%', 'G80_Empata_Visitante_ConGolFavor_%')
                     _e11 = _em_fix2('G80_Pierde_Total_ConGolFavor_%', 'G80_Pierde_Local_ConGolFavor_%', 'G80_Pierde_Visitante_ConGolFavor_%')
-                    st.markdown(f"<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>{_e1}BTTS SI: Total {_st_fix2.get('BTTS_SI_Total','-')} ({_st_fix2.get('BTTS_SI_Total_%','-')}%) | Local {_st_fix2.get('BTTS_SI_Local','-')} ({_st_fix2.get('BTTS_SI_Local_%','-')}%) | Visitante {_st_fix2.get('BTTS_SI_Visitante','-')} ({_st_fix2.get('BTTS_SI_Visitante_%','-')}%)<br>{_e2}BTTS SI G/E/P: Totales: G {_st_fix2.get('BTTS_SI_Gana_Total','-')} ({_st_fix2.get('BTTS_SI_Gana_Total_%','-')}%) / E {_st_fix2.get('BTTS_SI_Empata_Total','-')} ({_st_fix2.get('BTTS_SI_Empata_Total_%','-')}%) / P {_st_fix2.get('BTTS_SI_Pierde_Total','-')} ({_st_fix2.get('BTTS_SI_Pierde_Total_%','-')}%)<br>Local G {_st_fix2.get('BTTS_SI_Gana_Local','-')} ({_st_fix2.get('BTTS_SI_Gana_Local_%','-')}%) / E {_st_fix2.get('BTTS_SI_Empata_Local','-')} ({_st_fix2.get('BTTS_SI_Empata_Local_%','-')}%) / P {_st_fix2.get('BTTS_SI_Pierde_Local','-')} ({_st_fix2.get('BTTS_SI_Pierde_Local_%','-')}%)<br>Visitante G {_st_fix2.get('BTTS_SI_Gana_Visitante','-')} ({_st_fix2.get('BTTS_SI_Gana_Visitante_%','-')}%) / E {_st_fix2.get('BTTS_SI_Empata_Visitante','-')} ({_st_fix2.get('BTTS_SI_Empata_Visitante_%','-')}%) / P {_st_fix2.get('BTTS_SI_Pierde_Visitante','-')} ({_st_fix2.get('BTTS_SI_Pierde_Visitante_%','-')}%)<br>{_e3}HT 0,5: Total {_st_fix2.get('HT_Over05_Total','-')} ({_st_fix2.get('HT_Over05_Total_%','-')}%) | Local {_st_fix2.get('HT_Over05_Local','-')} ({_st_fix2.get('HT_Over05_Local_%','-')}%) | Visitante {_st_fix2.get('HT_Over05_Visitante','-')} ({_st_fix2.get('HT_Over05_Visitante_%','-')}%)<br>{_e4}Over 1,5: Total {_st_fix2.get('Over15_Total','-')} ({_st_fix2.get('Over15_Total_%','-')}%) | Local {_st_fix2.get('Over15_Local','-')} ({_st_fix2.get('Over15_Local_%','-')}%) | Visitante {_st_fix2.get('Over15_Visitante','-')} ({_st_fix2.get('Over15_Visitante_%','-')}%)<br>{_e5}Over 2,5: Total {_st_fix2.get('Over25_Total','-')} ({_st_fix2.get('Over25_Total_%','-')}%) | Local {_st_fix2.get('Over25_Local','-')} ({_st_fix2.get('Over25_Local_%','-')}%) | Visitante {_st_fix2.get('Over25_Visitante','-')} ({_st_fix2.get('Over25_Visitante_%','-')}%)<br>{_e5b}Over 2,5 + BTTS SI: Total {_st_fix2.get('Over25_BTTS_Total','-')} ({_st_fix2.get('Over25_BTTS_Total_%','-')}%) | Local {_st_fix2.get('Over25_BTTS_Local','-')} ({_st_fix2.get('Over25_BTTS_Local_%','-')}%) | Visitante {_st_fix2.get('Over25_BTTS_Visitante','-')} ({_st_fix2.get('Over25_BTTS_Visitante_%','-')}%)<br>{_e5c}HT 0,5 + Over 2,5: Total {_st_fix2.get('HT05_Over25_Total','-')} ({_st_fix2.get('HT05_Over25_Total_%','-')}%) | Local {_st_fix2.get('HT05_Over25_Local','-')} ({_st_fix2.get('HT05_Over25_Local_%','-')}%) | Visitante {_st_fix2.get('HT05_Over25_Visitante','-')} ({_st_fix2.get('HT05_Over25_Visitante_%','-')}%)<br>{_e6}Over 3,5: Total {_st_fix2.get('Over35_Total','-')} ({_st_fix2.get('Over35_Total_%','-')}%) | Local {_st_fix2.get('Over35_Local','-')} ({_st_fix2.get('Over35_Local_%','-')}%) | Visitante {_st_fix2.get('Over35_Visitante','-')} ({_st_fix2.get('Over35_Visitante_%','-')}%)<br>{_e7}Goles 2ª parte 2+: Total {_st_fix2.get('Over15_2P_Total','-')} ({_st_fix2.get('Over15_2P_Total_%','-')}%) | Local {_st_fix2.get('Over15_2P_Local','-')} ({_st_fix2.get('Over15_2P_Local_%','-')}%) | Visitante {_st_fix2.get('Over15_2P_Visitante','-')} ({_st_fix2.get('Over15_2P_Visitante_%','-')}%)<br>{_e8}HT 0-0 -> Over 1,5 2ª: Total {_st_fix2.get('HT00_Over15_2P_Total','-')} ({_st_fix2.get('HT00_Over15_2P_Total_%','-')}%) | Local {_st_fix2.get('HT00_Over15_2P_Local','-')} ({_st_fix2.get('HT00_Over15_2P_Local_%','-')}%) | Visitante {_st_fix2.get('HT00_Over15_2P_Visitante','-')} ({_st_fix2.get('HT00_Over15_2P_Visitante_%','-')}%)<br>{_e9}Goles 80+ GANANDO: Total {_st_fix2.get('G80_Gana_Total_ConGolFavor','-')}/{_st_fix2.get('G80_Gana_Total_Partidos','-')} ({_st_fix2.get('G80_Gana_Total_ConGolFavor_%','-')}%) GF {_st_fix2.get('G80_Gana_Total_GF','-')} GC {_st_fix2.get('G80_Gana_Total_GC','-')} | Local {_st_fix2.get('G80_Gana_Local_ConGolFavor','-')}/{_st_fix2.get('G80_Gana_Local_Partidos','-')} ({_st_fix2.get('G80_Gana_Local_ConGolFavor_%','-')}%) | Visitante {_st_fix2.get('G80_Gana_Visitante_ConGolFavor','-')}/{_st_fix2.get('G80_Gana_Visitante_Partidos','-')} ({_st_fix2.get('G80_Gana_Visitante_ConGolFavor_%','-')}%)<br>{_e10}Goles 80+ EMPATANDO: Total {_st_fix2.get('G80_Empata_Total_ConGolFavor','-')}/{_st_fix2.get('G80_Empata_Total_Partidos','-')} ({_st_fix2.get('G80_Empata_Total_ConGolFavor_%','-')}%) GF {_st_fix2.get('G80_Empata_Total_GF','-')} GC {_st_fix2.get('G80_Empata_Total_GC','-')} | Local {_st_fix2.get('G80_Empata_Local_ConGolFavor','-')}/{_st_fix2.get('G80_Empata_Local_Partidos','-')} ({_st_fix2.get('G80_Empata_Local_ConGolFavor_%','-')}%) | Visitante {_st_fix2.get('G80_Empata_Visitante_ConGolFavor','-')}/{_st_fix2.get('G80_Empata_Visitante_Partidos','-')} ({_st_fix2.get('G80_Empata_Visitante_ConGolFavor_%','-')}%)<br>{_e11}Goles 80+ PERDIENDO: Total {_st_fix2.get('G80_Pierde_Total_ConGolFavor','-')}/{_st_fix2.get('G80_Pierde_Total_Partidos','-')} ({_st_fix2.get('G80_Pierde_Total_ConGolFavor_%','-')}%) GF {_st_fix2.get('G80_Pierde_Total_GF','-')} GC {_st_fix2.get('G80_Pierde_Total_GC','-')} | Local {_st_fix2.get('G80_Pierde_Local_ConGolFavor','-')}/{_st_fix2.get('G80_Pierde_Local_Partidos','-')} ({_st_fix2.get('G80_Pierde_Local_ConGolFavor_%','-')}%) | Visitante {_st_fix2.get('G80_Pierde_Visitante_ConGolFavor','-')}/{_st_fix2.get('G80_Pierde_Visitante_Partidos','-')} ({_st_fix2.get('G80_Pierde_Visitante_ConGolFavor_%','-')}%)<br>Total G/E/P: {_tg_fix2}/{_te_fix2}/{_tp_fix2} ({_tt_fix2}) | Local G/E/P: {_st_fix2.get('Local_Gana','-')}/{_st_fix2.get('Local_Empata','-')}/{_st_fix2.get('Local_Pierde','-')} ({_st_fix2.get('Local_Total','-')}) | Visitante G/E/P: {_st_fix2.get('Visitante_Gana','-')}/{_st_fix2.get('Visitante_Empata','-')}/{_st_fix2.get('Visitante_Pierde','-')} ({_st_fix2.get('Visitante_Total','-')})</div>", unsafe_allow_html=True)
+                    def _ord_fix2(_h):
+                        import re as _re_ord
+                        _h = _re_ord.sub(r'(^|<br>|>)([^<]{2,45}?): Total ', r'\1<b>\2:</b><br>&nbsp;&nbsp;Total ', _h)
+                        _h = _h.replace(' | Local ', ' |<br>&nbsp;&nbsp;Local ').replace(' | Visitante ', ' |<br>&nbsp;&nbsp;Visitante ')
+                        _h = _h.replace('BTTS SI G/E/P: Totales:', '<b>BTTS SI G/E/P:</b><br>&nbsp;&nbsp;Totales:')
+                        _h = _h.replace('<br>Local G ', '<br>&nbsp;&nbsp;Local G ').replace('<br>Visitante G ', '<br>&nbsp;&nbsp;Visitante G ')
+                        _h = _h.replace('<br>Total G/E/P: ', '<br><b>G/E/P:</b><br>&nbsp;&nbsp;Total ')
+                        return _h
+                    st.markdown(_ord_fix2(f"<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>{_e1}BTTS SI: Total {_st_fix2.get('BTTS_SI_Total','-')} ({_st_fix2.get('BTTS_SI_Total_%','-')}%) | Local {_st_fix2.get('BTTS_SI_Local','-')} ({_st_fix2.get('BTTS_SI_Local_%','-')}%) | Visitante {_st_fix2.get('BTTS_SI_Visitante','-')} ({_st_fix2.get('BTTS_SI_Visitante_%','-')}%)<br>{_e2}BTTS SI G/E/P: Totales: G {_st_fix2.get('BTTS_SI_Gana_Total','-')} ({_st_fix2.get('BTTS_SI_Gana_Total_%','-')}%) / E {_st_fix2.get('BTTS_SI_Empata_Total','-')} ({_st_fix2.get('BTTS_SI_Empata_Total_%','-')}%) / P {_st_fix2.get('BTTS_SI_Pierde_Total','-')} ({_st_fix2.get('BTTS_SI_Pierde_Total_%','-')}%)<br>Local G {_st_fix2.get('BTTS_SI_Gana_Local','-')} ({_st_fix2.get('BTTS_SI_Gana_Local_%','-')}%) / E {_st_fix2.get('BTTS_SI_Empata_Local','-')} ({_st_fix2.get('BTTS_SI_Empata_Local_%','-')}%) / P {_st_fix2.get('BTTS_SI_Pierde_Local','-')} ({_st_fix2.get('BTTS_SI_Pierde_Local_%','-')}%)<br>Visitante G {_st_fix2.get('BTTS_SI_Gana_Visitante','-')} ({_st_fix2.get('BTTS_SI_Gana_Visitante_%','-')}%) / E {_st_fix2.get('BTTS_SI_Empata_Visitante','-')} ({_st_fix2.get('BTTS_SI_Empata_Visitante_%','-')}%) / P {_st_fix2.get('BTTS_SI_Pierde_Visitante','-')} ({_st_fix2.get('BTTS_SI_Pierde_Visitante_%','-')}%)<br>{_e3}HT 0,5: Total {_st_fix2.get('HT_Over05_Total','-')} ({_st_fix2.get('HT_Over05_Total_%','-')}%) | Local {_st_fix2.get('HT_Over05_Local','-')} ({_st_fix2.get('HT_Over05_Local_%','-')}%) | Visitante {_st_fix2.get('HT_Over05_Visitante','-')} ({_st_fix2.get('HT_Over05_Visitante_%','-')}%)<br>{_e4}Over 1,5: Total {_st_fix2.get('Over15_Total','-')} ({_st_fix2.get('Over15_Total_%','-')}%) | Local {_st_fix2.get('Over15_Local','-')} ({_st_fix2.get('Over15_Local_%','-')}%) | Visitante {_st_fix2.get('Over15_Visitante','-')} ({_st_fix2.get('Over15_Visitante_%','-')}%)<br>{_e5}Over 2,5: Total {_st_fix2.get('Over25_Total','-')} ({_st_fix2.get('Over25_Total_%','-')}%) | Local {_st_fix2.get('Over25_Local','-')} ({_st_fix2.get('Over25_Local_%','-')}%) | Visitante {_st_fix2.get('Over25_Visitante','-')} ({_st_fix2.get('Over25_Visitante_%','-')}%)<br>{_e5b}Over 2,5 + BTTS SI: Total {_st_fix2.get('Over25_BTTS_Total','-')} ({_st_fix2.get('Over25_BTTS_Total_%','-')}%) | Local {_st_fix2.get('Over25_BTTS_Local','-')} ({_st_fix2.get('Over25_BTTS_Local_%','-')}%) | Visitante {_st_fix2.get('Over25_BTTS_Visitante','-')} ({_st_fix2.get('Over25_BTTS_Visitante_%','-')}%)<br>{_e5c}HT 0,5 + Over 2,5: Total {_st_fix2.get('HT05_Over25_Total','-')} ({_st_fix2.get('HT05_Over25_Total_%','-')}%) | Local {_st_fix2.get('HT05_Over25_Local','-')} ({_st_fix2.get('HT05_Over25_Local_%','-')}%) | Visitante {_st_fix2.get('HT05_Over25_Visitante','-')} ({_st_fix2.get('HT05_Over25_Visitante_%','-')}%)<br>{_e6}Over 3,5: Total {_st_fix2.get('Over35_Total','-')} ({_st_fix2.get('Over35_Total_%','-')}%) | Local {_st_fix2.get('Over35_Local','-')} ({_st_fix2.get('Over35_Local_%','-')}%) | Visitante {_st_fix2.get('Over35_Visitante','-')} ({_st_fix2.get('Over35_Visitante_%','-')}%)<br>{_e7}Goles 2ª parte 2+: Total {_st_fix2.get('Over15_2P_Total','-')} ({_st_fix2.get('Over15_2P_Total_%','-')}%) | Local {_st_fix2.get('Over15_2P_Local','-')} ({_st_fix2.get('Over15_2P_Local_%','-')}%) | Visitante {_st_fix2.get('Over15_2P_Visitante','-')} ({_st_fix2.get('Over15_2P_Visitante_%','-')}%)<br>{_e8}HT 0-0 -> Over 1,5 2ª: Total {_st_fix2.get('HT00_Over15_2P_Total','-')} ({_st_fix2.get('HT00_Over15_2P_Total_%','-')}%) | Local {_st_fix2.get('HT00_Over15_2P_Local','-')} ({_st_fix2.get('HT00_Over15_2P_Local_%','-')}%) | Visitante {_st_fix2.get('HT00_Over15_2P_Visitante','-')} ({_st_fix2.get('HT00_Over15_2P_Visitante_%','-')}%)<br>{_e9}Goles 80+ GANANDO: Total {_st_fix2.get('G80_Gana_Total_ConGolFavor','-')}/{_st_fix2.get('G80_Gana_Total_Partidos','-')} ({_st_fix2.get('G80_Gana_Total_ConGolFavor_%','-')}%) GF {_st_fix2.get('G80_Gana_Total_GF','-')} GC {_st_fix2.get('G80_Gana_Total_GC','-')} | Local {_st_fix2.get('G80_Gana_Local_ConGolFavor','-')}/{_st_fix2.get('G80_Gana_Local_Partidos','-')} ({_st_fix2.get('G80_Gana_Local_ConGolFavor_%','-')}%) | Visitante {_st_fix2.get('G80_Gana_Visitante_ConGolFavor','-')}/{_st_fix2.get('G80_Gana_Visitante_Partidos','-')} ({_st_fix2.get('G80_Gana_Visitante_ConGolFavor_%','-')}%)<br>{_e10}Goles 80+ EMPATANDO: Total {_st_fix2.get('G80_Empata_Total_ConGolFavor','-')}/{_st_fix2.get('G80_Empata_Total_Partidos','-')} ({_st_fix2.get('G80_Empata_Total_ConGolFavor_%','-')}%) GF {_st_fix2.get('G80_Empata_Total_GF','-')} GC {_st_fix2.get('G80_Empata_Total_GC','-')} | Local {_st_fix2.get('G80_Empata_Local_ConGolFavor','-')}/{_st_fix2.get('G80_Empata_Local_Partidos','-')} ({_st_fix2.get('G80_Empata_Local_ConGolFavor_%','-')}%) | Visitante {_st_fix2.get('G80_Empata_Visitante_ConGolFavor','-')}/{_st_fix2.get('G80_Empata_Visitante_Partidos','-')} ({_st_fix2.get('G80_Empata_Visitante_ConGolFavor_%','-')}%)<br>{_e11}Goles 80+ PERDIENDO: Total {_st_fix2.get('G80_Pierde_Total_ConGolFavor','-')}/{_st_fix2.get('G80_Pierde_Total_Partidos','-')} ({_st_fix2.get('G80_Pierde_Total_ConGolFavor_%','-')}%) GF {_st_fix2.get('G80_Pierde_Total_GF','-')} GC {_st_fix2.get('G80_Pierde_Total_GC','-')} | Local {_st_fix2.get('G80_Pierde_Local_ConGolFavor','-')}/{_st_fix2.get('G80_Pierde_Local_Partidos','-')} ({_st_fix2.get('G80_Pierde_Local_ConGolFavor_%','-')}%) | Visitante {_st_fix2.get('G80_Pierde_Visitante_ConGolFavor','-')}/{_st_fix2.get('G80_Pierde_Visitante_Partidos','-')} ({_st_fix2.get('G80_Pierde_Visitante_ConGolFavor_%','-')}%)<br>Total G/E/P: {_tg_fix2}/{_te_fix2}/{_tp_fix2} ({_tt_fix2}) | Local G/E/P: {_st_fix2.get('Local_Gana','-')}/{_st_fix2.get('Local_Empata','-')}/{_st_fix2.get('Local_Pierde','-')} ({_st_fix2.get('Local_Total','-')}) | Visitante G/E/P: {_st_fix2.get('Visitante_Gana','-')}/{_st_fix2.get('Visitante_Empata','-')}/{_st_fix2.get('Visitante_Pierde','-')} ({_st_fix2.get('Visitante_Total','-')})</div>"), unsafe_allow_html=True)
                 partidos_pred_copy_fix2.append(cabecera_txt)
                 # --- GENERA RESUMEN L/V CON JORNADAS + RESULTADO FILTRADO CORREGIDO: 1P MUESTRA HT ---
                 try:
@@ -3029,7 +3035,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             fid_r = str(rr.get('fixture_id','')).split('.')[0]
                             # --- rival + clasificacion FUZZY ---
                             opp_team = str(rr.get('AwayTeam','')).strip() if es_loc else str(rr.get('HomeTeam','')).strip()
-                            opp_norm = normaliza(opp_team)
+##
                             try:
                                 _hr_res = int(float(rr.get('HR', 0) or 0))
                             except:
@@ -3114,8 +3120,8 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                 # para HT calc cuenta todo <=45 sin filtro MIN
                                 if mm <= 45:
                                     try:
-                                        t = normaliza(ev.get('team',''))
-                                        hn_tmp = normaliza(str(rr.get('HomeTeam','')))
+                                        t = str(ev.get('team',''))
+                                        hn_tmp = str(rr.get('HomeTeam',''))
                                         if t == hn_tmp:
                                             hthg_calc += 1
                                         else:
@@ -3125,7 +3131,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                 _hay_franja = (MIN_DESDE_PRED_FIX2 is not None or MIN_HASTA_PRED_FIX2 is not None)
                                 _en_rango = (not _hay_franja) or ((MIN_DESDE_PRED_FIX2 is None or mm >= MIN_DESDE_PRED_FIX2) and (MIN_HASTA_PRED_FIX2 is None or mm <= MIN_HASTA_PRED_FIX2))
                                 _balon = " ⚽" if (_hay_franja and _en_rango) else ""
-                                es_mio = (normaliza(ev.get('team','')) == norm_eq_fix2)
+                                es_mio = (str(ev.get('team','')) == norm_eq_fix2)
                                 col = "#00c800" if es_mio else "#FF6B6B"
                                 _nom_txt = ""
                                 if st.session_state.get("ver_goleadores_fix2","OFF") != "OFF":
@@ -3174,12 +3180,12 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                     mins_txt = ""
                             # REMONTADA FIX2 - primer gol del partido, equipo ya es el que marca (tambien Own Goal)
                             _rem_txt = ""
-                            _sel_n = normaliza(nombre_eq_fix2)
-                            _hn_n = normaliza(str(rr.get('HomeTeam','')))
-                            _an_n = normaliza(str(rr.get('AwayTeam','')))
+                            _sel_n = norm_eq_fix2
+                            _hn_n = str(rr.get('HomeTeam',''))
+                            _an_n = str(rr.get('AwayTeam',''))
                             for _e0 in sorted(eventos_fix2.get(fid_r, []), key=lambda x: x.get('m',0)):
                                 if 'Missed' in _e0.get('tipo',''): continue
-                                _benef0 = normaliza(_e0.get('team',''))
+                                _benef0 = str(_e0.get('team',''))
                                 _enc0 = _an_n if _benef0 == _hn_n else _hn_n
                                 _gf0, _ga0 = (hg, ag) if _sel_n == _hn_n else (ag, hg)
                                 if _enc0 == _sel_n:
@@ -3190,16 +3196,13 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                     elif _gf0 < _ga0: _rem_txt = "<span style='background:#ff0000;color:#000;padding:0 4px;border-radius:3px;font-size:9px;font-weight:900'>LE REMONTAN-PIERDE</span>"
                                 break
                             # res_txt ya es el FINAL coloreado, siempre se muestra
-                            if _rem_txt:
-                                badge = _rem_txt
-                                _rem_line = ""
-                            else:
-                                _rem_line = ""
+                            # G/E/P primero, mensaje de remontada despues del HT
+                            _rem_line = (" " + _rem_txt) if _rem_txt else ""
                             _col_h_lin = "#fff" if es_loc else "#888"
                             _col_a_lin = "#888" if es_loc else "#fff"
                             _ph_lin = locals().get("pos_self_html", "")
                             _pa_lin = locals().get("pos_opp_html", "")
-                            inner = f"{_rem_line}<span style='font-size:11px;font-weight:900'>{res_txt} {_ht_txt}</span><br><span style='font-size:11px'>{_ph_lin if es_loc else _pa_lin}<span style='color:{_col_h_lin};font-weight:900'>{self_team if es_loc else opp_team}</span></span><br><span style='font-size:11px'>{_pa_lin if es_loc else _ph_lin}<span style='color:{_col_a_lin};font-weight:900'>{opp_team if es_loc else self_team}</span></span><br><span style='display:inline-block;margin:2px 0 0 18px;font-size:11px;font-weight:900'>{mins_txt}</span>"
+                            inner = f"<span style='font-size:11px;font-weight:900'>{res_txt} {_ht_txt}{_rem_line}</span><br><span style='font-size:11px'>{_ph_lin if es_loc else _pa_lin}<span style='color:{_col_h_lin};font-weight:900'>{self_team if es_loc else opp_team}</span></span><br><span style='font-size:11px'>{_pa_lin if es_loc else _ph_lin}<span style='color:{_col_a_lin};font-weight:900'>{opp_team if es_loc else self_team}</span></span><br><span style='display:inline-block;margin:2px 0 0 18px;font-size:11px;font-weight:900'>{mins_txt}</span>"
                             filt_por_j[jn] = (inner, es_loc, badge)
                             continue
                             
@@ -3229,7 +3232,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                         else:
                             try:
                                 _r_hueco = df_team_base_total_fix2[df_team_base_total_fix2['J_EQ']==jn].iloc[0]
-                                _es_loc_hueco = normaliza(str(_r_hueco.get('HomeTeam',''))) == norm_eq_fix2
+                                _es_loc_hueco = str(_r_hueco.get('HomeTeam','')) == norm_eq_fix2
                                 _txt_hueco = f"<div style='margin:0;padding:1px 6px;line-height:1.1;background:#000;border:none;border-radius:6px;opacity:0.45'><span style='color:#888;font-weight:900;font-size:8px'>J{jn}</span> <span style='color:#888'>_</span></div>"
                                 if _es_loc_hueco:
                                     lista_loc_plain.append(_txt_hueco)
@@ -3245,10 +3248,9 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                     r_base = _df_b.iloc[0] if not _df_b.empty else df_team_base_total_fix2[df_team_base_total_fix2['Jornada']==jn].iloc[0]
                                 else:
                                     r_base = df_team_base_total_fix2[df_team_base_total_fix2['Jornada']==jn].iloc[0]
-                                es_loc_base = normaliza(str(r_base.get('HomeTeam',''))) == norm_eq_fix2
+                                es_loc_base = str(r_base.get('HomeTeam','')) == norm_eq_fix2
                                 _h0 = str(r_base.get('HomeTeam','')).strip()
                                 _a0 = str(r_base.get('AwayTeam','')).strip()
-                                _lg0 = normaliza(r_base.get('League',''))
                                 _j0_antes = int(jn) - 1
                                 try:
                                     _hg = int(float(r_base.get('FTHG',0) or 0)); _ag = int(float(r_base.get('FTAG',0) or 0))
@@ -3261,8 +3263,8 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                         _c1=0; _c2=0
                                         for _ev in eventos_fix2.get(_fid_tmp, []):
                                             if _ev.get('m',999) <=45 and 'Missed' not in _ev.get('tipo',''):
-                                                _t = normaliza(_ev.get('team',''))
-                                                if _t == normaliza(_h0):
+                                                _t = str(_ev.get('team',''))
+                                                if _t == _h0:
                                                     _c1+=1
                                                 else:
                                                     _c2+=1
@@ -3337,7 +3339,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                 if pd.isna(v): return None
                                 return int(float(v))
                             except: return None
-                        if normaliza(_r0_self.get('HomeTeam','')) == norm_eq_fix2:
+                        if str(_r0_self.get('HomeTeam','')) == norm_eq_fix2:
                             _pos_self = _cn3(_r0_self.get('HomeClasPos'))
                         else:
                             _pos_self = _cn3(_r0_self.get('AwayClasPos'))
@@ -4383,441 +4385,7 @@ with st.expander("LIVE - EMPATE ROTO 80-90 / 85-90 / 90'", expanded=False):
 # 
 # 
 # 
-
-# ================= BLOQUE AGENDA APUESTA V2 - CON BANCA =================
-# TAG: [AGENDA-APUESTA-V2-BANCA]
-with st.expander("BLOQUE AGENDA APUESTA - BANCA", expanded=False):
-    import pathlib, datetime
-    import pandas as pd
-
-    # --- FUENTE UNICA: CSV DEL REPO ---
-    path_apuestas = pathlib.Path(__file__).parent.resolve() / "apuestas_asentadas.csv"
-    path_agenda = pathlib.Path(__file__).parent.resolve() / "agenda_apuestas.csv"  # solo para tus PENDIENTES a mano
-    path_banca = pathlib.Path(__file__).parent.resolve() / "banca_config.csv"
-
-    def _leer_agenda():
-        # Lee apuestas_asentadas.csv del repo y lo convierte al formato que ya usa el bloque
-        # + lo que tengas a mano en agenda_apuestas.csv (PENDIENTE)
-        _rows = []
-        if path_apuestas.exists():
-            try:
-                _raw = pd.read_csv(path_apuestas)
-                _raw = _raw[~_raw['ID_Apuesta'].astype(str).str.contains('RESUMEN', na=False)]
-                for _, _r in _raw.iterrows():
-                    _part = str(_r.get('Partidos_Marcador', '') or '')
-                    _tipo = str(_r.get('Tipo', '')).strip().lower()
-                    _multi = _tipo != "simple"
-                    if _multi:
-                        _liga = "Combinadas"
-                        _first = _part.split(' | ')[0] if ' | ' in _part else _part
-                        _first = _first.split(' (')[0].strip()
-                        _first = _first.rsplit(' ', 1)[0].strip() if ' vs ' in _first and ' ' in _first else _first
-                        _e1 = _first.split(' vs ')[0].strip() if ' vs ' in _first else ""
-                        _e2 = _first.split(' vs ')[1].strip() if ' vs ' in _first else ""
-                    else:
-                        _p = _part.split(' | ')[0] if ' | ' in _part else _part
-                        _e1 = _p.split(' vs ')[0].strip() if ' vs ' in _p else ""
-                        _e2 = _p.split(' vs ')[1].strip() if ' vs ' in _p else ""
-                        # liga desde base_partidos.csv - mapa incrustado, sin leer archivo
-                        _liga = "Ligas random"
-                        try:
-                            if not hasattr(_leer_agenda, "_map_bp"):
-                                import re as _re_bp, unicodedata as _ud_bp
-                                def _norm_bp(s):
-                                    s = str(s or "").upper()
-                                    s = ''.join(c for c in _ud_bp.normalize('NFD', s) if _ud_bp.category(c) != 'Mn')
-                                    s = _re_bp.sub(r'[^A-Z0-9 ]', ' ', s)
-                                    return _re_bp.sub(r'\s+', ' ', s).strip()
-                                _leer_agenda._norm_bp = _norm_bp
-                                _leer_agenda._map_bp = {
-                                    "ALAVES": "【entity-LALIGA EA SPORTS¦canonical_name=LALIGA EA SPORTS】", "ALBACETE": "LALIGA HYPERMOTION", "ALGECIRAS": "PRIMERA FEDERACION GRUPO 2",
-                                    "ARGES PITESTI": "LIGA I RUMANIA", "AROUCA": "【entity-LIGA PORTUGAL¦canonical_name=LIGA PORTUGAL】", "ASTON VILLA": "【entity-PREMIER LEAGUE¦canonical_name=PREMIER LEAGUE】",
-                                    "ATROMITOS": "SUPER LEAGUE GRECIA", "BENFICA": "【entity-LIGA PORTUGAL¦canonical_name=LIGA PORTUGAL】", "BHAYANGKARA FC": "LIGA 1 INDONESIA",
-                                    "BOURNEMOUTH": "【entity-PREMIER LEAGUE¦canonical_name=PREMIER LEAGUE】", "BURGOS": "LALIGA HYPERMOTION", "CAGLIARI": "SERIE A ITALIA",
-                                    "CD CORIA": "PRIMERA FEDERACION GRUPO 1", "CERRO PORTENO": "PRIMERA DIVISION PARAGUAY", "CHELSEA": "【entity-PREMIER LEAGUE¦canonical_name=PREMIER LEAGUE】",
-                                    "COLO COLO": "PRIMERA DIVISION CHILE", "DEPORTIVO RECOLETA": "PRIMERA DIVISION PARAGUAY", "ESPANYOL": "【entity-LALIGA EA SPORTS¦canonical_name=LALIGA EA SPORTS】",
-                                    "EVERTON DE VINA": "PRIMERA DIVISION CHILE", "EXCELSIOR": "EREDIVISIE", "FAMALICAO": "【entity-LIGA PORTUGAL¦canonical_name=LIGA PORTUGAL】",
-                                    "【entity-FIORENTINA¦canonical_name=Fiorentina】": "SERIE A ITALIA", "FRANCS BORAINS": "CHALLENGER PRO LEAGUE BELGICA 2DA", "FROSINONE": "SERIE A ITALIA",
-                                    "FULHAM": "【entity-PREMIER LEAGUE¦canonical_name=PREMIER LEAGUE】", "GIMHAE CITY": "K LEAGUE 2", "GO AHEAD EAGLES": "EREDIVISIE",
-                                    "GORNIK ZABRZE": "EKSTRAKLASA", "GRAZER AK": "BUNDESLIGA AUSTRIA", "IPSWICH": "【entity-PREMIER LEAGUE¦canonical_name=PREMIER LEAGUE】",
-                                    "JEONBUK MOTORS": "K LEAGUE 1", "JEONNAM DRAGONS": "K LEAGUE 2", "JUVENTUD TORREMOLINOS": "PRIMERA FEDERACION GRUPO 2",
-                                    "【entity-JUVENTUS¦canonical_name=Juventus】": "SERIE A ITALIA", "KORONA KIELCE": "EKSTRAKLASA", "LECCE": "SERIE A ITALIA",
-                                    "LEEDS": "【entity-PREMIER LEAGUE¦canonical_name=PREMIER LEAGUE】", "LEGANES": "LALIGA HYPERMOTION", "LUDOGORETS": "FIRST LEAGUE BULGARIA",
-                                    "MARSEILLE": "LIGUE 1", "MIRANDES": "PRIMERA FEDERACION GRUPO 1", "NEWCASTLE": "PREMIER LEAGUE",
-                                    "NUBLENSE": "PRIMERA DIVISION CHILE", "OFI": "SUPER LEAGUE GRECIA", "PAJU CITIZEN": "K LEAGUE 2",
-                                    "PANATHINAIKOS": "SUPER LEAGUE GRECIA", "PAOK": "SUPER LEAGUE GRECIA", "PRESTON": "CHAMPIONSHIP",
-                                    "PSIM YOGYAKARTA": "LIGA 1 INDONESIA", "PSM MAKASSAR": "LIGA 1 INDONESIA", "PSS SLEMAN": "LIGA 1 INDONESIA",
-                                    "RADOMIAK RADOM": "EKSTRAKLASA", "RAYO VALLECANO": "LALIGA EA SPORTS", "REAL MADRID": "LALIGA EA SPORTS",
-                                    "REAL MURCIA": "PRIMERA FEDERACION GRUPO 2", "REAL SOCIEDAD": "LALIGA EA SPORTS", "SEOUL E LAND FC": "K LEAGUE 2",
-                                    "SEVILLA": "LALIGA EA SPORTS", "SOUTHAMPTON": "CHAMPIONSHIP", "SPORTING GIJON": "LALIGA HYPERMOTION",
-                                    "SPORTING HASSELT": "CHALLENGER PRO LEAGUE BELGICA 2DA", "SUNDERLAND": "PREMIER LEAGUE", "TORINO": "SERIE A ITALIA",
-                                    "TOTTENHAM": "PREMIER LEAGUE", "UD OURENSE": "PRIMERA FEDERACION GRUPO 1", "UNIVERSIDAD DE CHILE": "PRIMERA DIVISION CHILE",
-                                    "UTA ARAD": "LIGA I RUMANIA", "VALLADOLID": "LALIGA HYPERMOTION", "WIECZYSTA KRAKOW": "EKSTRAKLASA",
-                                    "WSG WATTENS": "BUNDESLIGA AUSTRIA", "AL JABALAIN": "SAUDI FIRST DIVISION LEAGUE",
-                                }
-                            _l1 = _leer_agenda._map_bp.get(_leer_agenda._norm_bp(_e1))
-                            _l2 = _leer_agenda._map_bp.get(_leer_agenda._norm_bp(_e2))
-                            if _l1 and _l1 == _l2:
-                                _liga = _l1
-                            elif _l1:
-                                _liga = _l1
-                            elif _l2:
-                                _liga = _l2
-                        except Exception:
-                            pass
-                    _res = str(_r.get('Resultado', '')).upper()
-                    _res = "GANADA" if _res == "GANADA" else "PERDIDA" if _res == "PERDIDA" else "NULA"
-                    _f = pd.to_datetime(_r.get('Realizada'), errors='coerce')
-                    _rows.append({
-                        "Fecha": _f.strftime("%d/%m/%Y %H:%M") if pd.notna(_f) else str(_r.get('Realizada', '')),
-                        "Liga": _liga, "Equipo1": _e1, "Equipo2": _e2, "Minuto": 0,
-                        "Cuota": float(pd.to_numeric(_r.get('Cuota_Total'), errors='coerce') or 0) if str(_r.get('Cuota_Total', '')).strip() not in ["", "nan"] else 0.0,
-                        "Importe": float(_r.get('Cantidad_Apostada_EUR', 0) or 0),
-                        "Resultado": _res, "Beneficio": float(_r.get('Beneficio_EUR', 0) or 0), "Banca": 0,
-                        "Apuesta": f"{_r.get('Selecciones', '')} | {_part} | ID:{_r.get('ID_Apuesta', '')}",
-                        "ID_Apuesta": str(_r.get('ID_Apuesta', '')),
-                    })
-            except Exception:
-                pass
-        _df = pd.DataFrame(_rows)
-        # + tus pendientes a mano, si los hay
-        if path_agenda.exists():
-            try:
-                _man = pd.read_csv(path_agenda)
-                if not _man.empty:
-                    _df = pd.concat([_df, _man], ignore_index=True) if not _df.empty else _man
-            except Exception:
-                pass
-        if not _df.empty:
-            _df['_ord'] = pd.to_datetime(_df['Fecha'], format="%d/%m/%Y %H:%M", errors='coerce')
-            _df = _df.sort_values('_ord').drop(columns=['_ord']).reset_index(drop=True)
-            # recalcula Banca en orden
-            _run = float(banca_inicial_default); _b = []
-            for _, _rr in _df.iterrows():
-                if _rr['Resultado'] == "PENDIENTE":
-                    _b.append(round(_run, 2))
-                else:
-                    _run += float(_rr['Beneficio']); _b.append(round(_run, 2))
-            _df['Banca'] = _b
-        return _df
-
-    def _norm_liga(x):
-        s = str(x or "").strip().upper()
-        if s in ["LIGA 1 INDON", "LIGA 1 INDON."]: s = "LIGA 1 INDONESIA"
-        if s == "SERIE A": s = "SERIE A ITALIA"
-        return s
-
-    # --- CARGA CONFIG BANCA ---
-    banca_inicial_default = 346.0
-    if path_banca.exists():
-        try:
-            df_bc = pd.read_csv(path_banca)
-            banca_inicial_default = float(df_bc['banca_inicial'].iloc[-1])
-        except:
-            pass
-    
-    ligas_base = []
-    equipos_base = []
-    try:
-        for p in [pathlib.Path(__file__).parent.resolve() / "Base-Clasificacion-Jornada.csv", pathlib.Path("Base-Clasificacion-Jornada.csv")]:
-            if p.exists():
-                df_tmp = pd.read_csv(p, encoding='utf-8-sig')
-                ligas_base = sorted(df_tmp['League'].dropna().unique().tolist())
-                equipos_base = sorted(df_tmp['Team'].dropna().unique().tolist())
-                break
-    except:
-        pass
-    if not ligas_base:
-        ligas_base = ["2 BUNDESLIGA","LIGA 1 TUNEZ","2 LIGA AUSTRIA 2DA","PRIMERA DIVISION"]
-    for _lm in ["2ª Singapur","Ligas random","Combinadas"]:
-        if _lm not in ligas_base:
-            ligas_base.append(_lm)
-    if not equipos_base:
-        equipos_base = ["1 FC NURNBERG","1 FC KAISERSLAUTERN"]
-
-    # --- BANCA ACTUAL CALCULADA ---
-    banca_actual = banca_inicial_default
-    beneficio_total = 0
-    if path_apuestas.exists() or path_agenda.exists():
-        try:
-            df_tmp_ag = _leer_agenda()
-            if 'Beneficio' in df_tmp_ag.columns:
-                beneficio_total = pd.to_numeric(df_tmp_ag['Beneficio'], errors='coerce').fillna(0).sum()
-                banca_actual = banca_inicial_default + beneficio_total
-            elif 'Resultado' in df_tmp_ag.columns:
-                # migra vieja
-                pass
-        except:
-            pass
-
-    c_bank1, c_bank2, c_bank3 = st.columns(3)
-    with c_bank1:
-        banca_inicial = st.number_input("BANCA INICIAL", min_value=1.0, value=float(banca_inicial_default), step=10.0, key="banca_inicial_v2")
-        if st.button("💾 GUARDAR BANCA INICIAL", key="save_banca"):
-            pd.DataFrame([{"banca_inicial": banca_inicial, "fecha": datetime.datetime.now().strftime("%d/%m/%Y")}]).to_csv(path_banca, index=False)
-            st.success(f"Banca inicial guardada: {banca_inicial}"); st.rerun()
-    with c_bank2:
-        st.metric("BANCA ACTUAL", f"{banca_actual:.2f}€", f"{beneficio_total:+.2f}€")
-    with c_bank3:
-        st.metric("BENEFICIO", f"{beneficio_total:.2f}€")
-
-    # --- FORM APUESTA ---
-    c1, c2, c3 = st.columns(3)
-    with c1:
-        liga_ap = st.selectbox("LIGA", ligas_base, key="liga_agenda_v2")
-    if liga_ap == "Combinadas":
-        liga_manual_ap = st.text_input("LIGA A MANO", value="", key="liga_combi_v2", placeholder="Ej: COMBINADA CHAMPIONS + LIGA")
-        liga_ap = liga_manual_ap.strip() if liga_manual_ap.strip() else "Combinadas"
-        eq_combi_txt = st.text_area("EQUIPOS COMBINADA (1 por línea)", placeholder="QPR\nSTURM GRAZ\nNURNBERG", key="eq_combi_v2", height=70)
-        _eqs_combi = [x.strip() for x in eq_combi_txt.splitlines() if x.strip()]
-        eq1_ap = " + ".join(_eqs_combi) if _eqs_combi else ""
-        eq2_ap = ""
-    else:
-        with c2:
-            if liga_ap in ["2ª Singapur","Ligas random"]:
-                eq1_ap = st.text_input("EQUIPO 1 (LOCAL)", value="", key="eq1_manual_v2")
-            else:
-                eq1_ap = st.selectbox("EQUIPO 1 (LOCAL)", equipos_base, key="eq1_agenda_v2")
-        with c3:
-            if liga_ap in ["2ª Singapur","Ligas random"]:
-                eq2_ap = st.text_input("EQUIPO 2 (VISITANTE)", value="", key="eq2_manual_v2")
-            else:
-                eq2_ap = st.selectbox("EQUIPO 2 (VISITANTE)", equipos_base, key="eq2_agenda_v2")
-
-    c4, c5, c6, c7 = st.columns(4)
-    with c4:
-        minuto_ap = st.number_input("MINUTO", min_value=0, max_value=120, value=80, key="min_agenda_v2")
-    with c5:
-        cuota_ap = st.number_input("CUOTA", min_value=1.01, max_value=100.0, value=2.10, step=0.05, format="%.2f", key="cuota_agenda_v2")
-    with c6:
-        importe_ap = st.number_input("IMPORTE €", min_value=0.5, max_value=10000.0, value=10.0, step=1.0, key="importe_agenda_v2")
-    with c7:
-        resultado_ap = st.selectbox("RESULTADO", ["PENDIENTE","GANADA","PERDIDA","NULA"], key="res_agenda_v2")
-
-    texto_ap = st.text_area("QUE METI", placeholder="Ej: GOL 80-90 QPR, OVER 1.5...", key="texto_agenda_v2", height=70)
-
-    # calculo preview
-    if resultado_ap == "GANADA":
-        benef_preview = importe_ap * cuota_ap - importe_ap
-    elif resultado_ap == "PERDIDA":
-        benef_preview = -importe_ap
-    else:
-        benef_preview = 0.0
-    # --- ALARMA PRE-GUARDAR: EDGE / PLANO / ROJO ---
-    try:
-        _hist = _leer_agenda() if path_agenda.exists() else pd.DataFrame()
-        def _veredicto(sub, nombre):
-            if sub.empty or len(sub) < 2:
-                return f"⚪ {nombre}: SIN DATOS ({len(sub)} apuestas)"
-            ben = pd.to_numeric(sub['Beneficio'], errors='coerce').fillna(0).sum()
-            gw = (sub['Resultado']=="GANADA").sum()
-            if ben > 2: return f"🟢 {nombre}: TIENES EDGE | {gw}/{len(sub)} | {ben:+.0f}€"
-            if ben >= -2: return f"🟡 {nombre}: AQUÍ PLANO | {gw}/{len(sub)} | {ben:+.0f}€"
-            return f"🔴 {nombre}: AQUÍ SUELE SER ROJO | {gw}/{len(sub)} | {ben:+.0f}€"
-        _h = _hist[_hist['Resultado'].isin(['GANADA','PERDIDA'])].copy() if not _hist.empty else pd.DataFrame()
-        if not _h.empty:
-            _h['Liga_N'] = _h['Liga'].apply(_norm_liga)
-            _liga_n = _norm_liga(liga_ap)
-            _v_liga = _veredicto(_h[_h['Liga_N']==_liga_n], f"LIGA {_liga_n or '-'}")
-            _v_min = _veredicto(_h[(pd.to_numeric(_h['Minuto'], errors='coerce')>=minuto_ap-5) & (pd.to_numeric(_h['Minuto'], errors='coerce')<=minuto_ap+5)], f"MINUTO ~{minuto_ap}'")
-            _v_cuota = _veredicto(_h[(pd.to_numeric(_h['Cuota'], errors='coerce')>=cuota_ap-0.5) & (pd.to_numeric(_h['Cuota'], errors='coerce')<=cuota_ap+0.5)], f"CUOTA ~@{cuota_ap:.2f}")
-            _rojos = sum(["🔴" in x for x in [_v_liga, _v_min, _v_cuota]])
-            _verdes = sum(["🟢" in x for x in [_v_liga, _v_min, _v_cuota]])
-            if _rojos >= 2: _titulo = "🔴 NO LO METAS - 2 o más en rojo"; _bg = "#3d0a0a"
-            elif _verdes >= 2: _titulo = "🟢 TIENES EDGE - dale"; _bg = "#0a3d24"
-            elif _rojos == 1: _titulo = "🟡 CUIDADO - 1 en rojo"; _bg = "#3d320a"
-            else: _titulo = "🟡 SIN EDGE CLARO"; _bg = "#222"
-            st.markdown(f"<div style='background:{_bg};color:#fff;font-family:monospace;font-size:11px;font-weight:900;padding:8px;border-radius:6px;line-height:1.8'>{_titulo}<br>{_v_liga}<br>{_v_min}<br>{_v_cuota}</div>", unsafe_allow_html=True)
-    except Exception as _e:
-        pass
-
-    if st.button("💾 GUARDAR APUESTA CON BANCA", key="guardar_agenda_v2"):
-        if resultado_ap == "GANADA":
-            beneficio = importe_ap * cuota_ap - importe_ap
-        elif resultado_ap == "PERDIDA":
-            beneficio = -importe_ap
-        else:
-            beneficio = 0.0
-        
-        nueva_banca = banca_actual + beneficio if resultado_ap != "PENDIENTE" else banca_actual
-
-        liga_ap = _norm_liga(liga_ap)
-        nueva = {
-            "Fecha": datetime.datetime.now().strftime("%d/%m/%Y %H:%M"),
-            "Liga": liga_ap,
-            "Equipo1": eq1_ap,
-            "Equipo2": eq2_ap,
-            "Minuto": minuto_ap,
-            "Cuota": cuota_ap,
-            "Importe": importe_ap,
-            "Resultado": resultado_ap,
-            "Beneficio": round(beneficio,2),
-            "Banca": round(nueva_banca,2),
-            "Apuesta": texto_ap
-        }
-        df_new = pd.DataFrame([nueva])
-        if path_agenda.exists():
-            df_old = _leer_agenda()
-            # migrar columnas viejas si faltan
-            for col in ["Importe","Resultado","Beneficio","Banca"]:
-                if col not in df_old.columns:
-                    df_old[col] = 0 if col!="Resultado" else "PENDIENTE"
-            df_all = pd.concat([df_old, df_new], ignore_index=True)
-        else:
-            df_all = df_new
-        
-        # RECALCULA TODA LA BANCA EN ORDEN PARA NO DESFASE
-        df_all['Beneficio'] = pd.to_numeric(df_all['Beneficio'], errors='coerce').fillna(0)
-        banca_run = banca_inicial
-        bancas = []
-        for _, r in df_all.iterrows():
-            if r['Resultado'] == "PENDIENTE":
-                bancas.append(round(banca_run,2))
-            else:
-                banca_run += float(r['Beneficio'])
-                bancas.append(round(banca_run,2))
-        df_all['Banca'] = bancas
-        
-        df_all.to_csv(path_agenda, index=False, encoding='utf-8-sig')
-        st.success(f"Guardada: {eq1_ap} vs {eq2_ap} {resultado_ap} {beneficio:+.2f}€ | Banca {banca_run:.2f}€")
-        st.rerun()
-
-    # --- EDITAR RESULTADO RAPIDO ---
-    if path_apuestas.exists() or path_agenda.exists():
-        df_ag = _leer_agenda()
-        if not df_ag.empty:
-            # stats
-            tot = len(df_ag)
-            gan = len(df_ag[df_ag['Resultado']=="GANADA"]) if 'Resultado' in df_ag.columns else 0
-            per = len(df_ag[df_ag['Resultado']=="PERDIDA"]) if 'Resultado' in df_ag.columns else 0
-            pen = len(df_ag[df_ag['Resultado']=="PENDIENTE"]) if 'Resultado' in df_ag.columns else 0
-            stake_tot = pd.to_numeric(df_ag['Importe'], errors='coerce').fillna(0).sum() if 'Importe' in df_ag.columns else 0
-            # --- DONDE GANO / DONDE FALLO ---
-            try:
-                _a = df_ag.copy()
-                _a['Importe'] = pd.to_numeric(_a['Importe'], errors='coerce').fillna(0)
-                _a['Beneficio'] = pd.to_numeric(_a['Beneficio'], errors='coerce').fillna(0)
-                _a['Minuto'] = pd.to_numeric(_a['Minuto'], errors='coerce').fillna(0)
-                _a['Cuota'] = pd.to_numeric(_a['Cuota'], errors='coerce').fillna(0)
-                _a = _a[_a['Resultado'].isin(['GANADA','PERDIDA'])]
-                _a['Liga'] = _a['Liga'].apply(_norm_liga)
-                def _resumen_grupo(d, col):
-                    rows=[]
-                    for k, g in d.groupby(col):
-                        n=len(g); gw=(g['Resultado']=='GANADA').sum(); ben=g['Beneficio'].sum(); stak=g['Importe'].sum()
-                        roi=(ben/stak*100) if stak else 0
-                        if ben > 2: _c="#00E676"; _bg="#0a3d24"; _tag="🟢 GANO"; _ord=0
-                        elif ben >= -2: _c="#FFD600"; _bg="#3d320a"; _tag="🟡 PLANO"; _ord=1
-                        else: _c="#FF5252"; _bg="#3d0a0a"; _tag="🔴 PIERDO"; _ord=2
-                        _line=f"<span style='background:{_bg};color:{_c};font-weight:900;padding:1px 5px;border-radius:4px'>{_tag}</span> {k}: {gw}/{n} ({gw/n*100:.0f}%) | <b style='color:{_c}'>{ben:+.0f}€ | ROI {roi:+.0f}%</b>"
-                        rows.append((_ord, -ben, _line))
-                    rows.sort()
-                    return "<br>".join([r[2] for r in rows]) if rows else "-"
-                _a['MIN_RANGO'] = pd.cut(_a['Minuto'], [-1,60,75,85,90,200], labels=["0-60'","60-75'","75-85'","85-90'","90'+"])
-                _a['CUOTA_RANGO'] = pd.cut(_a['Cuota'], [0,2,3,4,100], labels=["@1-2","@2-3","@3-4","@4+"])
-                _liga_txt = _resumen_grupo(_a, 'Liga')
-                _min_txt = _resumen_grupo(_a, 'MIN_RANGO')
-                _cuota_txt = _resumen_grupo(_a, 'CUOTA_RANGO')
-                st.markdown(f"<div style='font-family:monospace;font-size:10px;background:#111;color:#fff;padding:8px;border:1px solid #333;border-radius:6px;line-height:1.7'><b style='color:#00E676'>POR LIGA:</b><br>{_liga_txt}<br><br><b style='color:#FFD600'>POR MINUTO:</b><br>{_min_txt}<br><br><b style='color:#00BFFF'>POR CUOTA:</b><br>{_cuota_txt}</div>", unsafe_allow_html=True)
-            except Exception as _e:
-                st.caption(f"Sin stats: {_e}")
-            
-            # tabla editable - cambia PENDIENTE a GANADA/PERDIDA y recalcula banca
-            for i, r in df_ag.tail(30).sort_index(ascending=False).iterrows():
-                col = "#0f8105" if r.get('Resultado')=="GANADA" else "#f31818" if r.get('Resultado')=="PERDIDA" else "#666"
-                benef = r.get('Beneficio',0); banca_r = r.get('Banca', banca_actual)
-                _liga_s = str(r.get('Liga','') or '')[:12]
-                _e1_s = str(r.get('Equipo1','') or '')[:10]
-                _e2_s = str(r.get('Equipo2','') or '')[:10]
-                st.markdown(f"<div style='background:#1a1a1a;color:#fff;font-family:monospace;font-size:11px;font-weight:900;padding:6px;border-radius:6px 6px 0 0'>[<span style='color:{col}'>{r.get('Resultado','-')}</span>] ID:{i} {r.get('Fecha','')} | {_liga_s} | {_e1_s} vs {_e2_s} | {r.get('Minuto','')}' | @{r.get('Cuota','')} x {r.get('Importe',0)}€ = {benef:+.2f}€ | Banca {banca_r}€</div>", unsafe_allow_html=True)
-                with st.expander("✏️ EDITAR ESTA APUESTA", expanded=False):
-                    c_e1, c_e2 = st.columns(2)
-                    with c_e1:
-                        n_liga = st.text_input("LIGA", value=str(r.get('Liga','')), key=f"e_liga_{i}")
-                        n_eq1 = st.text_input("EQUIPO 1", value=str(r.get('Equipo1','')), key=f"e_eq1_{i}")
-                        n_min = st.number_input("MINUTO", min_value=0, max_value=120, value=int(float(r.get('Minuto',80))), key=f"e_min_{i}")
-                        n_imp = st.number_input("IMPORTE €", min_value=0.5, value=float(r.get('Importe',10)), key=f"e_imp_{i}")
-                    with c_e2:
-                        n_eq2 = st.text_input("EQUIPO 2", value=str(r.get('Equipo2','')), key=f"e_eq2_{i}")
-                        n_cuota = st.number_input("CUOTA", min_value=1.01, value=max(1.01, float(pd.to_numeric(r.get('Cuota', 2.1), errors='coerce') or 2.1)), step=0.05, key=f"e_cuota_{i}")
-                        n_res = st.selectbox("RESULTADO", ["GANADA","PERDIDA","NULA","PENDIENTE"], index=["GANADA","PERDIDA","NULA","PENDIENTE"].index(r.get('Resultado','PENDIENTE')) if r.get('Resultado') in ["GANADA","PERDIDA","NULA","PENDIENTE"] else 3, key=f"e_res_{i}")
-                    n_txt = st.text_input("QUE METI", value=str(r.get('Apuesta','')), key=f"e_txt_{i}")
-                    c_g, c_b = st.columns(2)
-                    with c_g:
-                        if st.button("💾 GUARDAR CAMBIOS", key=f"save_e_{i}", use_container_width=True):
-                            df_ag.loc[i,'Liga']=_norm_liga(n_liga); df_ag.loc[i,'Equipo1']=n_eq1; df_ag.loc[i,'Equipo2']=n_eq2; df_ag.loc[i,'Minuto']=n_min; df_ag.loc[i,'Cuota']=n_cuota; df_ag.loc[i,'Importe']=n_imp; df_ag.loc[i,'Resultado']=n_res; df_ag.loc[i,'Apuesta']=n_txt
-                            df_ag.loc[i,'Beneficio']=round(n_imp*n_cuota-n_imp,2) if n_res=="GANADA" else round(-n_imp,2) if n_res=="PERDIDA" else 0.0
-                            banca_run=banca_inicial; bancas=[]
-                            for _, rr in df_ag.iterrows():
-                                if rr['Resultado']=="PENDIENTE": bancas.append(round(banca_run,2))
-                                else: banca_run+=float(rr['Beneficio']); bancas.append(round(banca_run,2))
-                            df_ag['Banca']=bancas; df_ag.to_csv(path_agenda, index=False, encoding='utf-8-sig'); st.rerun()
-                    with c_b:
-                        if st.button("🗑 BORRAR ESTA", key=f"del_e_{i}", use_container_width=True):
-                            df_ag = df_ag.drop(index=i); banca_run=banca_inicial; bancas=[]
-                            for _, rr in df_ag.iterrows():
-                                if rr['Resultado']=="PENDIENTE": bancas.append(round(banca_run,2))
-                                else: banca_run+=float(rr['Beneficio']); bancas.append(round(banca_run,2))
-                            df_ag['Banca']=bancas; df_ag.to_csv(path_agenda, index=False, encoding='utf-8-sig'); st.rerun()
-            
-            c_edit1, c_edit2, c_edit3 = st.columns([1,1,1])
-            with c_edit1:
-                idx_edit = st.number_input("ID a editar (fila)", min_value=0, max_value=len(df_ag)-1, value=int(len(df_ag)-1), key="idx_edit_banca")
-            with c_edit2:
-                nuevo_res = st.selectbox("Nuevo resultado", ["GANADA","PERDIDA","NULA","PENDIENTE"], key="nuevo_res_banca")
-            with c_edit3:
-                if st.button("✏️ ACTUALIZAR RESULTADO", key="upd_banca"):
-                    df_ag.loc[idx_edit, 'Resultado'] = nuevo_res
-                    imp = float(df_ag.loc[idx_edit, 'Importe'])
-                    cuo = float(df_ag.loc[idx_edit, 'Cuota'])
-                    if nuevo_res == "GANADA":
-                        df_ag.loc[idx_edit, 'Beneficio'] = round(imp*cuo - imp,2)
-                    elif nuevo_res == "PERDIDA":
-                        df_ag.loc[idx_edit, 'Beneficio'] = round(-imp,2)
-                    else:
-                        df_ag.loc[idx_edit, 'Beneficio'] = 0.0
-                    # recalcular banca corrida
-                    banca_run = banca_inicial
-                    bancas = []
-                    for _, rr in df_ag.iterrows():
-                        if rr['Resultado'] == "PENDIENTE":
-                            bancas.append(round(banca_run,2))
-                        else:
-                            banca_run += float(rr['Beneficio'])
-                            bancas.append(round(banca_run,2))
-                    df_ag['Banca'] = bancas
-                    df_ag.to_csv(path_agenda, index=False, encoding='utf-8-sig')
-                    st.success(f"Actualizado ID {idx_edit} -> {nuevo_res} | Banca {banca_run:.2f}"); st.rerun()
-
-            # --- COPIAR ACERTADAS / FALLADAS ---
-            try:
-                _gan = df_ag[df_ag['Resultado']=="GANADA"]
-                _per = df_ag[df_ag['Resultado']=="PERDIDA"]
-                _txt_gan = "\n".join([f"✅ GANADA | {r['Fecha']} | {_norm_liga(r['Liga'])} | {r['Equipo1']} vs {r['Equipo2']} | {r['Minuto']}' | @{r['Cuota']} x {r.get('Importe',0)}€ = {r.get('Beneficio',0):+.2f}€ | {r['Apuesta']}" for _, r in _gan.iterrows()]) or "Sin acertadas"
-                _txt_per = "\n".join([f"❌ FALLADA | {r['Fecha']} | {_norm_liga(r['Liga'])} | {r['Equipo1']} vs {r['Equipo2']} | {r['Minuto']}' | @{r['Cuota']} x {r.get('Importe',0)}€ = {r.get('Beneficio',0):+.2f}€ | {r['Apuesta']}" for _, r in _per.iterrows()]) or "Sin falladas"
-                import html as _html_ag, streamlit.components.v1 as _comp_ag
-                _txt_todo = f"ACERTADAS ({len(_gan)}):\n{_txt_gan}\n\nFALLADAS ({len(_per)}):\n{_txt_per}"
-                _comp_ag.html(f"""
-                <textarea id="txt_gan_ag" style="position:absolute;left:-9999px;">{_html_ag.escape(_txt_gan)}</textarea>
-                <textarea id="txt_per_ag" style="position:absolute;left:-9999px;">{_html_ag.escape(_txt_per)}</textarea>
-                <textarea id="txt_todo_ag" style="position:absolute;left:-9999px;">{_html_ag.escape(_txt_todo)}</textarea>
-                <div style="display:flex;gap:6px">
-                <button onclick="navigator.clipboard.writeText(document.getElementById('txt_gan_ag').value).then(()=>{{this.innerText='✓ COPIADO'}})" style="flex:1;background:#0f8105;color:#fff;border:none;border-radius:6px;padding:10px;font-weight:900;cursor:pointer;">📋 COPIAR ACERTADAS ({len(_gan)})</button>
-                <button onclick="navigator.clipboard.writeText(document.getElementById('txt_per_ag').value).then(()=>{{this.innerText='✓ COPIADO'}})" style="flex:1;background:#f31818;color:#fff;border:none;border-radius:6px;padding:10px;font-weight:900;cursor:pointer;">📋 COPIAR FALLADAS ({len(_per)})</button>
-                <button onclick="navigator.clipboard.writeText(document.getElementById('txt_todo_ag').value).then(()=>{{this.innerText='✓ COPIADO'}})" style="flex:1;background:#0A2342;color:#fff;border:none;border-radius:6px;padding:10px;font-weight:900;cursor:pointer;">📋 COPIAR TODO</button>
-                </div>
-                """, height=45)
-            except:
-                pass
-
-            if st.button("🗑 BORRAR TODO + RESET BANCA", key="borrar_agenda_v2"):
-                path_agenda.unlink(missing_ok=True)
-                st.warning("Agenda borrada - Banca vuelve a inicial")
-                st.rerun()
-# ================= FIN BLOQUE AGENDA V2 =================
-###############
-###############
-###########################################################################
+####################################
 ###############
 ###############
 ###############
@@ -5052,6 +4620,8 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
             if sA is None or sB is None:
                 st.info(f"Sin historial: A={sA is None} B={sB is None} en {liga_cruce_sel} / {cond_cruce}")
             else:
+                _hueco_coins = st.empty()
+                _hueco_liga = st.container()
                 # --- CRUCE COMBINADO: A en casa + B fuera (el escenario real del partido) ---
                 # Si cond = Todos, el cruce usa A Local + B Visitante. Si cond = Local/Visitante, usa esa condicion para ambos.
                 if cond_cruce == "Todos":
@@ -5092,6 +4662,70 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         cruce_ht05 = round((htA + htB) / 2, 1)
                     st.markdown(f"<div style='font-family:monospace;font-size:11px;font-weight:900;background:#0A2342;color:#fff;padding:6px 8px;border-radius:6px;margin:6px 0'>CRUCE REAL: {eqA_cruce} (Local {len(dfA_loc)}) + {eqB_cruce} (Visitante {len(dfB_vis)}) | Media goles/partido cruce: {cruce_tot_avg} | BTTS SI cruce: {cruce_btts}% | Over 1.5 cruce: {cruce_over15}% | Over 2.5 cruce: {cruce_over25}% | HT Over 0.5 cruce: {cruce_ht05}%</div>", unsafe_allow_html=True)
 
+                # --- INDICADOR 2o GOL HT LIVE (lee Estadisticas-Live-HT.parquet) ---
+                import math as _math_live
+                @st.cache_data(show_spinner=False)
+                def _cargar_live_ht():
+                    for _b in [pathlib.Path("Estadisticas-Live-HT.parquet"), pathlib.Path(__file__).parent.resolve() / "Estadisticas-Live-HT.parquet"]:
+                        if _b.exists():
+                            try:
+                                _d = pd.read_parquet(_b)
+                                _d["Equipo_UP"] = _d["Equipo"].astype(str).str.upper().str.strip()
+                                return _d.set_index("Equipo_UP").to_dict("index")
+                            except:
+                                pass
+                    return {}
+                _live_ht = _cargar_live_ht()
+                @st.cache_data(show_spinner=False)
+                def _cargar_equipos_ht():
+                    for _b in [pathlib.Path("Estadisticas-Equipos-HT.parquet"), pathlib.Path(__file__).parent.resolve() / "Estadisticas-Equipos-HT.parquet"]:
+                        if _b.exists():
+                            try:
+                                _d = pd.read_parquet(_b)
+                                _d["Equipo_UP"] = _d["Equipo"].astype(str).str.upper().str.strip()
+                                return _d.set_index("Equipo_UP").to_dict("index")
+                            except:
+                                pass
+                    return {}
+                _equipos_ht = _cargar_equipos_ht()
+                _cl1, _cl2, _cl3 = st.columns([1, 1, 1])
+                with _cl1:
+                    _min1_live = st.number_input("⚽ Min 1er gol", 1, 45, 16, key="live_min1_ht")
+                with _cl2:
+                    _actual_live = st.number_input("⏱ Min actual", 1, 45, 33, key="live_actual_ht")
+                with _cl3:
+                    _quien_live = st.selectbox("Marcó primero", ["🏠 Local", "✈ Visitante"], key="live_quien_ht")
+                if _actual_live >= _min1_live:
+                    _dfA_live = df_lc[df_lc['HomeNorm'] == eqA_cruce.upper().strip()]
+                    _dfB_live = df_lc[df_lc['AwayNorm'] == eqB_cruce.upper().strip()]
+                    def _ms_live(_s):
+                        return (float(_s.sum()) + 4 * 0.55) / (len(_s) + 4) if len(_s) else 0.55
+                    _eA = _equipos_ht.get(eqA_cruce.upper().strip(), {})
+                    _eB = _equipos_ht.get(eqB_cruce.upper().strip(), {})
+                    _exp_live = (float(_eA.get("Atq_L", 0.64)) + float(_eB.get("Def_V", 0.64))) / 2 + (float(_eB.get("Atq_V", 0.64)) + float(_eA.get("Def_L", 0.64))) / 2
+                    _p_eq_live = 1 - _math_live.exp(-_exp_live * ((46 - int(_actual_live)) / 46) ** 0.82 * 1.15)
+                    _listas_live = [sorted([_e['m'] for _e in _evs if _e['m'] <= 45 and 'missed' not in str(_e.get('tipo', '')).lower()]) for _evs in ev_cruce.values()]
+                    _listas_live = [_v for _v in _listas_live if _v]
+                    def _hist_live(_vent):
+                        _coh = [_v for _v in _listas_live if abs(_v[0] - _min1_live) <= _vent and (len(_v) == 1 or _v[1] > _actual_live)]
+                        return (sum(1 for _v in _coh if len(_v) >= 2) / len(_coh), len(_coh)) if _coh else (None, 0)
+                    _p_hist_live, _n_hist_live = _hist_live(5)
+                    if _n_hist_live < 30:
+                        _p_hist_live, _n_hist_live = _hist_live(10)
+                    _rA_live = _live_ht.get(eqA_cruce.upper().strip(), {})
+                    _rB_live = _live_ht.get(eqB_cruce.upper().strip(), {})
+                    _kA_live = "L_marca" if _quien_live.startswith("🏠") else "L_encaja"
+                    _kB_live = "V_encaja" if _quien_live.startswith("🏠") else "V_marca"
+                    def _tasa_live(_r, _k):
+                        return (float(_r.get(_k + "_otro", 0) or 0) + 4 * 0.52) / (float(_r.get(_k + "_n", 0) or 0) + 4)
+                    _p_marca_live = (_tasa_live(_rA_live, _kA_live) + _tasa_live(_rB_live, _kB_live)) / 2
+                    _p_live = _p_eq_live
+                    _franja_live = "🔥 MUY GOLEADOR" if _exp_live >= 1.45 else "🟢 GOLEADOR" if _exp_live >= 1.30 else "⚪ NORMAL" if _exp_live >= 1.10 else "🟠 POCO GOLEADOR" if _exp_live >= 0.90 else "🔴 MUY CERRADO"
+                    _p_live = min(0.99, max(0.01, _p_live))
+                    _verd_live, _col_live = ("🔥 CAE CASI SEGURO", "#00e676") if _p_live >= 0.75 else ("🟢 MUY PROBABLE", "#00c853") if _p_live >= 0.65 else ("🟢 PINTA A QUE CAE", "#69f0ae") if _p_live >= 0.55 else ("🟡 50/50 ARRIESGADO", "#ffd600") if _p_live >= 0.45 else ("🟡 OJO, PUEDE CAER", "#ffea00") if _p_live >= 0.35 else ("🟠 DIFÍCIL", "#ff9100") if _p_live >= 0.25 else ("🔴 MUY DIFÍCIL", "#ff5252") if _p_live >= 0.15 else ("⛔ NO METER", "#ff2a2a")
+                    _verd_live = _verd_live + " · " + _franja_live
+                    _hist_txt_live = f"Hist {_p_hist_live*100:.0f}% (n={_n_hist_live}) | " if _p_hist_live is not None else ""
+                    st.markdown(f"<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:2px solid {_col_live};border-radius:8px;padding:8px;margin:6px 0;line-height:1.6'><b style='font-size:15px;color:{_col_live}'>⚽ 2º GOL HT: {_p_live*100:.0f}% {_verd_live}</b><br>{_hist_txt_live}Equipos gf/gc {_p_eq_live*100:.0f}% | Marca/encaja {_p_marca_live*100:.0f}% | Exp HT {_exp_live:.2f}</div>", unsafe_allow_html=True)
                 # --- TABLA COMPARATIVA ---
                 def fila(label, kA, kB, suf=""):
                     _out = ""
@@ -5335,11 +4969,11 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 sB_f2 = stats_fix2_verde(df_lc, eqB_cruce)
                 # --- MURAL CRUCE: lee los 2 CSV de estadisticas ---
                 _todo_mural = {}
-                for _nombre in ["Estadisticas-Por-Equipo.csv", "Estadisticas-Por-Equipo-Goles80.csv"]:
+                for _nombre in ["Estadisticas-Por-Equipo.parquet", "Estadisticas-Por-Equipo-Goles80.csv", "Estadisticas-Franjas-Goles.parquet"]:
                     for _base in [pathlib.Path(__file__).parent.resolve() / _nombre, pathlib.Path(_nombre), pathlib.Path("/mnt/data") / _nombre]:
                         if _base.exists():
                             try:
-                                _d = pd.read_csv(_base, on_bad_lines="skip")
+                                _d = pd.read_parquet(_base) if _nombre.endswith(".parquet") else pd.read_csv(_base, on_bad_lines="skip")
                                 _d["Equipo_UP"] = _d["Equipo"].astype(str).str.upper().str.strip()
                                 for _k, _v in _d.set_index("Equipo_UP").to_dict("index").items():
                                     if _k not in _todo_mural:
@@ -5355,15 +4989,35 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         return float(_d.get(_k, 0) or 0)
                     except:
                         return 0.0
-                def _txt_mural(_d, _k, _kp):
+                def _txt_mural(_d, _k, _kp, _ku=None):
                     try:
                         _p = float(_d.get(_kp, 0) or 0)
                     except:
                         _p = 0.0
                     _f = "🔥 " if _p > 50 else ""
-                    return f"{_f}{_d.get(_k, '-')} ({_d.get(_kp, '-')}%)"
+                    _u = f" [{_ku.rsplit('_', 1)[-1].lower()} {_d[_ku]}]" if _ku and _ku in _d else ""
+                    _txt = f"{_f}{_d.get(_k, '-')} ({_d.get(_kp, '-')}%){_u}"
+                    if _ku and _ku in _d:
+                        try:
+                            _un, _ud = [float(_x) for _x in str(_d[_ku]).split("/")]
+                            _ur = _un / _ud if _ud else 0
+                        except:
+                            _ur = -1
+                        if _ur >= 0:
+                            if (_ur == 1 and _p < 65) or (_p >= 65 and _ur <= 0.2):
+                                _col = "#ff2a2a"
+                            elif _p >= 75 or (_p > 50 and _ur < 0.6):
+                                _col = "#ffd600"
+                            elif _p > 50 and _ur >= 0.6:
+                                _col = "#00c853"
+                            else:
+                                _col = ""
+                            if _col:
+                                _txt = f"<span style='text-decoration:underline;text-decoration-color:{_col};text-decoration-thickness:3px;text-underline-offset:3px'>{_txt}</span>"
+                    return _txt
                 def _linea_mural(_d, _etiqueta, _kT, _kTp, _kL, _kLp, _kV, _kVp):
-                    return f"{_etiqueta}: Total {_txt_mural(_d, _kT, _kTp)} | Local {_txt_mural(_d, _kL, _kLp)} | Visitante {_txt_mural(_d, _kV, _kVp)}"
+                    return f"<b>{_etiqueta}:</b><br>&nbsp;&nbsp;Total {_txt_mural(_d, _kT, _kTp, _kT + '_Ult5')}<br>&nbsp;&nbsp;Local {_txt_mural(_d, _kL, _kLp, _kL + '_Ult4')} |<br>&nbsp;&nbsp;Visitante {_txt_mural(_d, _kV, _kVp, _kV + '_Ult4')}"
+                _murales_txt = []
                 def _bloque_mural(_nombre, _d):
                     if not _d:
                         return f"<div style='font-family:monospace;font-size:11px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0'>MURAL { _nombre}: sin datos en Estadisticas-Por-Equipo.csv</div>"
@@ -5384,12 +5038,22 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             _p = 0.0
                         _f = "🔥 " if _p > 50 else ""
                         return f"{_f}{_d.get(_kc, '-')}/{_d.get(_kp, '-')} ({_d.get(_kpp, '-')}%)"
-                    _lineas.append(f"Goles 80+ GANANDO: Total {_g80_txt(_d, 'G80_Gana_Total_ConGolFavor', 'G80_Gana_Total_Partidos', 'G80_Gana_Total_ConGolFavor_%')} | Local {_g80_txt(_d, 'G80_Gana_Local_ConGolFavor', 'G80_Gana_Local_Partidos', 'G80_Gana_Local_ConGolFavor_%')} | Visitante {_g80_txt(_d, 'G80_Gana_Visitante_ConGolFavor', 'G80_Gana_Visitante_Partidos', 'G80_Gana_Visitante_ConGolFavor_%')}")
-                    _lineas.append(f"Goles 80+ EMPATANDO: Total {_g80_txt(_d, 'G80_Empata_Total_ConGolFavor', 'G80_Empata_Total_Partidos', 'G80_Empata_Total_ConGolFavor_%')} | Local {_g80_txt(_d, 'G80_Empata_Local_ConGolFavor', 'G80_Empata_Local_Partidos', 'G80_Empata_Local_ConGolFavor_%')} | Visitante {_g80_txt(_d, 'G80_Empata_Visitante_ConGolFavor', 'G80_Empata_Visitante_Partidos', 'G80_Empata_Visitante_ConGolFavor_%')}")
-                    _lineas.append(f"Goles 80+ PERDIENDO: Total {_g80_txt(_d, 'G80_Pierde_Total_ConGolFavor', 'G80_Pierde_Total_Partidos', 'G80_Pierde_Total_ConGolFavor_%')} | Local {_g80_txt(_d, 'G80_Pierde_Local_ConGolFavor', 'G80_Pierde_Local_Partidos', 'G80_Pierde_Local_ConGolFavor_%')} | Visitante {_g80_txt(_d, 'G80_Pierde_Visitante_ConGolFavor', 'G80_Pierde_Visitante_Partidos', 'G80_Pierde_Visitante_ConGolFavor_%')}")
+                    _lineas.append(f"<b>Goles 80+ GANANDO:</b><br>&nbsp;&nbsp;Total {_g80_txt(_d, 'G80_Gana_Total_ConGolFavor', 'G80_Gana_Total_Partidos', 'G80_Gana_Total_ConGolFavor_%')}<br>&nbsp;&nbsp;Local {_g80_txt(_d, 'G80_Gana_Local_ConGolFavor', 'G80_Gana_Local_Partidos', 'G80_Gana_Local_ConGolFavor_%')} |<br>&nbsp;&nbsp;Visitante {_g80_txt(_d, 'G80_Gana_Visitante_ConGolFavor', 'G80_Gana_Visitante_Partidos', 'G80_Gana_Visitante_ConGolFavor_%')}")
+                    _lineas.append(f"<b>Goles 80+ EMPATANDO:</b><br>&nbsp;&nbsp;Total {_g80_txt(_d, 'G80_Empata_Total_ConGolFavor', 'G80_Empata_Total_Partidos', 'G80_Empata_Total_ConGolFavor_%')}<br>&nbsp;&nbsp;Local {_g80_txt(_d, 'G80_Empata_Local_ConGolFavor', 'G80_Empata_Local_Partidos', 'G80_Empata_Local_ConGolFavor_%')} |<br>&nbsp;&nbsp;Visitante {_g80_txt(_d, 'G80_Empata_Visitante_ConGolFavor', 'G80_Empata_Visitante_Partidos', 'G80_Empata_Visitante_ConGolFavor_%')}")
+                    _lineas.append(f"<b>Goles 80+ PERDIENDO:</b><br>&nbsp;&nbsp;Total {_g80_txt(_d, 'G80_Pierde_Total_ConGolFavor', 'G80_Pierde_Total_Partidos', 'G80_Pierde_Total_ConGolFavor_%')}<br>&nbsp;&nbsp;Local {_g80_txt(_d, 'G80_Pierde_Local_ConGolFavor', 'G80_Pierde_Local_Partidos', 'G80_Pierde_Local_ConGolFavor_%')} |<br>&nbsp;&nbsp;Visitante {_g80_txt(_d, 'G80_Pierde_Visitante_ConGolFavor', 'G80_Pierde_Visitante_Partidos', 'G80_Pierde_Visitante_ConGolFavor_%')}")
+                    _lineas.append("<b>FRANJAS GOLES (n y % de sus goles)</b>")
+                    for _fr in ["01-15", "16-30", "31-45+", "46-60", "61-75", "76-90+"]:
+                        for _tp in ["Favor", "Contra", "Totales"]:
+                            _lineas.append(_linea_mural(_d, f"{_fr} {_tp}", f"{_fr}_{_tp}_Total", f"{_fr}_{_tp}_Total_%", f"{_fr}_{_tp}_Local", f"{_fr}_{_tp}_Local_%", f"{_fr}_{_tp}_Visitante", f"{_fr}_{_tp}_Visitante_%"))
+                    _murales_txt.append("mural " + _nombre + "\n" + "\n".join([_l.replace("<b>", "").replace("</b>", "").replace("<br>", "\n").replace("&nbsp;", " ") for _l in _lineas]))
                     return "<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:1px solid #333;border-radius:8px;padding:8px;margin:10px 0;line-height:1.6'><b>MURAL " + _nombre + "</b><br>" + "<br>".join(_lineas) + "</div>"
                 st.markdown(_bloque_mural(eqA_cruce, _mA), unsafe_allow_html=True)
                 st.markdown(_bloque_mural(eqB_cruce, _mB), unsafe_allow_html=True)
+                import html as _html_m, streamlit.components.v1 as _comp_m
+                _comp_m.html(f"""
+                <textarea id="txt_murales" style="position:absolute;left:-9999px">{_html_m.escape(chr(10).join(_murales_txt))}</textarea>
+                <button onclick="navigator.clipboard.writeText(document.getElementById('txt_murales').value).then(()=>{{let b=document.getElementById('btn_murales'); b.innerText='✓ COPIADO'; b.style.background='#0f8105'; setTimeout(()=>{{b.innerText='📋 COPIAR MURALES'; b.style.background='#0A2342'}},1200)}})" id="btn_murales" style="width:100%;background:#0A2342;color:white;border:none;border-radius:6px;padding:12px;font-weight:900;cursor:pointer">📋 COPIAR MURALES</button>
+                """, height=55, scrolling=0)
                 # --- COINCIDENCIAS: A Local + B Visitante, los 2 > 50% ---
                 _coins = []
                 for _et, _kA, _kB in [
@@ -5406,11 +5070,45 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _pa = _pct_mural(_mA, _kA)
                     _pb = _pct_mural(_mB, _kB)
                     if _pa > 50 and _pb > 50:
-                        _coins.append(f"🔥 {_et}: {eqA_cruce} Local {_pa:.1f}% + {eqB_cruce} Visitante {_pb:.1f}%")
+                        def _sub_coin(_p, _d, _kp):
+                            _ku = _kp.replace("_%", "_Ult4")
+                            _base = {"BTTS SI": 55, "HT 0,5": 72, "Over 1,5": 78, "Over 2,5": 56, "Over 2,5 + BTTS SI": 38, "HT 0,5 + Over 2,5": 42, "Over 3,5": 35, "Goles 2ª parte 2+": 45}.get(_et)
+                            _adj = round((_p + _base) / 2, 1) if _base else None
+                            if _ku not in _d:
+                                return f"{_p:.1f}%", None
+                            try:
+                                _un, _ud = [float(_x) for _x in str(_d[_ku]).split("/")]
+                                _ur = _un / _ud if _ud else 0
+                            except:
+                                return f"{_p:.1f}%", None
+                            if (_ur == 1 and _p < 65) or (_p >= 65 and _ur <= 0.2):
+                                _col = "#ff2a2a"
+                            elif _p >= 75 or (_p > 50 and _ur < 0.6):
+                                _col = "#ffd600"
+                            elif _p > 50 and _ur >= 0.6:
+                                _col = "#00c853"
+                            else:
+                                _col = ""
+                            _t = f"{_p:.1f}% [ult4 {_d[_ku]}]"
+                            _html = f"<span style='text-decoration:underline;text-decoration-color:{_col};text-decoration-thickness:3px;text-underline-offset:3px'>{_t}</span>" if _col else _t
+                            return _html, _adj
+                        _ha, _adja = _sub_coin(_pa, _mA, _kA)
+                        _hb, _adjb = _sub_coin(_pb, _mB, _kB)
+                        _glob = f" => <span style='color:#9c27b0;font-weight:900'>{round((_adja + _adjb) / 2, 1):.1f}%</span>" if _adja is not None and _adjb is not None else ""
+                        _coins.append(f"🔥 <b>{_et}:</b><br>&nbsp;&nbsp;{eqA_cruce} Local {_ha}<br>&nbsp;&nbsp;{eqB_cruce} Visitante {_hb}{_glob}")
+                for _fr in ["01-15", "16-30", "31-45+", "46-60", "61-75", "76-90+"]:
+                    _pa = _pct_mural(_mA, f"{_fr}_Favor_Local_%")
+                    _pb = _pct_mural(_mB, f"{_fr}_Contra_Visitante_%")
+                    if _pa >= 25 and _pb >= 25:
+                        _coins.append(f"🔥 <b>FRANJA {_fr}:</b><br>&nbsp;&nbsp;{eqA_cruce} marca Local {_pa:.1f}%<br>&nbsp;&nbsp;{eqB_cruce} encaja Visitante {_pb:.1f}%")
+                    _pa = _pct_mural(_mA, f"{_fr}_Contra_Local_%")
+                    _pb = _pct_mural(_mB, f"{_fr}_Favor_Visitante_%")
+                    if _pa >= 25 and _pb >= 25:
+                        _coins.append(f"🔥 <b>FRANJA {_fr}:</b><br>&nbsp;&nbsp;{eqB_cruce} marca Visitante {_pb:.1f}%<br>&nbsp;&nbsp;{eqA_cruce} encaja Local {_pa:.1f}%")
                 if _coins:
-                    st.markdown("<div style='font-family:monospace;font-size:11px;background:#00c853;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.7'><b>COINCIDENCIAS CRUCE - A Local + B Visitante (los 2 > 50%)</b><br>" + "<br>".join(_coins) + "</div>", unsafe_allow_html=True)
+                    _hueco_coins.markdown("<div style='font-family:monospace;font-size:11px;background:#e3efe0;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.7'><b>COINCIDENCIAS CRUCE - A Local + B Visitante (los 2 > 50%)</b><br>" + "<br>".join(_coins) + "</div>", unsafe_allow_html=True)
                 else:
-                    st.markdown("<div style='font-family:monospace;font-size:11px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0'>COINCIDENCIAS CRUCE: ninguna con los 2 > 50% en A Local + B Visitante</div>", unsafe_allow_html=True)
+                    _hueco_coins.markdown("<div style='font-family:monospace;font-size:11px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0'>COINCIDENCIAS CRUCE: ninguna con los 2 > 50% en A Local + B Visitante</div>", unsafe_allow_html=True)
                 VERDE_F2 = "background:#00c853;color:#000;font-weight:900;padding:1px 6px;border-radius:4px"
                 def fire_f2(pct):
                     return "🔥 " if pct > 50 else ""
@@ -5572,7 +5270,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         _lu25 = _tot_liga - _lo25
                         def _pct_l2(_c):
                             return f"{(_c/_tot_liga*100 if _tot_liga else 0):.1f}%"
-                        st.markdown(f"<div style='font-family:monospace;font-size:12px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.9'><b>LIGA: {_liga_nom}</b> -<br>BTTS SI {_lb}/{_tot_liga} ({_pct_l2(_lb)}) - {_lb/_nj_liga:.1f}/{_pj_jornada:.0f}<br>BTTS NO {_lbn}/{_tot_liga} ({_pct_l2(_lbn)}) - {_lbn/_nj_liga:.1f}/{_pj_jornada:.0f}<br>HT 0,5 {_lht05}/{_tot_liga} ({_pct_l2(_lht05)}) - {_lht05/_nj_liga:.1f}/{_pj_jornada:.0f}<br>Over 1,5 {_lo15}/{_tot_liga} ({_pct_l2(_lo15)}) - {_lo15/_nj_liga:.1f}/{_pj_jornada:.0f}<br>Over 2,5 {_lo25}/{_tot_liga} ({_pct_l2(_lo25)}) - {_lo25/_nj_liga:.1f}/{_pj_jornada:.0f}<br>Under 2,5 {_lu25}/{_tot_liga} ({_pct_l2(_lu25)}) - {_lu25/_nj_liga:.1f}/{_pj_jornada:.0f}</div>", unsafe_allow_html=True)
+                        _hueco_liga.markdown(f"<div style='font-family:monospace;font-size:12px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.9'><b>LIGA: {_liga_nom}</b> -<br>BTTS SI {_lb}/{_tot_liga} ({_pct_l2(_lb)}) - {_lb/_nj_liga:.1f}/{_pj_jornada:.0f}<br>BTTS NO {_lbn}/{_tot_liga} ({_pct_l2(_lbn)}) - {_lbn/_nj_liga:.1f}/{_pj_jornada:.0f}<br>HT 0,5 {_lht05}/{_tot_liga} ({_pct_l2(_lht05)}) - {_lht05/_nj_liga:.1f}/{_pj_jornada:.0f}<br>Over 1,5 {_lo15}/{_tot_liga} ({_pct_l2(_lo15)}) - {_lo15/_nj_liga:.1f}/{_pj_jornada:.0f}<br>Over 2,5 {_lo25}/{_tot_liga} ({_pct_l2(_lo25)}) - {_lo25/_nj_liga:.1f}/{_pj_jornada:.0f}<br>Under 2,5 {_lu25}/{_tot_liga} ({_pct_l2(_lu25)}) - {_lu25/_nj_liga:.1f}/{_pj_jornada:.0f}</div>", unsafe_allow_html=True)
                 except:
                     pass
                 st.markdown(bloque_f2(eqA_cruce, sA_f2, sB_f2),
@@ -5590,22 +5288,354 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 """, height=55)
         else:
             st.caption("Elige Equipo A y Equipo B")
-# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
-# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
-# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
-# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
-# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
-# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
-# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
-# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
-# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
-# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
-# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
-# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
-# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
-# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
-# ================= FIN BLOQUE CRUCE ESTATS EQUIPOS =================
-########################################## ##################################################### ##################################################### #####################################################
+#############
+###############
+###############
+###############
+###############
+###############
+###############
+###############
+###########################################################################
+###############
+###############
+###############
+###############
+###############
+###############
+###############
+####################################### ##################################################### #####################################################
+##################################################### ####################################################
+###############
+###############
+###############
+###############
+###############
+###############
+###############
+###########################################################################
+###############
+###############
+###############
+###############
+###############
+###############
+###############
+####################################### ##################################################### #####################################################
+##################################################### ####################################################
+###############
+###############
+###############
+###############
+###############
+###############
+###############
+###########################################################################
+###############
+###############
+###############
+###############
+###############
+###############
+###############
+####################################### ##################################################### #####################################################
+##################################################### ####################################################
+###############
+###############
+###############
+###############
+###############
+###############
+###############
+###########################################################################
+###############
+###############
+###############
+###############
+###############
+###############
+###############
+####################################### ##################################################### #####################################################
+##################################################### ####################################################
+###############
+###############
+###############
+###############
+###############
+###############
+###############
+###########################################################################
+###############
+###############
+###############
+###############
+###############
+###############
+###############
+####################################### ##################################################### #####################################################
+##################################################### ####################################################
+###############
+###############
+###############
+###############
+###############
+###############
+###############
+###########################################################################
+###############
+###############
+###############
+###############
+###############
+###############
+###############
+####################################### ##################################################### #####################################################
+##################################################### ####################################################
+###############
+###############
+###############
+###############
+###############
+###############
+###############
+###########################################################################
+###############
+###############
+###############
+###############
+###############
+###############
+###############
+####################################### ##################################################### #####################################################
+##################################################### ####################################################
+###############
+###############
+###############
+###############
+###############
+###############
+###############
+###########################################################################
+###############
+###############
+###############
+###############
+###############
+###############
+###############
+####################################### ##################################################### #####################################################
+##################################################### ####################################################
+###############
+###############
+###############
+###############
+###############
+###############
+###############
+###########################################################################
+###############
+###############
+###############
+###############
+###############
+###############
+###############
+####################################### ##################################################### #####################################################
+##################################################### #######################################
+with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
+    import pathlib
+    from datetime import date, timedelta
+
+    @st.cache_data(show_spinner=False)
+    def cargar_futuros_cruce():
+        def _find(name):
+            for b in [pathlib.Path(name), pathlib.Path(__file__).parent.resolve() / name, pathlib.Path("/mnt/data") / name]:
+                if b.exists():
+                    return b
+            return None
+        # Base historica: solo columnas necesarias
+        df = pd.DataFrame()
+        p = _find("base_partidos.parquet")
+        if p:
+            try: df = pd.read_parquet(p)
+            except: df = pd.DataFrame()
+        if df.empty:
+            p = _find("base_partidos.csv")
+            if p:
+                try: df = pd.read_csv(p, on_bad_lines="skip")
+                except: df = pd.DataFrame()
+        # Futuros
+        fut = pd.DataFrame()
+        p = _find("partidos_futuros.parquet")
+        if p:
+            try: fut = pd.read_parquet(p)
+            except: fut = pd.DataFrame()
+        if fut.empty:
+            p = _find("partidos_futuros.csv")
+            if p:
+                try: fut = pd.read_csv(p, on_bad_lines="skip")
+                except: fut = pd.DataFrame()
+        if df.empty or fut.empty:
+            return {}, fut
+        for c in ["FTHG", "FTAG", "HTHG", "HTAG", "HC", "AC"]:
+            df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0)
+        df["TOT"] = df["FTHG"] + df["FTAG"]
+        df["TOT_HT"] = df["HTHG"] + df["HTAG"]
+        df["TOT_2P"] = df["TOT"] - df["TOT_HT"]
+        df["Date"] = pd.to_datetime(df["Date"], dayfirst=True, errors="coerce")
+        df = df.sort_values("Date", kind="stable").reset_index(drop=True)
+        # Metricas del bloque verde COINCIDENCIAS CRUCE
+        metricas = {
+            "BTTS SI": (df["FTHG"] > 0) & (df["FTAG"] > 0),
+            "HT 0,5": df["TOT_HT"] > 0.5,
+            "Over 1,5": df["TOT"] > 1.5,
+            "Over 2,5": df["TOT"] > 2.5,
+            "Over 2,5 + BTTS SI": (df["TOT"] > 2.5) & (df["FTHG"] > 0) & (df["FTAG"] > 0),
+            "HT 0,5 + Over 2,5": (df["TOT_HT"] > 0.5) & (df["TOT"] > 2.5),
+            "Over 3,5": df["TOT"] > 3.5,
+            "Goles 2ª parte 2+": df["TOT_2P"] >= 2,
+        }
+        # Una sola pasada: stats[equipo][L/V][metrica] = (cumple, jugados, %)
+        stats = {}
+        home = df["HomeTeam"].astype(str).str.upper().str.strip().tolist()
+        away = df["AwayTeam"].astype(str).str.upper().str.strip().tolist()
+        cols = {k: v.astype(int).tolist() for k, v in metricas.items()}
+        _hc = df["HC"].tolist()
+        _ac = df["AC"].tolist()
+        for i in range(len(df)):
+            for equipo, cond, _pro in [(home[i], "L", _hc[i]), (away[i], "V", _ac[i])]:
+                s = stats.setdefault(equipo, {"L": {}, "V": {}})[cond]
+                s["_n"] = s.get("_n", 0) + 1
+                s["_corn_pro"] = s.get("_corn_pro", 0) + _pro
+                s["_corn_tot"] = s.get("_corn_tot", 0) + _hc[i] + _ac[i]
+                for k in cols:
+                    s[k] = s.get(k, 0) + cols[k][i]
+                    s.setdefault("_u_" + k, []).append(cols[k][i])
+        for equipo in stats:
+            for cond in ("L", "V"):
+                s = stats[equipo][cond]
+                n = s.get("_n", 0)
+                for k in list(metricas):
+                    cumple = s.get(k, 0)
+                    s[k] = (cumple, n, round(cumple / n * 100, 1) if n else 0.0)
+                    _ult4 = s.get("_u_" + k, [])[-4:]
+                    s["_ult_" + k] = f"{sum(_ult4)}/{len(_ult4)}"
+        fut["Date"] = pd.to_datetime(fut["Date"], errors="coerce")
+        return stats, fut.dropna(subset=["Date"])
+
+    _stats_fut, _fut = cargar_futuros_cruce()
+    if _fut.empty or not _stats_fut:
+        st.caption("Sin partidos_futuros.csv o sin base de partidos")
+    else:
+        _hoy = date.today()
+        _c1, _c2, _c3, _c4 = st.columns(4)
+        with _c1:
+            _desde = st.date_input("DESDE", _hoy, key="fut_desde")
+        with _c2:
+            _hasta = st.date_input("HASTA", _hoy + timedelta(days=7), key="fut_hasta")
+        with _c3:
+            _umbral = st.selectbox("UMBRAL % (los 2 >)", [50, 55, 60, 65, 70, 75], key="fut_umbral")
+        with _c4:
+            _min_coin = st.selectbox("MIN COINCIDENCIAS", [1, 2, 3, 4, 5, 6], index=2, key="fut_min_coin")
+        _sel = _fut[(_fut["Date"].dt.date >= _desde) & (_fut["Date"].dt.date <= _hasta)]
+        _alias = {"AUSTRIA VIENNA AM": "AUSTRIA VIENNA", "WIDZEW ODZ": "WIDZEW LODZ"}
+        _salida = []
+        for _, r in _sel.iterrows():
+            _a_nom = str(r["HomeTeam"]).upper().strip()
+            _b_nom = str(r["AwayTeam"]).upper().strip()
+            _a = _stats_fut.get(_alias.get(_a_nom, _a_nom), {}).get("L", {})
+            _b = _stats_fut.get(_alias.get(_b_nom, _b_nom), {}).get("V", {})
+            if not _a or not _b:
+                continue
+            _coins = []
+            for _k in ["BTTS SI", "HT 0,5", "Over 1,5", "Over 2,5", "Over 2,5 + BTTS SI",
+                       "HT 0,5 + Over 2,5", "Over 3,5", "Goles 2ª parte 2+"]:
+                _pa, _pb = _a[_k][2], _b[_k][2]
+                if _pa > _umbral and _pb > _umbral:
+                    _coins.append((_k, _pa, _pb, _a.get("_ult_" + _k, "-"), _b.get("_ult_" + _k, "-")))
+            if len(_coins) >= _min_coin:
+                _fuerza = min(min(_pa, _pb) for _, _pa, _pb, _ua, _ub in _coins)
+                _salida.append((len(_coins), _fuerza, r, _coins))
+        # Dividido por ligas. Dentro de cada liga: de mayor % a menor %.
+        # El % que ordena es el menor de los dos (A Local y B Visitante):
+        # manda el mas flojo de la coincidencia, no la media.
+        _por_liga = {}
+        for _item in _salida:
+            _por_liga.setdefault(str(_item[2]["League"]), []).append(_item)
+        st.caption(f"{len(_sel)} partidos futuros entre {_desde} y {_hasta} | "
+                   f"{len(_salida)} cumplen {_min_coin}+ coincidencias > {_umbral}% | "
+                   f"{len(_por_liga)} ligas")
+        _copia_fut = [f"futuros cruce {_desde} a {_hasta} | {_min_coin}+ coincidencias > {_umbral}% | {len(_salida)} partidos"]
+        for _liga in sorted(_por_liga):
+            _items = sorted(_por_liga[_liga],
+                            key=lambda x: (-x[1], -x[0], str(x[2]["Date"])))
+            _copia_fut.append("")
+            _copia_fut.append(f"{_liga} ({len(_items)})")
+            st.markdown(f"<div style='font-family:monospace;font-size:13px;font-weight:900;"
+                        f"background:#0A2342;color:#fff;padding:6px 8px;border-radius:6px;"
+                        f"margin:14px 0 4px 0'>{_liga} ({len(_items)})</div>",
+                        unsafe_allow_html=True)
+            for _n_coin, _fuerza, r, _coins in _items:
+                def _corn_txt(_nom):
+                    _s = _stats_fut.get(_alias.get(str(_nom).upper().strip(), str(_nom).upper().strip()), {})
+                    _lp = _s.get("L", {}).get("_corn_pro", 0); _lt = _s.get("L", {}).get("_corn_tot", 0); _ln = _s.get("L", {}).get("_n", 0)
+                    _vp = _s.get("V", {}).get("_corn_pro", 0); _vt = _s.get("V", {}).get("_corn_tot", 0); _vn = _s.get("V", {}).get("_n", 0)
+                    _tf = (_lp + _vp) / (_ln + _vn) if (_ln + _vn) else 0.0
+                    _tc = ((_lt - _lp) + (_vt - _vp)) / (_ln + _vn) if (_ln + _vn) else 0.0
+                    _lf = _lp / _ln if _ln else 0.0
+                    _lc = (_lt - _lp) / _ln if _ln else 0.0
+                    _vf = _vp / _vn if _vn else 0.0
+                    _vc = (_vt - _vp) / _vn if _vn else 0.0
+                    return [f"🚩 CORNERS {_nom}:",
+                            f"Total (a.f.) {_tf:.1f} / (cntr) {_tc:.1f}",
+                            f"Local (a.f.) {_lf:.1f} / (cntr) {_lc:.1f}",
+                            f"Visitante (a.f.) {_vf:.1f} / (cntr) {_vc:.1f}"]
+                _lineas = _corn_txt(r['HomeTeam']) + _corn_txt(r['AwayTeam'])
+                def _sub_fut(_p, _u):
+                    try:
+                        _un, _ud = [float(_x) for _x in str(_u).split("/")]
+                        _ur = _un / _ud if _ud else 0
+                    except:
+                        return f"{_p:.1f}%"
+                    if (_ur == 1 and _p < 65) or (_p >= 65 and _ur <= 0.2):
+                        _col = "#ff2a2a"
+                    elif _p >= 75 or (_p > 50 and _ur < 0.6):
+                        _col = "#ffd600"
+                    elif _p > 50 and _ur >= 0.6:
+                        _col = "#00c853"
+                    else:
+                        _col = ""
+                    _t = f"{_p:.1f}% [ult4 {_u}]"
+                    return f"<span style='text-decoration:underline;text-decoration-color:{_col};text-decoration-thickness:3px;text-underline-offset:3px'>{_t}</span>" if _col else _t
+                for _k, _pa, _pb, _ua, _ub in _coins:
+                    _base = {"BTTS SI": 55, "HT 0,5": 72, "Over 1,5": 78, "Over 2,5": 56, "Over 2,5 + BTTS SI": 38, "HT 0,5 + Over 2,5": 42, "Over 3,5": 35, "Goles 2ª parte 2+": 45}.get(_k, 50)
+                    _g = round(((_pa + _base) / 2 + (_pb + _base) / 2) / 2, 1)
+                    _lineas.append(f"🔥 {_k}:")
+                    _lineas.append(f"{r['HomeTeam']} Local {_sub_fut(_pa, _ua)}")
+                    _lineas.append(f"{r['AwayTeam']} Visitante {_sub_fut(_pb, _ub)} => <span style='color:#9c27b0;font-weight:900'>{_g:.1f}%</span>")
+                _copia_fut.append(f"{str(r['Date'])[:10]} {r.get('Hora','')} | {r.get('jornada','')} | {_fuerza:.1f}%")
+                _copia_fut.append(f"{r['HomeTeam']} vs {r['AwayTeam']} - {_n_coin} coincidencias")
+                _copia_fut.extend(_lineas)
+                _copia_fut.append("")
+                st.markdown(
+                    "<div style='font-family:monospace;font-size:11px;background:#e3efe0;color:#1a2b1a;"
+                    "border:1px solid #9db89a;border-radius:8px;padding:8px;margin:6px 0;line-height:1.7'>"
+                    f"<b>{str(r['Date'])[:10]} {r.get('Hora','')} | {r.get('jornada','')} | {_fuerza:.1f}%</b><br>"
+                    f"<b>{r['HomeTeam']} vs {r['AwayTeam']}</b> - {_n_coin} coincidencias<br>"
+                    + "<br>".join(_lineas) + "</div>", unsafe_allow_html=True)
+        import html as _html_fut
+        import streamlit.components.v1 as _comp_fut
+        _txt_fut = _html_fut.escape("\n".join(_copia_fut))
+        _comp_fut.html(f"""
+        <textarea id="txt_fut_cruce" style="position:absolute;left:-9999px;top:-9999px;">{_txt_fut}</textarea>
+        <button onclick="navigator.clipboard.writeText(document.getElementById('txt_fut_cruce').value).then(()=>{{let b=document.getElementById('btn_fut_cruce'); b.innerText='✓ COPIADO'; b.style.background='#0f8105'; setTimeout(()=>{{b.innerText=' COPIAR COINCIDENCIAS FUTUROS'; b.style.background='#0A2342'}},1200)}})"
+        id="btn_fut_cruce"
+        style="width:100%;background:#0A2342;color:white;border:none;border-radius:6px;padding:12px;font-weight:900;cursor:pointer;">
+         COPIAR COINCIDENCIAS FUTUROS ({len(_salida)} partidos)
+        </button>
+        """, height=55, scrolling=False)
+# ================= FIN FUTUROS CRUCE =================
+################## ##################################################### #####################################################
           ##################################################### ##################################################### ##################################################### #####################################################
           ##################################################### ##################################################### ##################################################### #####################################################
           ##################################################### ##################################################### ##################################################### #####################################################
