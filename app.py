@@ -1657,6 +1657,7 @@ if st.button("Ocultar partidos 2" if st.session_state.show_partidos else "Mostra
 _diag('MAIN completo')
 with st.expander("BLOQUE PATRONES - 0-0 HASTA 80' + GOL 80-90'", expanded=False):
     import pathlib
+    @st.cache_data(show_spinner=False)
     def cargar_patrones_0_0_80_90(tipo):
         mapa = {"0-0 FINALES":"0-0_FINAL","HT 0-0 + OVER":"HT0-0_FT_OVER","0-0 HASTA 80+ GOL 80-90":"0-0_HASTA80_GOL80-90","1 GOL HT + OVER 1.5 FT":"1GOL_HT_OVER15","1.5 HT + OVER 2.5 FT":"15HT_OVER25FT","0-0 HT + 1 GOL FT":"HT00_FT1","GOL 80' HASTA FINAL":"GOL80_FINAL","OVER 0.5 1ª PARTE":"OVER05_HT"}
         patron_buscado = mapa.get(tipo, "0-0_HASTA80_GOL80-90")
