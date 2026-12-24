@@ -4428,11 +4428,6 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
             try: dfs.append(pd.read_parquet(p))
             except: pass
         if not dfs:
-            p = _find("base_partidos.csv")
-            if p:
-                try: dfs.append(pd.read_csv(p, on_bad_lines='skip'))
-                except: pass
-        if not dfs:
             return pd.DataFrame()
         df_all = pd.concat(dfs, ignore_index=True)
         if 'fixture_id' in df_all.columns:
@@ -4454,9 +4449,9 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
     def cargar_goles_cruce():
         ev_c = {}
         dg = []
-        for name in ["base_goles.parquet", "base_goles.csv"]:
+        for name in ["base_goles.parquet"]:
             try:
-                dg = pd.read_parquet(name) if name.endswith(".parquet") else pd.read_csv(name, on_bad_lines='skip')
+                dg = pd.read_parquet(name)
             except:
                 dg = []
             if len(dg) > 0:
@@ -4974,11 +4969,11 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 sB_f2 = stats_fix2_verde(df_lc, eqB_cruce)
                 # --- MURAL CRUCE: lee los 2 CSV de estadisticas ---
                 _todo_mural = {}
-                for _nombre in ["Estadisticas-Por-Equipo.parquet", "Estadisticas-Por-Equipo-Goles80.csv", "Estadisticas-Franjas-Goles.parquet"]:
+                for _nombre in ["Estadisticas-Por-Equipo.parquet", "Estadisticas-Por-Equipo-Goles80.parquet", "Estadisticas-Franjas-Goles.parquet", "Estadisticas-Pronostico.parquet"]:
                     for _base in [pathlib.Path(__file__).parent.resolve() / _nombre, pathlib.Path(_nombre), pathlib.Path("/mnt/data") / _nombre]:
                         if _base.exists():
                             try:
-                                _d = pd.read_parquet(_base) if _nombre.endswith(".parquet") else pd.read_csv(_base, on_bad_lines="skip")
+                                _d = pd.read_parquet(_base)
                                 _d["Equipo_UP"] = _d["Equipo"].astype(str).str.upper().str.strip()
                                 for _k, _v in _d.set_index("Equipo_UP").to_dict("index").items():
                                     if _k not in _todo_mural:
@@ -5061,6 +5056,21 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 """, height=55, scrolling=0)
                 # --- COINCIDENCIAS: A Local + B Visitante, los 2 > 50% ---
                 _coins = []
+                _expA = (_pct_mural(_mA, "GF_aj_Local") + _pct_mural(_mB, "GC_aj_Visitante")) / 2
+                _expB = (_pct_mural(_mB, "GF_aj_Visitante") + _pct_mural(_mA, "GC_aj_Local")) / 2
+                _expA_ht = (_pct_mural(_mA, "GF_HT_aj_Local") + _pct_mural(_mB, "GC_HT_aj_Visitante")) / 2
+                _expB_ht = (_pct_mural(_mB, "GF_HT_aj_Visitante") + _pct_mural(_mA, "GC_HT_aj_Local")) / 2
+                if _expA > 0 and _expB > 0:
+                    _lam = _expA + _expB
+                    _lam_ht = _expA_ht + _expB_ht
+                    _p_o15 = 1 - _math_live.exp(-_lam) * (1 + _lam)
+                    _p_o25 = 1 - _math_live.exp(-_lam) * (1 + _lam + _lam ** 2 / 2)
+                    _p_ht05 = 1 - _math_live.exp(-_lam_ht)
+                    _p_ht15 = 1 - _math_live.exp(-_lam_ht) * (1 + _lam_ht)
+                    _p_marcaA = 1 - _math_live.exp(-_expA)
+                    _p_marcaB = 1 - _math_live.exp(-_expB)
+                    _p_btts = _p_marcaA * _p_marcaB
+                    _coins.append(f"📐 <b>PRONOSTICO GF/GC:</b><br>&nbsp;&nbsp;Esperados {eqA_cruce} {_expA:.2f} - {eqB_cruce} {_expB:.2f} (total {_lam:.2f})<br>&nbsp;&nbsp;Over 1,5 <b>{_p_o15*100:.0f}%</b> | Over 2,5 <b>{_p_o25*100:.0f}%</b><br>&nbsp;&nbsp;BTTS SI <b>{_p_btts*100:.0f}%</b> ({eqA_cruce} marca {_p_marcaA*100:.0f}% / {eqB_cruce} marca {_p_marcaB*100:.0f}%)<br>&nbsp;&nbsp;HT Over 0,5 <b>{_p_ht05*100:.0f}%</b> | HT Over 1,5 <b>{_p_ht15*100:.0f}%</b> (esperados HT {_lam_ht:.2f})")
                 for _et, _kA, _kB in [
                     ("BTTS SI", "BTTS_SI_Local_%", "BTTS_SI_Visitante_%"),
                     ("HT 0,5", "HT_Over05_Local_%", "HT_Over05_Visitante_%"),
