@@ -2184,7 +2184,6 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
     def cargar_stats_equipo_fix2():
         _todo = {}
         for _nombre in ["Estadisticas-Por-Equipo.parquet", "Estadisticas-Por-Equipo-Goles80.parquet"]:
-            _leido = False
             for _base in [pathlib.Path(__file__).parent.resolve() / _nombre, pathlib.Path(_nombre), pathlib.Path("/mnt/data") / _nombre]:
                 if _base.exists():
                     try:
@@ -2194,24 +2193,9 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             if _k not in _todo:
                                 _todo[_k] = {}
                             _todo[_k].update(_v)
-                        _leido = True
                     except:
                         pass
                     break
-            if not _leido:
-                _nombre_csv = _nombre.replace(".parquet", ".csv")
-                for _base in [pathlib.Path(__file__).parent.resolve() / _nombre_csv, pathlib.Path(_nombre_csv), pathlib.Path("/mnt/data") / _nombre_csv]:
-                    if _base.exists():
-                        try:
-                            _d = pd.read_csv(_base, on_bad_lines="skip")
-                            _d["Equipo_UP"] = _d["Equipo"].astype(str).str.upper().str.strip()
-                            for _k, _v in _d.set_index("Equipo_UP").to_dict("index").items():
-                                if _k not in _todo:
-                                    _todo[_k] = {}
-                                _todo[_k].update(_v)
-                        except:
-                            pass
-                        break
         return _todo
 
     STATS_EQUIPO_FIX2 = cargar_stats_equipo_fix2()
@@ -2845,10 +2829,10 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                     # FIX BAYERN MÜNCHEN / ARSENAL - si parquet no trae equipo, usa base_partidos.csv
                     try:
                         import pathlib as _p
-                        _pp = _p.Path("/mnt/data/base_partidos.csv")
-                        _gp = _p.Path("/mnt/data/base_goles.csv")
+                        _pp = _p.Path(__file__).parent.resolve() / "base_partidos.parquet"
+                        _gp = _p.Path(__file__).parent.resolve() / "base_goles.parquet"
                         if _pp.exists():
-                            _df_csv = pd.read_csv(_pp, on_bad_lines='skip')
+                            _df_csv = pd.read_parquet(_pp)
                             _df_csv['Date'] = pd.to_datetime(_df_csv['Date'], dayfirst=True, errors='coerce')
 ##
                             _up = nombre_eq_fix2.upper().strip()
