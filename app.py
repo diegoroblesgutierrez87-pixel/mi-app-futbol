@@ -1641,8 +1641,10 @@ if st.button("Ocultar partidos 2" if st.session_state.show_partidos else "Mostra
 with st.expander("BLOQUE PATRONES - 0-0 HASTA 80' + GOL 80-90'", expanded=False):
     import pathlib
     pat_on = st.toggle("ACTIVAR PATRONES", value=False, key="pat_on")
-    def cargar_patrones_0_0_80_90(tipo):
-        if not pat_on:
+    pat_mtime = max([p.stat().st_mtime for d in (pathlib.Path(__file__).parent, pathlib.Path(".")) for g in ("patrones_0_0_COMBINADO.*", "Base-Clasificacion-Jornada.csv") for p in d.glob(g)] or [0])
+    @st.cache_data(show_spinner=False)
+    def cargar_patrones_0_0_80_90(tipo, _on, _mtime):
+        if not _on:
             return pd.DataFrame()
         mapa = {"0-0 FINALES":"0-0_FINAL","HT 0-0 + OVER":"HT0-0_FT_OVER","0-0 HASTA 80+ GOL 80-90":"0-0_HASTA80_GOL80-90","1 GOL HT + OVER 1.5 FT":"1GOL_HT_OVER15","1.5 HT + OVER 2.5 FT":"15HT_OVER25FT","0-0 HT + 1 GOL FT":"HT00_FT1","GOL 80' HASTA FINAL":"GOL80_FINAL","OVER 0.5 1ª PARTE":"OVER05_HT"}
         patron_buscado = mapa.get(tipo, "0-0_HASTA80_GOL80-90")
@@ -1699,7 +1701,7 @@ with st.expander("BLOQUE PATRONES - 0-0 HASTA 80' + GOL 80-90'", expanded=False)
     over_pat = "TODOS"
     if tipo_pat == "HT 0-0 + OVER":
         over_pat = st.selectbox("OVER 2DA PARTE", ["OVER 1.5", "OVER 2.5"], key="over_ht_pat")
-    df_pat = cargar_patrones_0_0_80_90(tipo_pat)
+    df_pat = cargar_patrones_0_0_80_90(tipo_pat, pat_on, pat_mtime)
     if df_pat.empty:
         st.warning("Patrones desactivado" if not pat_on else "No encuentro Partidos-0-0-Hasta80-Gol80-90.csv en la carpeta del app.py")
     else:
