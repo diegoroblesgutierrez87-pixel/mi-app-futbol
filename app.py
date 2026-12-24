@@ -5070,7 +5070,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _p_marcaA = 1 - _math_live.exp(-_expA)
                     _p_marcaB = 1 - _math_live.exp(-_expB)
                     _p_btts = _p_marcaA * _p_marcaB
-                    _coins.append(f"📐 <b>PRONOSTICO GF/GC:</b><br>&nbsp;&nbsp;Esperados {eqA_cruce} {_expA:.2f} - {eqB_cruce} {_expB:.2f} (total {_lam:.2f})<br>&nbsp;&nbsp;Over 1,5 <b>{_p_o15*100:.0f}%</b> | Over 2,5 <b>{_p_o25*100:.0f}%</b><br>&nbsp;&nbsp;BTTS SI <b>{_p_btts*100:.0f}%</b> ({eqA_cruce} marca {_p_marcaA*100:.0f}% / {eqB_cruce} marca {_p_marcaB*100:.0f}%)<br>&nbsp;&nbsp;HT Over 0,5 <b>{_p_ht05*100:.0f}%</b> | HT Over 1,5 <b>{_p_ht15*100:.0f}%</b> (esperados HT {_lam_ht:.2f})")
+                    _coins.append(f"📐 <b>PRONOSTICO GF/GC:</b><br>&nbsp;&nbsp;Esperados {_expA:.2f} - {_expB:.2f} (total {_lam:.2f})<br>&nbsp;&nbsp;Over 1,5 <b>{_p_o15*100:.0f}%</b> | Over 2,5 <b>{_p_o25*100:.0f}%</b><br>&nbsp;&nbsp;BTTS SI <b>{_p_btts*100:.0f}%</b><br>&nbsp;&nbsp;A marca {_p_marcaA*100:.0f}% | B encaja {_pct_mural(_mB, 'Encaja_%_Visitante'):.0f}%<br>&nbsp;&nbsp;B marca {_p_marcaB*100:.0f}% | A encaja {_pct_mural(_mA, 'Encaja_%_Local'):.0f}%<br>&nbsp;&nbsp;HT Over 0,5 <b>{_p_ht05*100:.0f}%</b> | HT Over 1,5 <b>{_p_ht15*100:.0f}%</b><br>&nbsp;&nbsp;Esperados HT {_lam_ht:.2f}")
                 for _et, _kA, _kB in [
                     ("BTTS SI", "BTTS_SI_Local_%", "BTTS_SI_Visitante_%"),
                     ("HT 0,5", "HT_Over05_Local_%", "HT_Over05_Visitante_%"),
