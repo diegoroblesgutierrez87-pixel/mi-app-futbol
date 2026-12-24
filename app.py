@@ -8,18 +8,6 @@ import matplotlib.pyplot as plt
 import io, base64
 
 st.set_page_config(page_title="Lite Rapido + Local", layout="wide")
-
-# ===== DIAG TIEMPOS (solo medicion, no cambia logica) =====
-import time as _time_diag
-if "_diag_n" not in st.session_state: st.session_state._diag_n=0
-st.session_state._diag_n+=1
-_diag_t0=_time_diag.perf_counter(); _diag_last=[_diag_t0]; _diag_rows=[]
-def _diag(nombre):
-    _ahora=_time_diag.perf_counter()
-    _diag_rows.append((nombre, round((_ahora-_diag_last[0])*1000), round((_ahora-_diag_t0)*1000)))
-    _diag_last[0]=_ahora
-# ===== FIN DIAG =====
-
 # --- FIX SCROLL MOVIL - ANTI-REFRESH ARRIBA SIN BLOQUEAR SCROLL ---
 st.markdown("""
 <style>
@@ -385,9 +373,7 @@ def cargar_momentum_lite():
     return mom_by_id, mom_by_teams
 
 df = cargar_todo_lite()
-_diag('ANTES cargar_todo_lite')
 eventos = cargar_goles_lite()
-_diag('cargar_todo_lite')
 momentum_by_id, momentum_by_teams = {}, {}
 if df.empty:
     st.error("No CSVs encontrados en /mnt/data")
@@ -492,7 +478,6 @@ def cargar_clasificacion_main():
                 pass
     return pd.DataFrame()
 df_clas_main = cargar_clasificacion_main()
-_diag('cargar_goles_lite+momentum')
 clas_dict_main = {}
 clas_max_j_main = {}
 if not df_clas_main.empty:
@@ -570,7 +555,6 @@ if not df_clas_main.empty:
 #######################################################
 #######################################################
 
-_diag('hasta FILTROS')
 filtros = st.expander("FILTROS", expanded=False)
 with filtros:
     if st.button("Ocultar partidos" if st.session_state.show_partidos else "Mostrar partidos", key="toggle_partidos", use_container_width=True):
@@ -1654,11 +1638,12 @@ if st.button("Ocultar partidos 2" if st.session_state.show_partidos else "Mostra
 ###################################################################
 ## ================= BLOQUE PATRONES V1 - 0-0 HASTA 80' GOL 80-90' =================
 # TAG: [PATRONES-0-0-80-90-V1]
-_diag('MAIN completo')
 with st.expander("BLOQUE PATRONES - 0-0 HASTA 80' + GOL 80-90'", expanded=False):
     import pathlib
-    @st.cache_data(show_spinner=False)
+    pat_on = st.toggle("ACTIVAR PATRONES", value=False, key="pat_on")
     def cargar_patrones_0_0_80_90(tipo):
+        if not pat_on:
+            return pd.DataFrame()
         mapa = {"0-0 FINALES":"0-0_FINAL","HT 0-0 + OVER":"HT0-0_FT_OVER","0-0 HASTA 80+ GOL 80-90":"0-0_HASTA80_GOL80-90","1 GOL HT + OVER 1.5 FT":"1GOL_HT_OVER15","1.5 HT + OVER 2.5 FT":"15HT_OVER25FT","0-0 HT + 1 GOL FT":"HT00_FT1","GOL 80' HASTA FINAL":"GOL80_FINAL","OVER 0.5 1ª PARTE":"OVER05_HT"}
         patron_buscado = mapa.get(tipo, "0-0_HASTA80_GOL80-90")
         for p in [pathlib.Path(__file__).parent.resolve() / "patrones_0_0_COMBINADO.parquet", pathlib.Path("patrones_0_0_COMBINADO.parquet"), pathlib.Path(__file__).parent.resolve() / "patrones_0_0_COMBINADO.csv", pathlib.Path("patrones_0_0_COMBINADO.csv"), pathlib.Path(f"/mnt/data/patrones_0_0_COMBINADO.parquet"), pathlib.Path(f"/mnt/data/patrones_0_0_COMBINADO.csv"), pathlib.Path(f"/mnt/data/patrones_0_0_COMBINADO.pkl")]:
@@ -1716,7 +1701,7 @@ with st.expander("BLOQUE PATRONES - 0-0 HASTA 80' + GOL 80-90'", expanded=False)
         over_pat = st.selectbox("OVER 2DA PARTE", ["OVER 1.5", "OVER 2.5"], key="over_ht_pat")
     df_pat = cargar_patrones_0_0_80_90(tipo_pat)
     if df_pat.empty:
-        st.warning("No encuentro Partidos-0-0-Hasta80-Gol80-90.csv en la carpeta del app.py")
+        st.warning("Patrones desactivado" if not pat_on else "No encuentro Partidos-0-0-Hasta80-Gol80-90.csv en la carpeta del app.py")
     else:
         txt_tipo = "0-0 FINALES" if tipo_pat == "0-0 FINALES" else ("OVER 0.5 1ª PARTE" if tipo_pat == "OVER 0.5 1ª PARTE" else "0-0 hasta 80' + gol 80-90'")
         st.caption(f"Total patrones: {len(df_pat)} partidos {txt_tipo}")
@@ -2183,7 +2168,6 @@ with st.expander("BLOQUE PATRONES - 0-0 HASTA 80' + GOL 80-90'", expanded=False)
 ################################################################# CLONADO
 ##################
 ################################################################### CLONADO
-_diag('PATRONES completo')
 with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=False):
     import pathlib
 
@@ -2386,7 +2370,6 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
         return df_e, ev
 
     df_europa_fix2, eventos_europa_fix2 = cargar_base_europa_fix2_v2()
-    _diag('FIX2 antes cargar_base_europa')
 
 #
     # CLAS: ya viene en el parquet (HomeClasPos/HomeClasPts/AwayClasPos/AwayClasPts)
@@ -2426,7 +2409,6 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
         min_live_raw_fix2 = ""
 
     # --- NUEVO DESPLEGABLE LIGAS PARA FILTRAR EQUIPOS ---
-    _diag('FIX2 cargar_base_europa (cache?)')
     ligas_hist_fix2 = ["TODAS"] + sorted(df_fix2['League'].dropna().astype(str).unique().tolist()) if not df_fix2.empty and 'League' in df_fix2.columns else ["TODAS"]
     liga_hist_sel_fix2 = st.selectbox("LIGA HISTORIAL FIX2", ligas_hist_fix2, index=0, key="liga_hist_fix2")
     if liga_hist_sel_fix2 != "TODAS":
@@ -2493,7 +2475,6 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
 
     st.markdown("**Equipos manuales 1 FIX2**")
 
-    _diag('FIX2 ligas+lista equipos+widgets')
     nuevo_eq_fix2 = st.selectbox(
         "Añadir equipo",
         ["-"] + [e for e in lista_hist_equipos_fix2 if e not in st.session_state.eq_manual_1_fix2],
@@ -2506,7 +2487,6 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
         st.rerun()
 
     equipos_manuales_1_fix2 = list(st.session_state.eq_manual_1_fix2)
-    _diag('FIX2 selectbox Añadir equipo')
 
     if equipos_manuales_1_fix2:
         if st.button("🗑 BORRAR TODOS LOS EQUIPOS", key="del_todos_eq1_fix2", use_container_width=True):
@@ -2624,7 +2604,6 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 if equipos_manuales_1_fix2: equipos_a_mostrar_fix2.extend(equipos_manuales_1_fix2)
                 if equipos_manuales_2_fix2: equipos_a_mostrar_fix2.extend(equipos_manuales_2_fix2)
 
-            _diag('FIX2 hasta bucle equipos')
             for nombre_eq_fix2 in equipos_a_mostrar_fix2:
                 # SIN normaliza: tu equipo tal cual del parquet, en mayúsculas y sin espacios, igual que los goles
                 norm_eq_fix2 = nombre_eq_fix2.upper().strip()
@@ -3550,7 +3529,6 @@ def _fix3_save(_v):
     except:
         pass
 _fix3_mem = _fix3_load()
-_diag('FIX2 COMPLETO (bucle equipos incluido)')
 with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
     @st.cache_data(show_spinner=False)
     def cargar_base_jornadas():
@@ -4008,7 +3986,6 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
 ##################
 
 _fix_live_mem = {}
-_diag('JORNADAS/FIX3 completo')
 with st.expander("LIVE - EMPATE ROTO 80-90 / 85-90 / 90'", expanded=False):
     @st.cache_data(show_spinner=False)
     def cargar_base_live_roto():
@@ -4431,7 +4408,6 @@ with st.expander("LIVE - EMPATE ROTO 80-90 / 85-90 / 90'", expanded=False):
 ###############
 ####################################### ##################################################### #####################################################
 ##################################################### ##################################################### ##################################################### #####################################################
-_diag('LIVE completo')
 with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
     
     
@@ -5469,7 +5445,6 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
 ###############
 ####################################### ##################################################### #####################################################
 ##################################################### #######################################
-_diag('CRUCE completo')
 with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
     import pathlib
     from datetime import date, timedelta
@@ -5709,7 +5684,3 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
 #   2-2 en 82' -> tramo 80-90, fila EMPATANDO
 #   2-2 en 87' -> tramo 85-90, fila EMPATANDO
 #
-_diag("FUTUROS CRUCE + resto hasta FIN")
-st.sidebar.markdown(f"### ⏱ DIAG rerun nº {st.session_state._diag_n}")
-st.sidebar.dataframe(pd.DataFrame(_diag_rows, columns=["bloque","ms_bloque","ms_acum"]), hide_index=True, use_container_width=True)
-st.sidebar.caption("Haz: 1) abrir app, 2) añadir 1 equipo FIX2, 3) añadir otro, 4) tocar un filtro cualquiera. Foto de esta tabla en cada paso.")
