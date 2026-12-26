@@ -3645,26 +3645,56 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
             _p = next((_c for _c in _cands if _c + '_Total' in _st), None)
             if _p is None:
                 continue
-            _lin.append(f"{_em(_p+'_Total_%', _p+'_Local_%', _p+'_Visitante_%')}<b>{_lab}:</b><br>"
-                        f"&nbsp;&nbsp;Total {_v(_p+'_Total')} ({_v(_p+'_Total_%')}%) |<br>"
-                        f"&nbsp;&nbsp;Local {_v(_p+'_Local')} ({_v(_p+'_Local_%')}%) |<br>"
-                        f"&nbsp;&nbsp;Visitante {_v(_p+'_Visitante')} ({_v(_p+'_Visitante_%')}%)")
-        _lin.append(f"<b>BTTS SI G/E/P:</b><br>"
-                    f"&nbsp;&nbsp;Totales: G {_v('BTTS_SI_Gana_Total')} ({_v('BTTS_SI_Gana_Total_%')}%) / E {_v('BTTS_SI_Empata_Total')} ({_v('BTTS_SI_Empata_Total_%')}%) / P {_v('BTTS_SI_Pierde_Total')} ({_v('BTTS_SI_Pierde_Total_%')}%)<br>"
-                    f"&nbsp;&nbsp;Local G {_v('BTTS_SI_Gana_Local')} ({_v('BTTS_SI_Gana_Local_%')}%) / E {_v('BTTS_SI_Empata_Local')} ({_v('BTTS_SI_Empata_Local_%')}%) / P {_v('BTTS_SI_Pierde_Local')} ({_v('BTTS_SI_Pierde_Local_%')}%)<br>"
-                    f"&nbsp;&nbsp;Visitante G {_v('BTTS_SI_Gana_Visitante')} ({_v('BTTS_SI_Gana_Visitante_%')}%) / E {_v('BTTS_SI_Empata_Visitante')} ({_v('BTTS_SI_Empata_Visitante_%')}%) / P {_v('BTTS_SI_Pierde_Visitante')} ({_v('BTTS_SI_Pierde_Visitante_%')}%)")
+            _sub = []
+            for _cond in ["Total", "Local", "Visitante"]:
+                try:
+                    _pct = float(_st.get(_p + '_' + _cond + '_%') or 0)
+                except:
+                    _pct = 0
+                if _pct > 50:
+                    _sub.append(f"&nbsp;&nbsp;{_cond} {_v(_p+'_'+_cond)} ({_v(_p+'_'+_cond+'_%')}%)")
+            if _sub:
+                _lin.append(f"🔥 <b>{_lab}:</b><br>" + " |<br>".join(_sub))
+        _sub = []
+        for _cond in ["Total", "Local", "Visitante"]:
+            _ent = []
+            for _let, _res in [("G", "Gana"), ("E", "Empata"), ("P", "Pierde")]:
+                _k = f'BTTS_SI_{_res}_{_cond}'
+                try:
+                    _pct = float(_st.get(_k + '_%') or 0)
+                except:
+                    _pct = 0
+                if _pct > 50:
+                    _ent.append(f"{_let} {_v(_k)} ({_v(_k+'_%')}%)")
+            if _ent:
+                _sub.append(f"&nbsp;&nbsp;{_cond}: " + " / ".join(_ent))
+        if _sub:
+            _lin.append("🔥 <b>BTTS SI G/E/P:</b><br>" + "<br>".join(_sub))
         for _lab, _p in [("Goles 80+ GANANDO", "G80_Gana"), ("Goles 80+ EMPATANDO", "G80_Empata"), ("Goles 80+ PERDIENDO", "G80_Pierde")]:
-            _lin.append(f"{_em(_p+'_Total_ConGolFavor_%', _p+'_Local_ConGolFavor_%', _p+'_Visitante_ConGolFavor_%')}<b>{_lab}:</b><br>"
-                        f"&nbsp;&nbsp;Total {_v(_p+'_Total_ConGolFavor')}/{_v(_p+'_Total_Partidos')} ({_v(_p+'_Total_ConGolFavor_%')}%) GF {_v(_p+'_Total_GF')} GC {_v(_p+'_Total_GC')} |<br>"
-                        f"&nbsp;&nbsp;Local {_v(_p+'_Local_ConGolFavor')}/{_v(_p+'_Local_Partidos')} ({_v(_p+'_Local_ConGolFavor_%')}%) |<br>"
-                        f"&nbsp;&nbsp;Visitante {_v(_p+'_Visitante_ConGolFavor')}/{_v(_p+'_Visitante_Partidos')} ({_v(_p+'_Visitante_ConGolFavor_%')}%)")
+            _sub = []
+            for _cond in ["Total", "Local", "Visitante"]:
+                try:
+                    _pct = float(_st.get(_p + '_' + _cond + '_ConGolFavor_%') or 0)
+                except:
+                    _pct = 0
+                if _pct > 50:
+                    _extra = f" GF {_v(_p+'_Total_GF')} GC {_v(_p+'_Total_GC')}" if _cond == "Total" else ""
+                    _sub.append(f"&nbsp;&nbsp;{_cond} {_v(_p+'_'+_cond+'_ConGolFavor')}/{_v(_p+'_'+_cond+'_Partidos')} ({_v(_p+'_'+_cond+'_ConGolFavor_%')}%){_extra}")
+            if _sub:
+                _lin.append(f"🔥 <b>{_lab}:</b><br>" + " |<br>".join(_sub))
         _tg = int(_st.get('Local_Gana', 0) or 0) + int(_st.get('Visitante_Gana', 0) or 0)
         _te = int(_st.get('Local_Empata', 0) or 0) + int(_st.get('Visitante_Empata', 0) or 0)
         _tp = int(_st.get('Local_Pierde', 0) or 0) + int(_st.get('Visitante_Pierde', 0) or 0)
         _tt = int(_st.get('Local_Total', 0) or 0) + int(_st.get('Visitante_Total', 0) or 0)
-        _lin.append(f"<b>G/E/P:</b><br>&nbsp;&nbsp;Total {_tg}/{_te}/{_tp} ({_tt}) |<br>"
-                    f"&nbsp;&nbsp;Local {_v('Local_Gana')}/{_v('Local_Empata')}/{_v('Local_Pierde')} ({_v('Local_Total')}) |<br>"
-                    f"&nbsp;&nbsp;Visitante {_v('Visitante_Gana')}/{_v('Visitante_Empata')}/{_v('Visitante_Pierde')} ({_v('Visitante_Total')})")
+        _sub = []
+        for _cond, _g, _e, _p2, _t in [("Total", _tg, _te, _tp, _tt),
+                                       ("Local", int(_st.get('Local_Gana', 0) or 0), int(_st.get('Local_Empata', 0) or 0), int(_st.get('Local_Pierde', 0) or 0), int(_st.get('Local_Total', 0) or 0)),
+                                       ("Visitante", int(_st.get('Visitante_Gana', 0) or 0), int(_st.get('Visitante_Empata', 0) or 0), int(_st.get('Visitante_Pierde', 0) or 0), int(_st.get('Visitante_Total', 0) or 0))]:
+            _ent = [f"{_let} {_n}/{_t} ({_n/_t*100:.1f}%)" for _let, _n in [("G", _g), ("E", _e), ("P", _p2)] if _t and _n / _t * 100 > 50]
+            if _ent:
+                _sub.append(f"&nbsp;&nbsp;{_cond}: " + " / ".join(_ent))
+        if _sub:
+            _lin.append("🔥 <b>G/E/P:</b><br>" + "<br>".join(_sub))
         return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;"
                 "border:1px solid #333;border-radius:6px;padding:5px 6px;margin:4px 0;line-height:1.4'>"
                 + "<br>".join(_lin) + "</div>")
