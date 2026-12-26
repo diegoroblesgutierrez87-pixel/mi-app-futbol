@@ -3632,10 +3632,19 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
             except:
                 return ""
         _lin = []
-        for _lab, _p in [("BTTS SI", "BTTS_SI"), ("HT 0,5", "HT_Over05"), ("Over 1,5", "Over15"),
-                         ("Over 2,5", "Over25"), ("Over 2,5 + BTTS SI", "Over25_BTTS"),
-                         ("HT 0,5 + Over 2,5", "HT05_Over25"), ("Over 3,5", "Over35"),
-                         ("Goles 2ª parte 2+", "Over15_2P"), ("HT 0-0 -> Over 1,5 2ª", "HT00_Over15_2P")]:
+        for _lab, _cands in [("BTTS SI", ["BTTS_SI"]), ("BTTS NO", ["BTTS_NO"]),
+                             ("HT 0,5", ["HT_Over05"]), ("HT Under 0,5", ["HT_Under05", "HT_Under_05"]),
+                             ("Over 1,5", ["Over15"]), ("Under 1,5", ["Under15"]),
+                             ("Over 2,5", ["Over25"]), ("Under 2,5", ["Under25"]),
+                             ("Over 2,5 + BTTS SI", ["Over25_BTTS"]),
+                             ("HT 0,5 + Over 2,5", ["HT05_Over25"]),
+                             ("Over 3,5", ["Over35"]), ("Under 3,5", ["Under35"]),
+                             ("Goles 2ª parte 2+", ["Over15_2P"]),
+                             ("Under 1,5 2ª parte", ["Under15_2P", "Under_15_2P"]),
+                             ("HT 0-0 -> Over 1,5 2ª", ["HT00_Over15_2P"])]:
+            _p = next((_c for _c in _cands if _c + '_Total' in _st), None)
+            if _p is None:
+                continue
             _lin.append(f"{_em(_p+'_Total_%', _p+'_Local_%', _p+'_Visitante_%')}<b>{_lab}:</b><br>"
                         f"&nbsp;&nbsp;Total {_v(_p+'_Total')} ({_v(_p+'_Total_%')}%) |<br>"
                         f"&nbsp;&nbsp;Local {_v(_p+'_Local')} ({_v(_p+'_Local_%')}%) |<br>"
