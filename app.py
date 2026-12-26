@@ -3601,6 +3601,64 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
         return df_p, ev
 
     df_jorn, ev_jorn = cargar_base_jornadas()
+
+    @st.cache_data(show_spinner=False)
+    def cargar_stats_jorn():
+        _todo = {}
+        for _nombre in ["Estadisticas-Por-Equipo.parquet", "Estadisticas-Por-Equipo-Goles80.parquet"]:
+            for _base in [pathlib.Path(__file__).parent.resolve() / _nombre, pathlib.Path(_nombre), pathlib.Path("/mnt/data") / _nombre]:
+                if _base.exists():
+                    try:
+                        _d = pd.read_parquet(_base)
+                        _d["Equipo_UP"] = _d["Equipo"].astype(str).str.upper().str.strip()
+                        for _k, _v in _d.set_index("Equipo_UP").to_dict("index").items():
+                            _todo.setdefault(_k, {}).update(_v)
+                    except:
+                        pass
+                    break
+        return _todo
+
+    STATS_JORN = cargar_stats_jorn()
+
+    def _mural_jorn(eq):
+        _st = STATS_JORN.get(str(eq).upper().strip(), {})
+        if not _st:
+            return ""
+        def _v(k):
+            return _st.get(k, '-')
+        def _em(*ks):
+            try:
+                return "🔥 " if max([float(_st.get(k, 0) or 0) for k in ks]) > 50 else ""
+            except:
+                return ""
+        _lin = []
+        for _lab, _p in [("BTTS SI", "BTTS_SI"), ("HT 0,5", "HT_Over05"), ("Over 1,5", "Over15"),
+                         ("Over 2,5", "Over25"), ("Over 2,5 + BTTS SI", "Over25_BTTS"),
+                         ("HT 0,5 + Over 2,5", "HT05_Over25"), ("Over 3,5", "Over35"),
+                         ("Goles 2ª parte 2+", "Over15_2P"), ("HT 0-0 -> Over 1,5 2ª", "HT00_Over15_2P")]:
+            _lin.append(f"{_em(_p+'_Total_%', _p+'_Local_%', _p+'_Visitante_%')}<b>{_lab}:</b><br>"
+                        f"&nbsp;&nbsp;Total {_v(_p+'_Total')} ({_v(_p+'_Total_%')}%) |<br>"
+                        f"&nbsp;&nbsp;Local {_v(_p+'_Local')} ({_v(_p+'_Local_%')}%) |<br>"
+                        f"&nbsp;&nbsp;Visitante {_v(_p+'_Visitante')} ({_v(_p+'_Visitante_%')}%)")
+        _lin.append(f"<b>BTTS SI G/E/P:</b><br>"
+                    f"&nbsp;&nbsp;Totales: G {_v('BTTS_SI_Gana_Total')} ({_v('BTTS_SI_Gana_Total_%')}%) / E {_v('BTTS_SI_Empata_Total')} ({_v('BTTS_SI_Empata_Total_%')}%) / P {_v('BTTS_SI_Pierde_Total')} ({_v('BTTS_SI_Pierde_Total_%')}%)<br>"
+                    f"&nbsp;&nbsp;Local G {_v('BTTS_SI_Gana_Local')} ({_v('BTTS_SI_Gana_Local_%')}%) / E {_v('BTTS_SI_Empata_Local')} ({_v('BTTS_SI_Empata_Local_%')}%) / P {_v('BTTS_SI_Pierde_Local')} ({_v('BTTS_SI_Pierde_Local_%')}%)<br>"
+                    f"&nbsp;&nbsp;Visitante G {_v('BTTS_SI_Gana_Visitante')} ({_v('BTTS_SI_Gana_Visitante_%')}%) / E {_v('BTTS_SI_Empata_Visitante')} ({_v('BTTS_SI_Empata_Visitante_%')}%) / P {_v('BTTS_SI_Pierde_Visitante')} ({_v('BTTS_SI_Pierde_Visitante_%')}%)")
+        for _lab, _p in [("Goles 80+ GANANDO", "G80_Gana"), ("Goles 80+ EMPATANDO", "G80_Empata"), ("Goles 80+ PERDIENDO", "G80_Pierde")]:
+            _lin.append(f"{_em(_p+'_Total_ConGolFavor_%', _p+'_Local_ConGolFavor_%', _p+'_Visitante_ConGolFavor_%')}<b>{_lab}:</b><br>"
+                        f"&nbsp;&nbsp;Total {_v(_p+'_Total_ConGolFavor')}/{_v(_p+'_Total_Partidos')} ({_v(_p+'_Total_ConGolFavor_%')}%) GF {_v(_p+'_Total_GF')} GC {_v(_p+'_Total_GC')} |<br>"
+                        f"&nbsp;&nbsp;Local {_v(_p+'_Local_ConGolFavor')}/{_v(_p+'_Local_Partidos')} ({_v(_p+'_Local_ConGolFavor_%')}%) |<br>"
+                        f"&nbsp;&nbsp;Visitante {_v(_p+'_Visitante_ConGolFavor')}/{_v(_p+'_Visitante_Partidos')} ({_v(_p+'_Visitante_ConGolFavor_%')}%)")
+        _tg = int(_st.get('Local_Gana', 0) or 0) + int(_st.get('Visitante_Gana', 0) or 0)
+        _te = int(_st.get('Local_Empata', 0) or 0) + int(_st.get('Visitante_Empata', 0) or 0)
+        _tp = int(_st.get('Local_Pierde', 0) or 0) + int(_st.get('Visitante_Pierde', 0) or 0)
+        _tt = int(_st.get('Local_Total', 0) or 0) + int(_st.get('Visitante_Total', 0) or 0)
+        _lin.append(f"<b>G/E/P:</b><br>&nbsp;&nbsp;Total {_tg}/{_te}/{_tp} ({_tt}) |<br>"
+                    f"&nbsp;&nbsp;Local {_v('Local_Gana')}/{_v('Local_Empata')}/{_v('Local_Pierde')} ({_v('Local_Total')}) |<br>"
+                    f"&nbsp;&nbsp;Visitante {_v('Visitante_Gana')}/{_v('Visitante_Empata')}/{_v('Visitante_Pierde')} ({_v('Visitante_Total')})")
+        return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;"
+                "border:1px solid #333;border-radius:6px;padding:5px 6px;margin:4px 0;line-height:1.4'>"
+                + "<br>".join(_lin) + "</div>")
     # CLAS: ya viene en el parquet (HomeClasPos/HomeClasPts/AwayClasPos/AwayClasPts)
     # No se carga Base-Clasificacion-Jornada.csv, no se usa _get_clas_fuzzy
     if df_jorn.empty:
@@ -3945,9 +4003,9 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
             _hay_filtro_fix3 = (MIN_DESDE_FIX3 is not None or MIN_HASTA_FIX3 is not None or ambos_marcan_fix3 != "-")
             _pct_fix3 = round(filt_show / total * 100, 1) if total else 0.0
             if _hay_filtro_fix3:
-                linea_res2=f"{eq_j.upper()}: {filt_show}/{total} ({_pct_fix3:.1f}%)<br><br>{todo_txt}"
+                linea_res2=f"{eq_j.upper()}: {filt_show}/{total} ({_pct_fix3:.1f}%)<br>{_mural_jorn(eq_j)}<br>{todo_txt}"
             else:
-                linea_res2=f"{eq_j.upper()}: {filt_show}/{total}<br><br>{todo_txt}"
+                linea_res2=f"{eq_j.upper()}: {filt_show}/{total}<br>{_mural_jorn(eq_j)}<br>{todo_txt}"
             bloques_html.append(linea_res2)
         for bloque in bloques_html:
             st.markdown(f"<div style='border:2px solid #0A2342; border-radius:10px; padding:10px; margin:14px 0; background:#000; box-shadow:0 0 6px #000; font-family:monospace; font-size:10px; color:#e8e8e8; line-height:1.6;'>{bloque}</div>", unsafe_allow_html=True)
