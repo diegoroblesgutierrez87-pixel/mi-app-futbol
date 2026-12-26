@@ -5518,7 +5518,12 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
             "Over 2,5 + BTTS SI": (df["TOT"] > 2.5) & (df["FTHG"] > 0) & (df["FTAG"] > 0),
             "HT 0,5 + Over 2,5": (df["TOT_HT"] > 0.5) & (df["TOT"] > 2.5),
             "Over 3,5": df["TOT"] > 3.5,
-            "Goles 2ª parte 2+": df["TOT_2P"] >= 2,
+            "BTTS NO": ~((df["FTHG"] > 0) & (df["FTAG"] > 0)),
+            "HT Under 0,5": df["TOT_HT"] < 0.5,
+            "Under 1,5": df["TOT"] < 1.5,
+            "Under 2,5": df["TOT"] < 2.5,
+            "Under 3,5": df["TOT"] < 3.5,
+            "Under 1,5 2ª parte": df["TOT_2P"] < 1.5,
         }
         # Una sola pasada: stats[equipo][L/V][metrica] = (cumple, jugados, %)
         stats = {}
@@ -5574,7 +5579,9 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 continue
             _coins = []
             for _k in ["BTTS SI", "HT 0,5", "Over 1,5", "Over 2,5", "Over 2,5 + BTTS SI",
-                       "HT 0,5 + Over 2,5", "Over 3,5", "Goles 2ª parte 2+"]:
+                       "HT 0,5 + Over 2,5", "Over 3,5", "Goles 2ª parte 2+",
+                       "BTTS NO", "HT Under 0,5", "Under 1,5", "Under 2,5",
+                       "Under 3,5", "Under 1,5 2ª parte"]:
                 _pa, _pb = _a[_k][2], _b[_k][2]
                 if _pa > _umbral and _pb > _umbral:
                     _coins.append((_k, _pa, _pb, _a.get("_ult_" + _k, "-"), _b.get("_ult_" + _k, "-")))
@@ -5633,7 +5640,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     _t = f"{_p:.1f}% [ult4 {_u}]"
                     return f"<span style='text-decoration:underline;text-decoration-color:{_col};text-decoration-thickness:3px;text-underline-offset:3px'>{_t}</span>" if _col else _t
                 for _k, _pa, _pb, _ua, _ub in _coins:
-                    _base = {"BTTS SI": 55, "HT 0,5": 72, "Over 1,5": 78, "Over 2,5": 56, "Over 2,5 + BTTS SI": 38, "HT 0,5 + Over 2,5": 42, "Over 3,5": 35, "Goles 2ª parte 2+": 45}.get(_k, 50)
+                    _base = {"BTTS SI": 55, "HT 0,5": 72, "Over 1,5": 78, "Over 2,5": 56, "Over 2,5 + BTTS SI": 38, "HT 0,5 + Over 2,5": 42, "Over 3,5": 35, "Goles 2ª parte 2+": 45, "BTTS NO": 45, "HT Under 0,5": 28, "Under 1,5": 22, "Under 2,5": 44, "Under 3,5": 65, "Under 1,5 2ª parte": 55}.get(_k, 50)
                     _g = round(((_pa + _base) / 2 + (_pb + _base) / 2) / 2, 1)
                     _lineas.append(f"🔥 {_k}:")
                     _lineas.append(f"{r['HomeTeam']} Local {_sub_fut(_pa, _ua)}")
