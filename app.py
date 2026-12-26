@@ -5569,6 +5569,9 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
         with _c4:
             _min_coin = st.selectbox("MIN COINCIDENCIAS", [1, 2, 3, 4, 5, 6], index=2, key="fut_min_coin")
         _sel = _fut[(_fut["Date"].dt.date >= _desde) & (_fut["Date"].dt.date <= _hasta)]
+        _ligas_fut = sorted(_sel["League"].dropna().astype(str).unique().tolist())
+        _ligas_sel = st.multiselect("LIGAS", _ligas_fut, default=_ligas_fut, key="fut_ligas")
+        _sel = _sel[_sel["League"].astype(str).isin(_ligas_sel)]
         _alias = {"AUSTRIA VIENNA AM": "AUSTRIA VIENNA", "WIDZEW ODZ": "WIDZEW LODZ"}
         _salida = []
         for _, r in _sel.iterrows():
