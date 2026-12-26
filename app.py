@@ -5651,7 +5651,8 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     _lineas.append(f"{r['AwayTeam']} Visitante {_sub_fut(_pb, _ub)} => <span style='color:#9c27b0;font-weight:900'>{_g:.1f}%</span>")
                 _copia_fut.append(f"{str(r['Date'])[:10]} {r.get('Hora','')} | {r.get('jornada','')} | {_fuerza:.1f}%")
                 _copia_fut.append(f"{r['HomeTeam']} vs {r['AwayTeam']} - {_n_coin} coincidencias")
-                _copia_fut.extend(_lineas)
+                import re as _re_fut
+                _copia_fut.extend([_re_fut.sub(r"<[^>]+>", "", _l) for _l in _lineas])
                 _copia_fut.append("")
                 st.markdown(
                     "<div style='font-family:monospace;font-size:11px;background:#e3efe0;color:#1a2b1a;"
