@@ -5519,6 +5519,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
             "HT 0,5 + Over 2,5": (df["TOT_HT"] > 0.5) & (df["TOT"] > 2.5),
             "Over 3,5": df["TOT"] > 3.5,
             "Goles 2ª parte 2+": df["TOT_2P"] >= 2,
+            "BTTS NO": ~((df["FTHG"] > 0) & (df["FTAG"] > 0)),
             "HT Under 0,5": df["TOT_HT"] < 0.5,
             "Under 1,5": df["TOT"] < 1.5,
             "Under 2,5": df["TOT"] < 2.5,
