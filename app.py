@@ -5220,7 +5220,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 def _linea_mural(_d, _etiqueta, _kT, _kTp, _kL, _kLp, _kV, _kVp):
                     if max(_pct_mural(_d, _kTp), _pct_mural(_d, _kLp), _pct_mural(_d, _kVp)) <= 50:
                         return ""
-                    return f"<b>{_etiqueta}:</b><br>&nbsp;&nbsp;Total {_txt_mural(_d, _kT, _kTp, _kT + '_Ult5')}<br>&nbsp;&nbsp;Local {_txt_mural(_d, _kL, _kLp, _kL + '_Ult4')} |<br>&nbsp;&nbsp;Visitante {_txt_mural(_d, _kV, _kVp, _kV + '_Ult4')}"
+                    return f"<b>{_etiqueta}:</b><div style='padding-left:14px'>Total {_txt_mural(_d, _kT, _kTp, _kT + '_Ult5')}</div><div style='padding-left:14px'>Local {_txt_mural(_d, _kL, _kLp, _kL + '_Ult4')}</div><div style='padding-left:14px'>Visitante {_txt_mural(_d, _kV, _kVp, _kV + '_Ult4')}</div>"
                 _murales_txt = []
                 def _bloque_mural(_nombre, _d):
                     if not _d:
@@ -5255,7 +5255,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         for _tp in ["Favor", "Contra", "Totales"]:
                             _lineas.append(_linea_mural(_d, f"{_fr} {_tp}", f"{_fr}_{_tp}_Total", f"{_fr}_{_tp}_Total_%", f"{_fr}_{_tp}_Local", f"{_fr}_{_tp}_Local_%", f"{_fr}_{_tp}_Visitante", f"{_fr}_{_tp}_Visitante_%"))
                     _lineas = [_l for _l in _lineas if _l]
-                    _murales_txt.append("mural " + _nombre + "\n" + "\n".join([_l.replace("<b>", "").replace("</b>", "").replace("<br>", "\n").replace("&nbsp;", " ") for _l in _lineas]))
+                    _murales_txt.append("mural " + _nombre + "\n" + "\n".join([_re_t.sub(r'<[^>]+>', '', _l.replace("</div>", "\n").replace("<br>", "\n").replace("&nbsp;", " ")) for _l in _lineas]))
                     return "<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:1px solid #333;border-radius:8px;padding:8px;margin:10px 0;line-height:1.6'><b>MURAL " + _nombre + "</b><br>" + "<br>".join(_lineas) + "</div>"
                 st.markdown("<div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;min-width:0'>" + _bloque_mural(eqA_cruce, _mA) + "</div><div style='flex:1;min-width:0'>" + _bloque_mural(eqB_cruce, _mB) + "</div></div>", unsafe_allow_html=True)
                 import html as _html_m, streamlit.components.v1 as _comp_m
