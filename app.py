@@ -5257,8 +5257,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _lineas = [_l for _l in _lineas if _l]
                     _murales_txt.append("mural " + _nombre + "\n" + "\n".join([_l.replace("<b>", "").replace("</b>", "").replace("<br>", "\n").replace("&nbsp;", " ") for _l in _lineas]))
                     return "<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:1px solid #333;border-radius:8px;padding:8px;margin:10px 0;line-height:1.6'><b>MURAL " + _nombre + "</b><br>" + "<br>".join(_lineas) + "</div>"
-                st.markdown(_bloque_mural(eqA_cruce, _mA), unsafe_allow_html=True)
-                st.markdown(_bloque_mural(eqB_cruce, _mB), unsafe_allow_html=True)
+                st.markdown("<div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;min-width:0'>" + _bloque_mural(eqA_cruce, _mA) + "</div><div style='flex:1;min-width:0'>" + _bloque_mural(eqB_cruce, _mB) + "</div></div>", unsafe_allow_html=True)
                 import html as _html_m, streamlit.components.v1 as _comp_m
                 _comp_m.html(f"""
                 <textarea id="txt_murales" style="position:absolute;left:-9999px">{_html_m.escape(chr(10).join(_murales_txt))}</textarea>
