@@ -4816,6 +4816,18 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
             else:
                 _hueco_coins = st.empty()
                 _hueco_liga = st.container()
+                def _clas_equipo(_eq):
+                    try:
+                        _d = df_lc[(df_lc['HomeNorm'] == _eq.upper().strip()) | (df_lc['AwayNorm'] == _eq.upper().strip())].sort_values('Date')
+                        if _d.empty:
+                            return ""
+                        _r = _d.iloc[-1]
+                        if _r['HomeNorm'] == _eq.upper().strip():
+                            return f"{int(float(_r['HomeClasPos']))}º ({int(float(_r['HomeClasPts']))}pts)"
+                        return f"{int(float(_r['AwayClasPos']))}º ({int(float(_r['AwayClasPts']))}pts)"
+                    except:
+                        return ""
+                st.markdown(f"<div style='font-family:monospace;font-size:14px;font-weight:900;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:6px 0;text-align:center'>{_clas_equipo(eqA_cruce)} {eqA_cruce} vs {eqB_cruce} {_clas_equipo(eqB_cruce)}</div>", unsafe_allow_html=True)
                 # --- CRUCE COMBINADO: A en casa + B fuera (el escenario real del partido) ---
                 # Si cond = Todos, el cruce usa A Local + B Visitante. Si cond = Local/Visitante, usa esa condicion para ambos.
                 if cond_cruce == "Todos":
