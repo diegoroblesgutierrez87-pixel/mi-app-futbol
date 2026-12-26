@@ -5029,7 +5029,12 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _lineas.append(_linea_mural(_d, "Over 2,5 + BTTS SI", "Over25_BTTS_Total", "Over25_BTTS_Total_%", "Over25_BTTS_Local", "Over25_BTTS_Local_%", "Over25_BTTS_Visitante", "Over25_BTTS_Visitante_%"))
                     _lineas.append(_linea_mural(_d, "HT 0,5 + Over 2,5", "HT05_Over25_Total", "HT05_Over25_Total_%", "HT05_Over25_Local", "HT05_Over25_Local_%", "HT05_Over25_Visitante", "HT05_Over25_Visitante_%"))
                     _lineas.append(_linea_mural(_d, "Over 3,5", "Over35_Total", "Over35_Total_%", "Over35_Local", "Over35_Local_%", "Over35_Visitante", "Over35_Visitante_%"))
-                    _lineas.append(_linea_mural(_d, "Goles 2ª parte 2+", "Over15_2P_Total", "Over15_2P_Total_%", "Over15_2P_Local", "Over15_2P_Local_%", "Over15_2P_Visitante", "Over15_2P_Visitante_%"))
+                    _lineas.append(_linea_mural(_d, "BTTS NO", "BTTS_NO_Total", "BTTS_NO_Total_%", "BTTS_NO_Local", "BTTS_NO_Local_%", "BTTS_NO_Visitante", "BTTS_NO_Visitante_%"))
+                    _lineas.append(_linea_mural(_d, "HT Under 0,5", "HT_Under05_Total", "HT_Under05_Total_%", "HT_Under05_Local", "HT_Under05_Local_%", "HT_Under05_Visitante", "HT_Under05_Visitante_%"))
+                    _lineas.append(_linea_mural(_d, "Under 1,5", "Under15_Total", "Under15_Total_%", "Under15_Local", "Under15_Local_%", "Under15_Visitante", "Under15_Visitante_%"))
+                    _lineas.append(_linea_mural(_d, "Under 2,5", "Under25_Total", "Under25_Total_%", "Under25_Local", "Under25_Local_%", "Under25_Visitante", "Under25_Visitante_%"))
+                    _lineas.append(_linea_mural(_d, "Under 3,5", "Under35_Total", "Under35_Total_%", "Under35_Local", "Under35_Local_%", "Under35_Visitante", "Under35_Visitante_%"))
+                    _lineas.append(_linea_mural(_d, "Under 1,5 2ª parte", "Under15_2P_Total", "Under15_2P_Total_%", "Under15_2P_Local", "Under15_2P_Local_%", "Under15_2P_Visitante", "Under15_2P_Visitante_%"))
                     _lineas.append(_linea_mural(_d, "HT 0-0 -> Over 1,5 2ª", "HT00_Over15_2P_Total", "HT00_Over15_2P_Total_%", "HT00_Over15_2P_Local", "HT00_Over15_2P_Local_%", "HT00_Over15_2P_Visitante", "HT00_Over15_2P_Visitante_%"))
                     def _g80_txt(_d, _kc, _kp, _kpp):
                         try:
@@ -5080,14 +5085,19 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     ("HT 0,5 + Over 2,5", "HT05_Over25_Local_%", "HT05_Over25_Visitante_%"),
                     ("Over 3,5", "Over35_Local_%", "Over35_Visitante_%"),
                     ("Goles 2ª parte 2+", "Over15_2P_Local_%", "Over15_2P_Visitante_%"),
-                    ("HT 0-0 -> Over 1,5 2ª", "HT00_Over15_2P_Local_%", "HT00_Over15_2P_Visitante_%"),
+                    ("BTTS NO", "BTTS_NO_Local_%", "BTTS_NO_Visitante_%"),
+                    ("HT Under 0,5", "HT_Under05_Local_%", "HT_Under05_Visitante_%"),
+                    ("Under 1,5", "Under15_Local_%", "Under15_Visitante_%"),
+                    ("Under 2,5", "Under25_Local_%", "Under25_Visitante_%"),
+                    ("Under 3,5", "Under35_Local_%", "Under35_Visitante_%"),
+                    ("Under 1,5 2ª parte", "Under15_2P_Local_%", "Under15_2P_Visitante_%"),
                 ]:
                     _pa = _pct_mural(_mA, _kA)
                     _pb = _pct_mural(_mB, _kB)
                     if _pa > 50 and _pb > 50:
                         def _sub_coin(_p, _d, _kp):
                             _ku = _kp.replace("_%", "_Ult4")
-                            _base = {"BTTS SI": 55, "HT 0,5": 72, "Over 1,5": 78, "Over 2,5": 56, "Over 2,5 + BTTS SI": 38, "HT 0,5 + Over 2,5": 42, "Over 3,5": 35, "Goles 2ª parte 2+": 45}.get(_et)
+                            _base = {"BTTS SI": 55, "HT 0,5": 72, "Over 1,5": 78, "Over 2,5": 56, "Over 2,5 + BTTS SI": 38, "HT 0,5 + Over 2,5": 42, "Over 3,5": 35, "Goles 2ª parte 2+": 45, "BTTS NO": 45, "HT Under 0,5": 28, "Under 1,5": 22, "Under 2,5": 44, "Under 3,5": 65, "Under 1,5 2ª parte": 55}.get(_et)
                             _adj = round((_p + _base) / 2, 1) if _base else None
                             if _ku not in _d:
                                 return f"{_p:.1f}%", None
