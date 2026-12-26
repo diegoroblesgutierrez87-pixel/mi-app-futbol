@@ -4017,7 +4017,24 @@ with st.expander("JORNADAS - HISTORIAL COMPLETO L/V", expanded=False):
                 linea_res2=f"{eq_j.upper()}: {filt_show}/{total}<br>{_mural_jorn(eq_j)}<br>{todo_txt}"
             bloques_html.append(linea_res2)
         for bloque in bloques_html:
-            st.markdown(f"<div style='border:2px solid #0A2342; border-radius:10px; padding:10px; margin:14px 0; background:#000; box-shadow:0 0 6px #000; font-family:monospace; font-size:10px; color:#e8e8e8; line-height:1.6;'>{bloque}</div>", unsafe_allow_html=True)
+            _b = bloque
+            for _a, _n in [("#110B65E4", "#dbeafe"),
+                           ("background:#000", "background:#fff"),
+                           ("color:#e8e8e8", "color:#111"),
+                           ("color:#FFFFFF", "color:#000"),
+                           ("color:#ffffff", "color:#000"),
+                           ("#888888", "#555555"),
+                           ("color:#888;", "color:#555;"),
+                           ("color:#888'", "color:#555'"),
+                           ("#00BFFF", "#0077cc"),
+                           ("#D0D0D0", "#000"),
+                           ("#ffc0cb", "#c2185b"),
+                           ("#e46060", "#d32f2f"),
+                           ("#00c800", "#009000"),
+                           ("border:1px solid #333", "border:1px solid #bbb"),
+                           ("border:1px solid #555", "border:1px solid #bbb")]:
+                _b = _b.replace(_a, _n)
+            st.markdown(f"<div style='border:2px solid #0A2342; border-radius:10px; padding:10px; margin:14px 0; background:#fff; font-family:monospace; font-size:10px; color:#111; line-height:1.6;'>{_b}</div>", unsafe_allow_html=True)
 
         # --- BOTON COPIAR FIX3: resumen + resultados ---
         if True:
