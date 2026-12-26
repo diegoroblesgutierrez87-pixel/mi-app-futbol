@@ -2199,6 +2199,82 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
         return _todo
 
     STATS_EQUIPO_FIX2 = cargar_stats_equipo_fix2()
+
+    def _mural_fix2(eq):
+        _st = STATS_EQUIPO_FIX2.get(str(eq).upper().strip(), {})
+        if not _st:
+            return ""
+        def _v(k):
+            return _st.get(k, '-')
+        _lin = []
+        for _lab, _cands in [("BTTS SI", ["BTTS_SI"]), ("BTTS NO", ["BTTS_NO"]),
+                             ("HT 0,5", ["HT_Over05"]), ("HT Under 0,5", ["HT_Under05", "HT_Under_05"]),
+                             ("Over 1,5", ["Over15"]), ("Under 1,5", ["Under15"]),
+                             ("Over 2,5", ["Over25"]), ("Under 2,5", ["Under25"]),
+                             ("Over 2,5 + BTTS SI", ["Over25_BTTS"]),
+                             ("HT 0,5 + Over 2,5", ["HT05_Over25"]),
+                             ("Over 3,5", ["Over35"]), ("Under 3,5", ["Under35"]),
+                             ("Goles 2ª parte 2+", ["Over15_2P"]),
+                             ("Under 1,5 2ª parte", ["Under15_2P", "Under_15_2P"]),
+                             ("HT 0-0 -> Over 1,5 2ª", ["HT00_Over15_2P"])]:
+            _p = next((_c for _c in _cands if _c + '_Total' in _st), None)
+            if _p is None:
+                continue
+            _sub = []
+            for _cond in ["Total", "Local", "Visitante"]:
+                try:
+                    _pct = float(_st.get(_p + '_' + _cond + '_%') or 0)
+                except:
+                    _pct = 0
+                if _pct > 50:
+                    _sub.append(f"&nbsp;&nbsp;{_cond} {_v(_p+'_'+_cond)} ({_v(_p+'_'+_cond+'_%')}%)")
+            if _sub:
+                _lin.append(f"🔥 <b>{_lab}:</b><br>" + " |<br>".join(_sub))
+        _sub = []
+        for _cond in ["Total", "Local", "Visitante"]:
+            _ent = []
+            for _let, _res in [("G", "Gana"), ("E", "Empata"), ("P", "Pierde")]:
+                _k = f'BTTS_SI_{_res}_{_cond}'
+                try:
+                    _pct = float(_st.get(_k + '_%') or 0)
+                except:
+                    _pct = 0
+                if _pct > 50:
+                    _ent.append(f"{_let} {_v(_k)} ({_v(_k+'_%')}%)")
+            if _ent:
+                _sub.append(f"&nbsp;&nbsp;{_cond}: " + " / ".join(_ent))
+        if _sub:
+            _lin.append("🔥 <b>BTTS SI G/E/P:</b><br>" + "<br>".join(_sub))
+        for _lab, _p in [("Goles 80+ GANANDO", "G80_Gana"), ("Goles 80+ EMPATANDO", "G80_Empata"), ("Goles 80+ PERDIENDO", "G80_Pierde")]:
+            _sub = []
+            for _cond in ["Total", "Local", "Visitante"]:
+                try:
+                    _pct = float(_st.get(_p + '_' + _cond + '_ConGolFavor_%') or 0)
+                except:
+                    _pct = 0
+                if _pct > 50:
+                    _extra = f" GF {_v(_p+'_Total_GF')} GC {_v(_p+'_Total_GC')}" if _cond == "Total" else ""
+                    _sub.append(f"&nbsp;&nbsp;{_cond} {_v(_p+'_'+_cond+'_ConGolFavor')}/{_v(_p+'_'+_cond+'_Partidos')} ({_v(_p+'_'+_cond+'_ConGolFavor_%')}%){_extra}")
+            if _sub:
+                _lin.append(f"🔥 <b>{_lab}:</b><br>" + " |<br>".join(_sub))
+        _tg = int(_st.get('Local_Gana', 0) or 0) + int(_st.get('Visitante_Gana', 0) or 0)
+        _te = int(_st.get('Local_Empata', 0) or 0) + int(_st.get('Visitante_Empata', 0) or 0)
+        _tp = int(_st.get('Local_Pierde', 0) or 0) + int(_st.get('Visitante_Pierde', 0) or 0)
+        _tt = int(_st.get('Local_Total', 0) or 0) + int(_st.get('Visitante_Total', 0) or 0)
+        _sub = []
+        for _cond, _g, _e, _p2, _t in [("Total", _tg, _te, _tp, _tt),
+                                       ("Local", int(_st.get('Local_Gana', 0) or 0), int(_st.get('Local_Empata', 0) or 0), int(_st.get('Local_Pierde', 0) or 0), int(_st.get('Local_Total', 0) or 0)),
+                                       ("Visitante", int(_st.get('Visitante_Gana', 0) or 0), int(_st.get('Visitante_Empata', 0) or 0), int(_st.get('Visitante_Pierde', 0) or 0), int(_st.get('Visitante_Total', 0) or 0))]:
+            _ent = [f"{_let} {_n}/{_t} ({_n/_t*100:.1f}%)" for _let, _n in [("G", _g), ("E", _e), ("P", _p2)] if _t and _n / _t * 100 > 50]
+            if _ent:
+                _sub.append(f"&nbsp;&nbsp;{_cond}: " + " / ".join(_ent))
+        if _sub:
+            _lin.append("🔥 <b>G/E/P:</b><br>" + "<br>".join(_sub))
+        if not _lin:
+            return ""
+        return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;"
+                "border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>"
+                + "<br>".join(_lin) + "</div>")
 ############
 
     import json, time
@@ -2901,8 +2977,12 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
 
                 cabecera_txt = f"{nombre_eq_fix2.upper()} {filt_fix2}/{total_fix2} FIX2{desglose}"
                 st.markdown(f"<div style='font-family:monospace;font-weight:900;background:#FFFFFF;color:#000;padding:2px 6px;margin:6px 0 2px 0;font-size:10px;border:1px solid #000'>{cabecera_txt}</div>", unsafe_allow_html=True)
+                partidos_pred_copy_fix2.append(cabecera_txt)
                 _st_fix2 = STATS_EQUIPO_FIX2.get(nombre_eq_fix2.upper().strip(), {})
-                if _st_fix2:
+                _mural_html_fix2 = _mural_fix2(nombre_eq_fix2)
+                if _mural_html_fix2:
+                    st.markdown(_mural_html_fix2, unsafe_allow_html=True)
+                if st.session_state.get("_mural_viejo_fix2", False):
                     _tg_fix2 = int(_st_fix2.get('Local_Gana', 0) or 0) + int(_st_fix2.get('Visitante_Gana', 0) or 0)
                     _te_fix2 = int(_st_fix2.get('Local_Empata', 0) or 0) + int(_st_fix2.get('Visitante_Empata', 0) or 0)
                     _tp_fix2 = int(_st_fix2.get('Local_Pierde', 0) or 0) + int(_st_fix2.get('Visitante_Pierde', 0) or 0)
@@ -4845,6 +4925,14 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _out = ""
                     for _lab, _sk in [("", ""), (" local", "_L"), (" visitante", "_V")]:
                         va, vb = sA.get(kA + _sk, "-"), sB.get(kB + _sk, "-")
+                        if suf != "%" and not (label == 'Jugados / Totales' and _lab == ""):
+                            continue
+                        if suf == "%":
+                            try:
+                                if float(va) <= 50 and float(vb) <= 50:
+                                    continue
+                            except:
+                                continue
                         bA = ""
                         bB = ""
                         fuego = ""
@@ -5130,6 +5218,8 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                 _txt = f"<span style='text-decoration:underline;text-decoration-color:{_col};text-decoration-thickness:3px;text-underline-offset:3px'>{_txt}</span>"
                     return _txt
                 def _linea_mural(_d, _etiqueta, _kT, _kTp, _kL, _kLp, _kV, _kVp):
+                    if max(_pct_mural(_d, _kTp), _pct_mural(_d, _kLp), _pct_mural(_d, _kVp)) <= 50:
+                        return ""
                     return f"<b>{_etiqueta}:</b><br>&nbsp;&nbsp;Total {_txt_mural(_d, _kT, _kTp, _kT + '_Ult5')}<br>&nbsp;&nbsp;Local {_txt_mural(_d, _kL, _kLp, _kL + '_Ult4')} |<br>&nbsp;&nbsp;Visitante {_txt_mural(_d, _kV, _kVp, _kV + '_Ult4')}"
                 _murales_txt = []
                 def _bloque_mural(_nombre, _d):
@@ -5164,6 +5254,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     for _fr in ["01-15", "16-30", "31-45+", "46-60", "61-75", "76-90+"]:
                         for _tp in ["Favor", "Contra", "Totales"]:
                             _lineas.append(_linea_mural(_d, f"{_fr} {_tp}", f"{_fr}_{_tp}_Total", f"{_fr}_{_tp}_Total_%", f"{_fr}_{_tp}_Local", f"{_fr}_{_tp}_Local_%", f"{_fr}_{_tp}_Visitante", f"{_fr}_{_tp}_Visitante_%"))
+                    _lineas = [_l for _l in _lineas if _l]
                     _murales_txt.append("mural " + _nombre + "\n" + "\n".join([_l.replace("<b>", "").replace("</b>", "").replace("<br>", "\n").replace("&nbsp;", " ") for _l in _lineas]))
                     return "<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:1px solid #333;border-radius:8px;padding:8px;margin:10px 0;line-height:1.6'><b>MURAL " + _nombre + "</b><br>" + "<br>".join(_lineas) + "</div>"
                 st.markdown(_bloque_mural(eqA_cruce, _mA), unsafe_allow_html=True)
@@ -5379,6 +5470,24 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     # quitado HT 0-0 - no es pre-partido
                     # LIGA fuera de aqui: se muestra una sola vez abajo, aparte
                     h += "</div>"
+                    _partes = h.split("<div")
+                    _out = [_partes[0]]
+                    _keep_j = False
+                    for _i, _p in enumerate(_partes[1:], 1):
+                        _seg = "<div" + _p
+                        if _i <= 2:
+                            _out.append(_seg)
+                            continue
+                        if "font-size:11px;color:#444" in _seg:
+                            if _keep_j:
+                                _out.append(_seg)
+                            continue
+                        if "background:#00c853" in _seg or "background:#D9D9D9" in _seg or "🔥" in _seg:
+                            _out.append(_seg)
+                            _keep_j = True
+                        else:
+                            _keep_j = False
+                    h = "".join(_out)
                     h = h.replace(chr(76)+chr(111)+chr(99)+chr(97)+chr(108), "🏠"+chr(76)+chr(111)+chr(99)+chr(97)+chr(108))
                     h = h.replace(chr(86)+chr(105)+chr(115)+chr(105)+chr(116)+chr(97)+chr(110)+chr(116)+chr(101), "✈️"+chr(86)+chr(105)+chr(115)+chr(105)+chr(116)+chr(97)+chr(110)+chr(116)+chr(101))
                     return h
