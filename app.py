@@ -5533,9 +5533,17 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
         cols = {k: v.astype(int).tolist() for k, v in metricas.items()}
         _hc = df["HC"].tolist()
         _ac = df["AC"].tolist()
+        _hcp = df["HomeClasPos"].tolist() if "HomeClasPos" in df.columns else [None] * len(df)
+        _hcpts = df["HomeClasPts"].tolist() if "HomeClasPts" in df.columns else [None] * len(df)
+        _acp = df["AwayClasPos"].tolist() if "AwayClasPos" in df.columns else [None] * len(df)
+        _acpts = df["AwayClasPts"].tolist() if "AwayClasPts" in df.columns else [None] * len(df)
         for i in range(len(df)):
-            for equipo, cond, _pro in [(home[i], "L", _hc[i]), (away[i], "V", _ac[i])]:
+            for equipo, cond, _pro, _pos, _pts in [(home[i], "L", _hc[i], _hcp[i], _hcpts[i]), (away[i], "V", _ac[i], _acp[i], _acpts[i])]:
                 s = stats.setdefault(equipo, {"L": {}, "V": {}})[cond]
+                try:
+                    stats[equipo]["clas"] = (int(float(_pos)), int(float(_pts)))
+                except:
+                    pass
                 s["_n"] = s.get("_n", 0) + 1
                 s["_corn_pro"] = s.get("_corn_pro", 0) + _pro
                 s["_corn_tot"] = s.get("_corn_tot", 0) + _hc[i] + _ac[i]
@@ -5649,8 +5657,12 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     _lineas.append(f"🔥 {_k}:")
                     _lineas.append(f"{r['HomeTeam']} Local {_sub_fut(_pa, _ua)}")
                     _lineas.append(f"{r['AwayTeam']} Visitante {_sub_fut(_pb, _ub)} => <span style='color:#9c27b0;font-weight:900'>{_g:.1f}%</span>")
+                _ch = _stats_fut.get(_alias.get(str(r['HomeTeam']).upper().strip(), str(r['HomeTeam']).upper().strip()), {}).get("clas")
+                _ca = _stats_fut.get(_alias.get(str(r['AwayTeam']).upper().strip(), str(r['AwayTeam']).upper().strip()), {}).get("clas")
+                _h_txt = f"{_ch[0]}º ({_ch[1]}pts) {r['HomeTeam']}" if _ch else str(r['HomeTeam'])
+                _a_txt = f"{r['AwayTeam']} {_ca[0]}º ({_ca[1]}pts)" if _ca else str(r['AwayTeam'])
                 _copia_fut.append(f"{str(r['Date'])[:10]} {r.get('Hora','')} | {r.get('jornada','')} | {_fuerza:.1f}%")
-                _copia_fut.append(f"{r['HomeTeam']} vs {r['AwayTeam']} - {_n_coin} coincidencias")
+                _copia_fut.append(f"{_h_txt} vs {_a_txt} - {_n_coin} coincidencias")
                 import re as _re_fut
                 _copia_fut.extend([_re_fut.sub(r"<[^>]+>", "", _l) for _l in _lineas])
                 _copia_fut.append("")
@@ -5658,7 +5670,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     "<div style='font-family:monospace;font-size:11px;background:#e3efe0;color:#1a2b1a;"
                     "border:1px solid #9db89a;border-radius:8px;padding:8px;margin:6px 0;line-height:1.7'>"
                     f"<b>{str(r['Date'])[:10]} {r.get('Hora','')} | {r.get('jornada','')} | {_fuerza:.1f}%</b><br>"
-                    f"<b>{r['HomeTeam']} vs {r['AwayTeam']}</b> - {_n_coin} coincidencias<br>"
+                    f"<b>{_h_txt} vs {_a_txt}</b> - {_n_coin} coincidencias<br>"
                     + "<br>".join(_lineas) + "</div>", unsafe_allow_html=True)
         import html as _html_fut
         import streamlit.components.v1 as _comp_fut
