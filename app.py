@@ -5475,6 +5475,14 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         _hb, _adjb = _sub_coin(_pb, _mB, _kB)
                         _glob = f" => <span style='color:#9c27b0;font-weight:900'>{round((_adja + _adjb) / 2, 1):.1f}%</span>" if _adja is not None and _adjb is not None else ""
                         _coins.append(f"🔥 <b>{_et}:</b><br>&nbsp;&nbsp;{eqA_cruce} Local {_ha}<br>&nbsp;&nbsp;{eqB_cruce} Visitante {_hb}{_glob}")
+                    if _et == "HT 0,5" and (_vA or _vB):
+                        _vh = "⏱ <b>VENTANAS 1ª PARTE:</b>"
+                        for _tag_v, _lab_v in [("V0115", "01-15"), ("V1630", "16-30"), ("V3145", "31-45+")]:
+                            _pa_v = _pct_mural(_vA, f"{_tag_v}_Totales_Local_%")
+                            _pb_v = _pct_mural(_vB, f"{_tag_v}_Totales_Visitante_%")
+                            _vh += f"<br>&nbsp;&nbsp;<b>{_lab_v}:</b> {eqA_cruce} Local {_pa_v:.1f}% [ult4 {_vA.get(f'{_tag_v}_Totales_Local_Ult4', '-')}] | {eqB_cruce} Visitante {_pb_v:.1f}% [ult4 {_vB.get(f'{_tag_v}_Totales_Visitante_Ult4', '-')}] => <span style='color:#9c27b0;font-weight:900'>{( _pa_v + _pb_v) / 2:.1f}%</span>"
+                            _vh += f"<br>&nbsp;&nbsp;&nbsp;&nbsp;marca {eqA_cruce} {_pct_mural(_vA, f'{_tag_v}_Favor_Local_%'):.1f}% / encaja {eqB_cruce} {_pct_mural(_vB, f'{_tag_v}_Contra_Visitante_%'):.1f}% · marca {eqB_cruce} {_pct_mural(_vB, f'{_tag_v}_Favor_Visitante_%'):.1f}% / encaja {eqA_cruce} {_pct_mural(_vA, f'{_tag_v}_Contra_Local_%'):.1f}%"
+                        _coins.append(_vh)
                 for _fr in ["01-15", "16-30", "31-45+", "46-60", "61-75", "76-90+"]:
                     _pa = _pct_mural(_mA, f"{_fr}_Favor_Local_%")
                     _pb = _pct_mural(_mB, f"{_fr}_Contra_Visitante_%")
