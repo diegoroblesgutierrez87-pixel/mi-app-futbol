@@ -5389,7 +5389,30 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _h += f"<b>Tras marcar {_cond} (10 min):</b> vuelve {_d.get(f'TrasMarcar_Vuelve_{_cond}','-')} ({_f(f'TrasMarcar_Vuelve_{_cond}_%'):.1f}%) | encaja {_d.get(f'TrasMarcar_Encaja_{_cond}','-')} ({_f(f'TrasMarcar_Encaja_{_cond}_%'):.1f}%)<br>"
                     _h += f"<b>Tras encajar {_cond} (10 min):</b> responde {_d.get(f'TrasEncajar_Responde_{_cond}','-')} ({_f(f'TrasEncajar_Responde_{_cond}_%'):.1f}%) | otro en contra {_d.get(f'TrasEncajar_Otro_{_cond}','-')} ({_f(f'TrasEncajar_Otro_{_cond}_%'):.1f}%)</div>"
                     return _h
-                st.markdown("<div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;min-width:0'>" + _bloque_ventanas(eqA_cruce, _vA, "Local") + "</div><div style='flex:1;min-width:0'>" + _bloque_ventanas(eqB_cruce, _vB, "Visitante") + "</div></div>", unsafe_allow_html=True)
+                # --- ULTIMOS 6 DE CADA EQUIPO ---
+                def _bloque_ult6(_nombre):
+                    _up = _nombre.upper().strip()
+                    _d = df_lc[(df_lc['HomeNorm'] == _up) | (df_lc['AwayNorm'] == _up)].sort_values('Date').tail(6).iloc[::-1]
+                    _h = f"<div style='font-family:monospace;font-size:11px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.8'><b>🕐 ÚLTIMOS 6 {_nombre}</b><br>"
+                    for _, _r in _d.iterrows():
+                        _loc = _r['HomeNorm'] == _up
+                        _gf = int(_r['FTHG']) if _loc else int(_r['FTAG'])
+                        _gc = int(_r['FTAG']) if _loc else int(_r['FTHG'])
+                        _res = "G" if _gf > _gc else "E" if _gf == _gc else "P"
+                        _col = "#00c853" if _res == "G" else "#ffd600" if _res == "E" else "#ff5252"
+                        _rival = _r['AwayTeam'] if _loc else _r['HomeTeam']
+                        try:
+                            _j = str(_r['jornada_home'] if _loc else _r['jornada_away']).strip().upper().replace(".0", "")
+                            _j = _j if _j.startswith("J") else "J" + _j
+                        except:
+                            _j = "J-"
+                        try:
+                            _pos = f"{int(float(_r['HomeClasPos']))}ºvs{int(float(_r['AwayClasPos']))}º"
+                        except:
+                            _pos = ""
+                        _h += f"{_j} <b>{int(_r['FTHG'])}-{int(_r['FTAG'])}</b> <span style='background:{_col};color:#000;font-weight:900;padding:0 5px;border-radius:3px'>{_res}</span> {'🏠Local' if _loc else '✈Visitante'} {_pos} vs {_rival}<br>"
+                    return _h + "</div>"
+                st.markdown("<div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;min-width:0'>" + _bloque_ult6(eqA_cruce) + "</div><div style='flex:1;min-width:0'>" + _bloque_ult6(eqB_cruce) + "</div></div>", unsafe_allow_html=True)
                 _coins = []
                 _expA = (_pct_mural(_mA, "GF_aj_Local") + _pct_mural(_mB, "GC_aj_Visitante")) / 2
                 _expB = (_pct_mural(_mB, "GF_aj_Visitante") + _pct_mural(_mA, "GC_aj_Local")) / 2
