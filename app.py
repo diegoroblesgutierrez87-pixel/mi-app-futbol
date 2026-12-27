@@ -2183,7 +2183,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
     @st.cache_data(show_spinner=False)
     def cargar_stats_equipo_fix2():
         _todo = {}
-        for _nombre in ["Estadisticas-Por-Equipo.parquet", "Estadisticas-Por-Equipo-Goles80.parquet"]:
+        for _nombre in ["Estadisticas-Por-Equipo.parquet", "Estadisticas-Por-Equipo-Goles80.parquet", "Estadisticas-Ventanas-Goles.parquet"]:
             for _base in [pathlib.Path(__file__).parent.resolve() / _nombre, pathlib.Path(_nombre), pathlib.Path("/mnt/data") / _nombre]:
                 if _base.exists():
                     try:
@@ -2270,6 +2270,15 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 _sub.append(f"&nbsp;&nbsp;{_cond}: " + " / ".join(_ent))
         if _sub:
             _lin.append("🔥 <b>G/E/P:</b><br>" + "<br>".join(_sub))
+        if "V0115_Totales_Total_%" in _st:
+            def _pf(k):
+                try: return float(_st.get(k, 0) or 0)
+                except: return 0.0
+            _lin.append("<div style='background:#0A2342;color:#fff;font-weight:900;text-align:center;padding:2px;margin:6px 0 3px 0;border-radius:4px'>━━ VENTANAS 1ª PARTE ━━</div>")
+            for _tag_v, _lab_v in [("V0115", "01-15"), ("V1630", "16-30"), ("V3145", "31-45+"), ("V4660", "46-60"), ("V6175", "61-75"), ("V7690", "76-90+")]:
+                if _tag_v == "V4660":
+                    _lin.append("<div style='background:#8a4b00;color:#fff;font-weight:900;text-align:center;padding:2px;margin:6px 0 3px 0;border-radius:4px'>━━ VENTANAS 2ª PARTE ━━</div>")
+                _lin.append(f"<b>{_lab_v}</b> gol {_pf(_tag_v+'_Totales_Total_%'):.1f}% [ult5 {_v(_tag_v+'_Totales_Total_Ult5')}] | marca {_pf(_tag_v+'_Favor_Total_%'):.1f}% | encaja {_pf(_tag_v+'_Contra_Total_%'):.1f}%<br>&nbsp;&nbsp;Local {_pf(_tag_v+'_Totales_Local_%'):.1f}% [ult4 {_v(_tag_v+'_Totales_Local_Ult4')}] | Visitante {_pf(_tag_v+'_Totales_Visitante_%'):.1f}% [ult4 {_v(_tag_v+'_Totales_Visitante_Ult4')}]")
         if not _lin:
             return ""
         return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;"
