@@ -5352,7 +5352,44 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 <textarea id="txt_murales" style="position:absolute;left:-9999px">{_html_m.escape(chr(10).join(_murales_txt))}</textarea>
                 <button onclick="navigator.clipboard.writeText(document.getElementById('txt_murales').value).then(()=>{{let b=document.getElementById('btn_murales'); b.innerText='✓ COPIADO'; b.style.background='#0f8105'; setTimeout(()=>{{b.innerText='📋 COPIAR MURALES'; b.style.background='#0A2342'}},1200)}})" id="btn_murales" style="width:100%;background:#0A2342;color:white;border:none;border-radius:6px;padding:12px;font-weight:900;cursor:pointer">📋 COPIAR MURALES</button>
                 """, height=55, scrolling=0)
-                # --- COINCIDENCIAS: A Local + B Visitante, los 2 > 50% ---
+                # --- MURAL VENTANAS GOLES (script 20) ---
+                @st.cache_data(show_spinner=False)
+                def _cargar_ventanas():
+                    for _nom in ["Estadisticas-Ventanas-Goles.parquet", "Estadisticas-Ventanas-Goles.csv"]:
+                        for _b in [pathlib.Path(_nom), pathlib.Path(__file__).parent.resolve() / _nom]:
+                            if _b.exists():
+                                try:
+                                    _d = pd.read_parquet(_b) if _nom.endswith(".parquet") else pd.read_csv(_b)
+                                    _d["Equipo_UP"] = _d["Equipo"].astype(str).str.upper().str.strip()
+                                    return _d.set_index("Equipo_UP").to_dict("index")
+                                except:
+                                    pass
+                    return {}
+                _vent = _cargar_ventanas()
+                _vA = _vent.get(eqA_cruce.upper().strip(), {})
+                _vB = _vent.get(eqB_cruce.upper().strip(), {})
+                def _bloque_ventanas(_nombre, _d, _cond):
+                    if not _d:
+                        return f"<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:1px solid #333;border-radius:8px;padding:8px;margin:10px 0'>⏱ VENTANAS {_nombre}: sin datos, ejecuta python 20-Ventanas-Goles.py</div>"
+                    def _f(_k):
+                        try: return float(_d.get(_k, 0) or 0)
+                        except: return 0.0
+                    _h = f"<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:1px solid #333;border-radius:8px;padding:8px;margin:10px 0;line-height:1.7'><b>⏱ VENTANAS {_nombre}</b> ({_d.get('Partidos_Total','-')} pj)<br>"
+                    for _tag, _lab in [("V0115","01-15"),("V1630","16-30"),("V3145","31-45+"),("V4660","46-60"),("V6175","61-75"),("V7690","76-90+")]:
+                        _edge = _f(f"{_tag}_Totales_Total_EdgeLiga")
+                        _col = "#00c853" if _edge >= 15 else "#69f0ae" if _edge >= 7 else "#ff5252" if _edge <= -15 else "#ff9100" if _edge <= -7 else "#e8e8e8"
+                        _h += f"<b style='color:{_col}'>{_lab} {_d.get(f'{_tag}_Totales_Total','-')} ({_f(f'{_tag}_Totales_Total_%'):.1f}%) {_edge:+.1f} liga</b> [ult5 {_d.get(f'{_tag}_Totales_Total_Ult5','-')}]<br>"
+                        _h += f"&nbsp;&nbsp;Favor {_f(f'{_tag}_Favor_Total_%'):.1f}% | Contra {_f(f'{_tag}_Contra_Total_%'):.1f}%<br>"
+                        _h += f"&nbsp;&nbsp;🏠Local {_d.get(f'{_tag}_Totales_Local','-')} ({_f(f'{_tag}_Totales_Local_%'):.1f}%) | ✈Visitante {_d.get(f'{_tag}_Totales_Visitante','-')} ({_f(f'{_tag}_Totales_Visitante_%'):.1f}%)<br>"
+                    _h += f"<hr style='border:none;border-top:1px solid #444;margin:6px 0'>"
+                    _h += f"<b>1er gol {_cond}:</b> {_d.get(f'PrimerGol_Ventana_{_cond}','-')} ({_f(f'PrimerGol_Ventana_{_cond}_%'):.1f}%) | suyo {_f(f'PrimerGol_Favor_{_cond}_%'):.1f}%<br>"
+                    _h += f"<b>Sin gol {_cond}:</b> al 30 {_d.get(f'SinGol30_{_cond}','-')} ({_f(f'SinGol30_{_cond}_%'):.1f}%) | al 45 {_d.get(f'SinGol45_{_cond}','-')} ({_f(f'SinGol45_{_cond}_%'):.1f}%)<br>"
+                    _h += f"<b>Marca {_cond}:</b> empatado {_d.get(f'Marca_Empatado_{_cond}','-')} ({_f(f'Marca_Empatado_{_cond}_%'):.1f}%) | ganando {_d.get(f'Marca_Ganando_{_cond}','-')} ({_f(f'Marca_Ganando_{_cond}_%'):.1f}%) | perdiendo {_d.get(f'Marca_Perdiendo_{_cond}','-')} ({_f(f'Marca_Perdiendo_{_cond}_%'):.1f}%)<br>"
+                    _h += f"<b>Encaja {_cond}:</b> empatado {_d.get(f'Encaja_Empatado_{_cond}','-')} ({_f(f'Encaja_Empatado_{_cond}_%'):.1f}%) | ganando {_d.get(f'Encaja_Ganando_{_cond}','-')} ({_f(f'Encaja_Ganando_{_cond}_%'):.1f}%) | perdiendo {_d.get(f'Encaja_Perdiendo_{_cond}','-')} ({_f(f'Encaja_Perdiendo_{_cond}_%'):.1f}%)<br>"
+                    _h += f"<b>Tras marcar {_cond} (10 min):</b> vuelve {_d.get(f'TrasMarcar_Vuelve_{_cond}','-')} ({_f(f'TrasMarcar_Vuelve_{_cond}_%'):.1f}%) | encaja {_d.get(f'TrasMarcar_Encaja_{_cond}','-')} ({_f(f'TrasMarcar_Encaja_{_cond}_%'):.1f}%)<br>"
+                    _h += f"<b>Tras encajar {_cond} (10 min):</b> responde {_d.get(f'TrasEncajar_Responde_{_cond}','-')} ({_f(f'TrasEncajar_Responde_{_cond}_%'):.1f}%) | otro en contra {_d.get(f'TrasEncajar_Otro_{_cond}','-')} ({_f(f'TrasEncajar_Otro_{_cond}_%'):.1f}%)</div>"
+                    return _h
+                st.markdown("<div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;min-width:0'>" + _bloque_ventanas(eqA_cruce, _vA, "Local") + "</div><div style='flex:1;min-width:0'>" + _bloque_ventanas(eqB_cruce, _vB, "Visitante") + "</div></div>", unsafe_allow_html=True)
                 _coins = []
                 _expA = (_pct_mural(_mA, "GF_aj_Local") + _pct_mural(_mB, "GC_aj_Visitante")) / 2
                 _expB = (_pct_mural(_mB, "GF_aj_Visitante") + _pct_mural(_mA, "GC_aj_Local")) / 2
