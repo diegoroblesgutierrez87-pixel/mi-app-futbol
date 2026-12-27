@@ -2629,6 +2629,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
     else:
         partidos_pred_copy_fix2 = []
         lista_resumen_fix2 = []
+        _murales_pares_fix2 = []
         partidos_a_iterar_fix2 = partidos_sel_fix2 if partidos_sel_fix2 else ["MANUAL | Manual | Manual vs Manual | 0"]
 
         for partido_str_fix2 in partidos_a_iterar_fix2:
@@ -2976,12 +2977,11 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                     desglose = ""
 
                 cabecera_txt = f"{nombre_eq_fix2.upper()} {filt_fix2}/{total_fix2} FIX2{desglose}"
-                st.markdown(f"<div style='font-family:monospace;font-weight:900;background:#FFFFFF;color:#000;padding:2px 6px;margin:6px 0 2px 0;font-size:10px;border:1px solid #000'>{cabecera_txt}</div>", unsafe_allow_html=True)
                 partidos_pred_copy_fix2.append(cabecera_txt)
                 _st_fix2 = STATS_EQUIPO_FIX2.get(nombre_eq_fix2.upper().strip(), {})
                 _mural_html_fix2 = _mural_fix2(nombre_eq_fix2)
-                if _mural_html_fix2:
-                    st.markdown(_mural_html_fix2, unsafe_allow_html=True)
+                _cab_html_fix2 = f"<div style='font-family:monospace;font-weight:900;background:#FFFFFF;color:#000;padding:2px 6px;margin:6px 0 2px 0;font-size:10px;border:1px solid #000'>{cabecera_txt}</div>"
+                _murales_pares_fix2.append(_cab_html_fix2 + (_mural_html_fix2 or ""))
                 if st.session_state.get("_mural_viejo_fix2", False):
                     _tg_fix2 = int(_st_fix2.get('Local_Gana', 0) or 0) + int(_st_fix2.get('Visitante_Gana', 0) or 0)
                     _te_fix2 = int(_st_fix2.get('Local_Empata', 0) or 0) + int(_st_fix2.get('Visitante_Empata', 0) or 0)
@@ -3471,6 +3471,19 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                         pass
 #########
 #######
+
+    # MURALES POR PARES FIX2: 1º/3º izquierda (local), 2º/4º derecha (visitante)
+    _pares_fix2 = locals().get("_murales_pares_fix2", [])
+    for _i_par_fix2 in range(0, len(_pares_fix2), 2):
+        _izq_fix2 = _pares_fix2[_i_par_fix2]
+        _der_fix2 = _pares_fix2[_i_par_fix2 + 1] if _i_par_fix2 + 1 < len(_pares_fix2) else ""
+        st.markdown(
+            "<div style='display:flex;gap:6px;align-items:flex-start;width:100%'>"
+            f"<div style='flex:1;min-width:0'>{_izq_fix2}</div>"
+            f"<div style='flex:1;min-width:0'>{_der_fix2}</div>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
 
     if True: # FIX BOTON SIEMPRE VISIBLE AUNQUE NO CONCUERDE
         import html as _html
