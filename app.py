@@ -2282,7 +2282,8 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                     f"<div style='border-left:4px solid {_col_v};padding:2px 0 2px 5px;margin:4px 0;line-height:1.35'>"
                     f"<span style='background:{_col_v};color:{_txt_v};font-weight:900;padding:0 5px;border-radius:3px'>{_lab_v}</span> gol {_pf(_tag_v+'_Totales_Total_%'):.1f}% [ult5 {_v(_tag_v+'_Totales_Total_Ult5')}]<br>"
                     f"marca {_pf(_tag_v+'_Favor_Total_%'):.1f}% | encaja {_pf(_tag_v+'_Contra_Total_%'):.1f}%<br>"
-                    f"<span style='font-size:9px;white-space:nowrap'>&nbsp;&nbsp;Local {_pf(_tag_v+'_Totales_Local_%'):.1f}% [ult4 {_v(_tag_v+'_Totales_Local_Ult4')}] | Visitante {_pf(_tag_v+'_Totales_Visitante_%'):.1f}% [ult4 {_v(_tag_v+'_Totales_Visitante_Ult4')}]</span>"
+                    f"&nbsp;&nbsp;Local {_pf(_tag_v+'_Totales_Local_%'):.1f}% [ult4 {_v(_tag_v+'_Totales_Local_Ult4')}]<br>"
+                    f"&nbsp;&nbsp;Visitante {_pf(_tag_v+'_Totales_Visitante_%'):.1f}% [ult4 {_v(_tag_v+'_Totales_Visitante_Ult4')}]"
                     f"</div>"
                 )
         if not _lin:
