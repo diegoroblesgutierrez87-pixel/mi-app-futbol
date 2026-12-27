@@ -5376,6 +5376,10 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         except: return 0.0
                     _h = f"<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:1px solid #333;border-radius:8px;padding:8px;margin:10px 0;line-height:1.7'><b>⏱ VENTANAS {_nombre}</b> ({_d.get('Partidos_Total','-')} pj)<br>"
                     for _tag, _lab in [("V0115","01-15"),("V1630","16-30"),("V3145","31-45+"),("V4660","46-60"),("V6175","61-75"),("V7690","76-90+")]:
+                        if _tag == "V0115":
+                            _h += "<div style='background:#0A2342;color:#fff;font-weight:900;text-align:center;padding:3px;margin:6px 0;border-radius:4px'>━━ 1ª PARTE ━━</div>"
+                        if _tag == "V4660":
+                            _h += "<div style='background:#8a4b00;color:#fff;font-weight:900;text-align:center;padding:3px;margin:10px 0 6px 0;border-radius:4px'>━━ 2ª PARTE ━━</div>"
                         _edge = _f(f"{_tag}_Totales_Total_EdgeLiga")
                         _col = "#00c853" if _edge >= 15 else "#69f0ae" if _edge >= 7 else "#ff5252" if _edge <= -15 else "#ff9100" if _edge <= -7 else "#e8e8e8"
                         _h += f"<b style='color:{_col}'>{_lab} {_d.get(f'{_tag}_Totales_Total','-')} ({_f(f'{_tag}_Totales_Total_%'):.1f}%) {_edge:+.1f} liga</b> [ult5 {_d.get(f'{_tag}_Totales_Total_Ult5','-')}]<br>"
