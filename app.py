@@ -4720,12 +4720,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _col = "#00c853" if _r["pct_roto"] < 30 else "#ffd600" if _r["pct_roto"] < 45 else "#ff5252"
                     _filas_g += f"<tr style='border-bottom:1px solid #D9D9D9'><td style='padding:3px 6px;font-weight:900'>{_r['Patron']}</td><td style='padding:3px 6px;text-align:center'>suele {_r['Suele']}</td><td style='padding:3px 6px;text-align:center'>{int(_r['n'])}</td><td style='padding:3px 6px;text-align:center'><span style='background:{_col};color:#000;font-weight:900;padding:1px 6px;border-radius:3px'>{_r['pct_roto']:.1f}% roto</span></td></tr>"
                 st.markdown(f"<div style='font-family:monospace;font-size:11px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:6px;overflow-x:auto'><table style='width:100%;border-collapse:collapse'><tr style='background:#0A2342;color:#fff'><th style='padding:4px 6px;text-align:left'>PATRÓN</th><th></th><th>n</th><th>% ROTO</th></tr>{_filas_g}</table></div>", unsafe_allow_html=True)
-                if not _eq_g.empty:
-                    _top_g = _eq_g[_eq_g["Veces"] >= 8].sort_values(["PctRotura", "Veces"], ascending=False).head(15)
-                    _lin_top = []
-                    for _, _r in _top_g.iterrows():
-                        _lin_top.append(f"<b>{_r['Equipo']}</b> ({_r['Liga']}) {_r['Patron']} suele {_r['Suele']} {_r['PatronPctMedio']:.1f}% · roto <b>{_r['PctRotura']:.1f}%</b> ({int(_r['Roturas'])}/{int(_r['Veces'])}) · rival roto pos {_r['RivalPos_Roto']:.1f} vs cumplido {_r['RivalPos_Cumplido']:.1f}")
-                    st.markdown("<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:1px solid #333;border-radius:8px;padding:8px;margin:8px 0;line-height:1.7'><b>TOP EQUIPO-PATRÓN MÁS ROTO (Veces&gt;=8)</b><br>" + "<br>".join(_lin_top) + "</div>", unsafe_allow_html=True)
+#
 
         ligas_cruce = ["TODAS"] + sorted(df_cruce['League'].dropna().astype(str).unique().tolist())
         c_lc1, c_lc2 = st.columns([1, 1])
