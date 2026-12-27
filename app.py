@@ -4685,13 +4685,25 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
         @st.cache_data(show_spinner=False)
         def _cargar_rompe_global():
             _out = {}
+            _raices = [pathlib.Path.cwd(), pathlib.Path(__file__).parent.resolve()]
+            _raices += list(pathlib.Path(__file__).parent.resolve().parents)[:3]
             for _nom in ["Rompe-Patron-Detalle", "Rompe-Patron-Equipo"]:
-                for _b in [pathlib.Path(__file__).parent.resolve() / (_nom + ".parquet"), pathlib.Path(_nom + ".parquet")]:
-                    if _b.exists():
+                for _ext in [".parquet", ".csv"]:
+                    _candidatos = []
+                    for _r in _raices:
+                        _candidatos.append(_r / (_nom + _ext))
                         try:
-                            _out[_nom] = pd.read_parquet(_b)
+                            _candidatos += list(_r.glob("*/" + _nom + _ext))
                         except:
                             pass
+                    for _b in _candidatos:
+                        if _b.exists():
+                            try:
+                                _out[_nom] = pd.read_parquet(_b) if _ext == ".parquet" else pd.read_csv(_b)
+                            except:
+                                pass
+                            break
+                    if _nom in _out:
                         break
             return _out
         _rompe_g = _cargar_rompe_global()
