@@ -5267,8 +5267,32 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         for _tp in ["Favor", "Contra", "Totales"]:
                             _lineas.append(_linea_mural(_d, f"{_fr} {_tp}", f"{_fr}_{_tp}_Total", f"{_fr}_{_tp}_Total_%", f"{_fr}_{_tp}_Local", f"{_fr}_{_tp}_Local_%", f"{_fr}_{_tp}_Visitante", f"{_fr}_{_tp}_Visitante_%"))
                     _lineas = [_l for _l in _lineas if _l]
-                    _murales_txt.append("mural " + _nombre + "\n" + "\n".join([_re_t.sub(r'<[^>]+>', '', _l.replace("</div>", "\n").replace("<br>", "\n").replace("&nbsp;", " ")) for _l in _lineas]))
-                    return "<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:1px solid #333;border-radius:8px;padding:8px;margin:10px 0;line-height:1.6'><b>MURAL " + _nombre + "</b><br>" + "<br>".join(_lineas) + "</div>"
+                    @st.cache_data(show_spinner=False)
+                    def _cargar_etiquetas():
+                        for _b in [pathlib.Path(__file__).parent.resolve() / "Estadisticas-Etiquetas.parquet", pathlib.Path("Estadisticas-Etiquetas.parquet")]:
+                            if _b.exists():
+                                try:
+                                    _de = pd.read_parquet(_b)
+                                    _de["Equipo_UP"] = _de["Equipo"].astype(str).str.upper().str.strip()
+                                    return _de.set_index("Equipo_UP").to_dict("index")
+                                except:
+                                    pass
+                        return {}
+                    _etq = _cargar_etiquetas().get(_nombre.upper().strip(), {})
+                    _tag_etq = "Local" if _nombre == eqA_cruce else "Visitante"
+                    _etq_tot = str(_etq.get("Etiqueta_Total", "") or "").strip()
+                    _etq_cond = str(_etq.get("Etiqueta_" + _tag_etq, "") or "").strip()
+                    _etq_html = ""
+                    if _etq_tot or _etq_cond:
+                        _etq_html = "<b>🏷 ETIQUETA " + _nombre + "</b><br>"
+                        if _etq_tot:
+                            _etq_html += _etq_tot.replace(chr(10), "<br>") + "<br>"
+                        if _etq_cond:
+                            _etq_html += "<b>" + ("🏠" if _tag_etq == "Local" else "✈") + _tag_etq + ":</b><br>" + _etq_cond.replace(chr(10), "<br>") + "<br>"
+                        _etq_html += "<hr style='border:none;border-top:1px solid #444;margin:6px 0'>"
+                    _etq_txt = ("etiqueta " + _nombre + chr(10) + _etq_tot + chr(10) + _tag_etq + ":" + chr(10) + _etq_cond + chr(10)) if (_etq_tot or _etq_cond) else ""
+                    _murales_txt.append(_etq_txt + "mural " + _nombre + "\n" + "\n".join([_re_t.sub(r'<[^>]+>', '', _l.replace("</div>", "\n").replace("<br>", "\n").replace("&nbsp;", " ")) for _l in _lineas]))
+                    return "<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:1px solid #333;border-radius:8px;padding:8px;margin:10px 0;line-height:1.6'>" + _etq_html + "<b>MURAL " + _nombre + "</b><br>" + "<br>".join(_lineas) + "</div>"
                 st.markdown("<div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;min-width:0'>" + _bloque_mural(eqA_cruce, _mA) + "</div><div style='flex:1;min-width:0'>" + _bloque_mural(eqB_cruce, _mB) + "</div></div>", unsafe_allow_html=True)
                 import html as _html_m, streamlit.components.v1 as _comp_m
                 _comp_m.html(f"""
