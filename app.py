@@ -2275,10 +2275,16 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 try: return float(_st.get(k, 0) or 0)
                 except: return 0.0
             _lin.append("<div style='background:#0A2342;color:#fff;font-weight:900;text-align:center;padding:2px;margin:6px 0 3px 0;border-radius:4px'>━━ VENTANAS 1ª PARTE ━━</div>")
-            for _tag_v, _lab_v in [("V0115", "01-15"), ("V1630", "16-30"), ("V3145", "31-45+"), ("V4660", "46-60"), ("V6175", "61-75"), ("V7690", "76-90+")]:
+            for _tag_v, _lab_v, _col_v, _txt_v in [("V0115", "01-15", "#00BFFF", "#000"), ("V1630", "16-30", "#00c800", "#000"), ("V3145", "31-45+", "#ffcc00", "#000"), ("V4660", "46-60", "#ff8c00", "#000"), ("V6175", "61-75", "#ff2a2a", "#fff"), ("V7690", "76-90+", "#A020F0", "#fff")]:
                 if _tag_v == "V4660":
                     _lin.append("<div style='background:#8a4b00;color:#fff;font-weight:900;text-align:center;padding:2px;margin:6px 0 3px 0;border-radius:4px'>━━ VENTANAS 2ª PARTE ━━</div>")
-                _lin.append(f"<b>{_lab_v}</b> gol {_pf(_tag_v+'_Totales_Total_%'):.1f}% [ult5 {_v(_tag_v+'_Totales_Total_Ult5')}] | marca {_pf(_tag_v+'_Favor_Total_%'):.1f}% | encaja {_pf(_tag_v+'_Contra_Total_%'):.1f}%<br>&nbsp;&nbsp;Local {_pf(_tag_v+'_Totales_Local_%'):.1f}% [ult4 {_v(_tag_v+'_Totales_Local_Ult4')}] | Visitante {_pf(_tag_v+'_Totales_Visitante_%'):.1f}% [ult4 {_v(_tag_v+'_Totales_Visitante_Ult4')}]")
+                _lin.append(
+                    f"<div style='border-left:4px solid {_col_v};padding:2px 0 2px 5px;margin:4px 0;line-height:1.35'>"
+                    f"<span style='background:{_col_v};color:{_txt_v};font-weight:900;padding:0 5px;border-radius:3px'>{_lab_v}</span> gol {_pf(_tag_v+'_Totales_Total_%'):.1f}% [ult5 {_v(_tag_v+'_Totales_Total_Ult5')}]<br>"
+                    f"marca {_pf(_tag_v+'_Favor_Total_%'):.1f}% | encaja {_pf(_tag_v+'_Contra_Total_%'):.1f}%<br>"
+                    f"<span style='font-size:9px;white-space:nowrap'>&nbsp;&nbsp;Local {_pf(_tag_v+'_Totales_Local_%'):.1f}% [ult4 {_v(_tag_v+'_Totales_Local_Ult4')}] | Visitante {_pf(_tag_v+'_Totales_Visitante_%'):.1f}% [ult4 {_v(_tag_v+'_Totales_Visitante_Ult4')}]</span>"
+                    f"</div>"
+                )
         if not _lin:
             return ""
         return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;"
