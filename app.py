@@ -5389,6 +5389,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _h += f"<b>Tras marcar {_cond} (10 min):</b> vuelve {_d.get(f'TrasMarcar_Vuelve_{_cond}','-')} ({_f(f'TrasMarcar_Vuelve_{_cond}_%'):.1f}%) | encaja {_d.get(f'TrasMarcar_Encaja_{_cond}','-')} ({_f(f'TrasMarcar_Encaja_{_cond}_%'):.1f}%)<br>"
                     _h += f"<b>Tras encajar {_cond} (10 min):</b> responde {_d.get(f'TrasEncajar_Responde_{_cond}','-')} ({_f(f'TrasEncajar_Responde_{_cond}_%'):.1f}%) | otro en contra {_d.get(f'TrasEncajar_Otro_{_cond}','-')} ({_f(f'TrasEncajar_Otro_{_cond}_%'):.1f}%)</div>"
                     return _h
+                st.markdown("<div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;min-width:0'>" + _bloque_ventanas(eqA_cruce, _vA, "Local") + "</div><div style='flex:1;min-width:0'>" + _bloque_ventanas(eqB_cruce, _vB, "Visitante") + "</div></div>", unsafe_allow_html=True)
                 # --- ULTIMOS 6 DE CADA EQUIPO ---
                 def _bloque_ult6(_nombre):
                     _up = _nombre.upper().strip()
