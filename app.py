@@ -5710,6 +5710,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _s = _s.replace("</tr>", "\n").replace("</td>", " | ").replace("</th>", " | ")
                     _s = _re_cruce.sub(r"<[^>]+>", "", _s)
                     _s = _html_cruce.unescape(_s).replace("\xa0", " ")
+                    _s = _re_cruce.sub(r":(?=Total |Local |Visitante )", ":\n", _s)
                     _lineas = []
                     for _l in _s.split("\n"):
                         _l = _re_cruce.sub(r"[ \t]+", " ", _l).strip().strip("|").strip()
@@ -5730,6 +5731,35 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 _partes_todo.append(_limpio_cruce(_bloque_ult6(eqB_cruce)))
                 _partes_todo.append(_limpio_cruce(bloque_f2(eqA_cruce, sA_f2, sB_f2)))
                 _partes_todo.append(_limpio_cruce(bloque_f2(eqB_cruce, sB_f2, sA_f2)))
+                if "_p_live" in locals():
+                    _partes_todo.append(f"2º GOL HT: {_p_live*100:.0f}% {_verd_live}\n{_hist_txt_live}Equipos gf/gc {_p_eq_live*100:.0f}% | Marca/encaja {_p_marca_live*100:.0f}% | Exp HT {_exp_live:.2f} (1er gol min {_min1_live}, actual min {_actual_live}, marcó {_quien_live})")
+                try:
+                    _ligas_copy = []
+                    for _eq_c in [eqA_cruce, eqB_cruce]:
+                        if liga_cruce_sel != "TODAS":
+                            _lg_c = str(liga_cruce_sel)
+                        else:
+                            _d_c = df_cruce[(df_cruce['HomeNorm'] == _eq_c.upper().strip()) | (df_cruce['AwayNorm'] == _eq_c.upper().strip())]
+                            _lg_c = str(_d_c['League'].astype(str).mode().iloc[0]) if not _d_c.empty else "-"
+                        if _lg_c not in _ligas_copy:
+                            _ligas_copy.append(_lg_c)
+                    for _lg_c in _ligas_copy:
+                        _dl_c = df_cruce[df_cruce['League'].astype(str) == _lg_c]
+                        _t_c = len(_dl_c)
+                        if not _t_c:
+                            continue
+                        _neq_c = len(pd.concat([_dl_c['HomeTeam'], _dl_c['AwayTeam']]).dropna().astype(str).unique())
+                        _pj_c = _neq_c / 2 if _neq_c else 1
+                        _nj_c = max(int(round(_t_c / _pj_c)) if _pj_c else 1, 1)
+                        def _fila_liga_c(_lab_c, _n_c):
+                            return f"{_lab_c} {_n_c}/{_t_c} ({_n_c/_t_c*100:.1f}%) - {_n_c/_nj_c:.1f}/{_pj_c:.0f}"
+                        _b_c = int(((_dl_c['FTHG'] > 0) & (_dl_c['FTAG'] > 0)).sum())
+                        _o15_c = int(((_dl_c['FTHG'] + _dl_c['FTAG']) > 1.5).sum())
+                        _o25_c = int(((_dl_c['FTHG'] + _dl_c['FTAG']) > 2.5).sum())
+                        _ht_c = int(((_dl_c['HTHG'] + _dl_c['HTAG']) > 0.5).sum())
+                        _partes_todo.append(f"LIGA: {_lg_c}\n" + "\n".join([_fila_liga_c("BTTS SI", _b_c), _fila_liga_c("BTTS NO", _t_c - _b_c), _fila_liga_c("HT 0,5", _ht_c), _fila_liga_c("Over 1,5", _o15_c), _fila_liga_c("Over 2,5", _o25_c), _fila_liga_c("Under 2,5", _t_c - _o25_c)]))
+                except:
+                    pass
                 _partes_todo.append("TABLA COMPARATIVA\n" + _limpio_cruce(html_cruce))
                 txt_todo_cruce = "\n\n".join([_p for _p in _partes_todo if _p.strip()])
                 _comp_cruce.html(f"""
