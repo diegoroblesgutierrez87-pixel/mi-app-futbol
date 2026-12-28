@@ -5703,14 +5703,39 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 st.markdown(bloque_f2(eqB_cruce, sB_f2, sA_f2),
                     unsafe_allow_html=True)
                 # LIGA ya mostrada arriba, antes de los equipos
-                import html as _html_cruce, streamlit.components.v1 as _comp_cruce
-                txt_cruce = f"CRUCE {eqA_cruce} vs {eqB_cruce} | Liga={liga_cruce_sel} | Cond={cond_cruce}\n"
-                txt_cruce += f"{eqA_cruce}: {sA['n']} pj ({sA['n_local']}L/{sA['n_visit']}V) G {sA['G_%']}% E {sA['E_%']}% P {sA['P_%']}% | BTTS SI {sA['BTTS_SI_%']}% | Over 1.5 {sA['Over15_%']}% Over 2.5 {sA['Over25_%']}% Over 3.5 {sA['Over35_%']}% | HT Over 0.5 {sA['HT_Over05_%']}% HT G/E/P {sA['HT_G_%']}/{sA['HT_E_%']}/{sA['HT_P_%']}% | 2P 2+ {sA['Goles2P_2+_%']}% | HT0-0->Over1.5 2P {sA['HT00_Over15_2P_%']}% ({sA['HT00_n']}) | Corners {sA['Corners_tot_avg']} Amarillas {sA['Amarillas_tot_avg']} TirosPuerta {sA['TirosPuerta_tot_avg']} Tiros {sA['Tiros_tot_avg']} Faltas {sA['Faltas_tot_avg']}\n"
-                txt_cruce += f"{eqB_cruce}: {sB['n']} pj ({sB['n_local']}L/{sB['n_visit']}V) G {sB['G_%']}% E {sB['E_%']}% P {sB['P_%']}% | BTTS SI {sB['BTTS_SI_%']}% | Over 1.5 {sB['Over15_%']}% Over 2.5 {sB['Over25_%']}% Over 3.5 {sB['Over35_%']}% | HT Over 0.5 {sB['HT_Over05_%']}% HT G/E/P {sB['HT_G_%']}/{sB['HT_E_%']}/{sB['HT_P_%']}% | 2P 2+ {sB['Goles2P_2+_%']}% | HT0-0->Over1.5 2P {sB['HT00_Over15_2P_%']}% ({sB['HT00_n']}) | Corners {sB['Corners_tot_avg']} Amarillas {sB['Amarillas_tot_avg']} TirosPuerta {sB['TirosPuerta_tot_avg']} Tiros {sB['Tiros_tot_avg']} Faltas {sB['Faltas_tot_avg']}\n"
+                import html as _html_cruce, re as _re_cruce, streamlit.components.v1 as _comp_cruce
+                def _limpio_cruce(_s):
+                    _s = str(_s or "")
+                    _s = _s.replace("</div>", "\n").replace("<br>", "\n").replace("<br/>", "\n")
+                    _s = _s.replace("</tr>", "\n").replace("</td>", " | ").replace("</th>", " | ")
+                    _s = _re_cruce.sub(r"<[^>]+>", "", _s)
+                    _s = _html_cruce.unescape(_s).replace("\xa0", " ")
+                    _lineas = []
+                    for _l in _s.split("\n"):
+                        _l = _re_cruce.sub(r"[ \t]+", " ", _l).strip().strip("|").strip()
+                        if _l:
+                            _lineas.append(_l)
+                    return "\n".join(_lineas)
+                _partes_todo = []
+                _partes_todo.append(f"CRUCE ESTATS EQUIPOS\n{_clas_equipo(eqA_cruce)} {eqA_cruce} vs {eqB_cruce} {_clas_equipo(eqB_cruce)}\nLiga: {liga_cruce_sel}")
+                if "cruce_tot_avg" in locals():
+                    _partes_todo.append(f"CRUCE REAL: {eqA_cruce} (Local {len(dfA_loc)}) + {eqB_cruce} (Visitante {len(dfB_vis)})\nMedia goles/partido cruce: {cruce_tot_avg} | BTTS SI cruce: {cruce_btts}% | Over 1.5 cruce: {cruce_over15}% | Over 2.5 cruce: {cruce_over25}% | HT Over 0.5 cruce: {cruce_ht05}%")
+                if "_coins" in locals() and _coins:
+                    _partes_todo.append("COINCIDENCIAS CRUCE - A Local + B Visitante (los 2 > 50%)\n" + _limpio_cruce("<br>".join(_coins)))
+                if "_murales_txt" in locals() and _murales_txt:
+                    _partes_todo.append(_limpio_cruce("\n\n".join(_murales_txt)))
+                _partes_todo.append(_limpio_cruce(_bloque_ventanas(eqA_cruce, _vA, "Local")))
+                _partes_todo.append(_limpio_cruce(_bloque_ventanas(eqB_cruce, _vB, "Visitante")))
+                _partes_todo.append(_limpio_cruce(_bloque_ult6(eqA_cruce)))
+                _partes_todo.append(_limpio_cruce(_bloque_ult6(eqB_cruce)))
+                _partes_todo.append(_limpio_cruce(bloque_f2(eqA_cruce, sA_f2, sB_f2)))
+                _partes_todo.append(_limpio_cruce(bloque_f2(eqB_cruce, sB_f2, sA_f2)))
+                _partes_todo.append("TABLA COMPARATIVA\n" + _limpio_cruce(html_cruce))
+                txt_todo_cruce = "\n\n".join([_p for _p in _partes_todo if _p.strip()])
                 _comp_cruce.html(f"""
-                <textarea id="txt_cruce" style="position:absolute;left:-9999px">{_html_cruce.escape(txt_cruce)}</textarea>
-                <button onclick="navigator.clipboard.writeText(document.getElementById('txt_cruce').value).then(()=>{{let b=document.getElementById('btn_cruce'); b.innerText='✓ COPIADO'; b.style.background='#0f8105'}})" id="btn_cruce" style="width:100%;background:#0A2342;color:white;border:none;border-radius:6px;padding:10px;font-weight:900">📋 COPIAR CRUCE</button>
-                """, height=55)
+                <textarea id="txt_todo_cruce" style="position:absolute;left:-9999px">{_html_cruce.escape(txt_todo_cruce)}</textarea>
+                <button onclick="navigator.clipboard.writeText(document.getElementById('txt_todo_cruce').value).then(()=>{{let b=document.getElementById('btn_todo_cruce'); b.innerText='✓ COPIADO TODO'; b.style.background='#0f8105'; setTimeout(()=>{{b.innerText='📋 COPIAR TODO'; b.style.background='#0A2342'}},1200)}})" id="btn_todo_cruce" style="width:100%;background:#0A2342;color:white;border:none;border-radius:6px;padding:14px;font-weight:900;font-size:15px;cursor:pointer">📋 COPIAR TODO</button>
+                """, height=60)
         else:
             st.caption("Elige Equipo A y Equipo B")
 #############
