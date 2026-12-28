@@ -3303,28 +3303,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             _col_a_lin = "#888" if es_loc else "#fff"
                             _ph_lin = locals().get("pos_self_html", "")
                             _pa_lin = locals().get("pos_opp_html", "")
-                            _nom_h_lin = self_team if es_loc else opp_team
-                            _nom_a_lin = opp_team if es_loc else self_team
-                            _pos_h_lin = _ph_lin if es_loc else _pa_lin
-                            _pos_a_lin = _pa_lin if es_loc else _ph_lin
-                            if mins_1p and mins_2p:
-                                _mins_ht_lin = mins_txt.replace("<span style='color:#888'>|</span>", f"{_ht_txt} <span style='color:#888'>|</span>")
-                            elif mins_1p:
-                                _mins_ht_lin = f"{mins_txt} {_ht_txt}"
-                            elif mins_2p:
-                                _mins_ht_lin = f"{_ht_txt} <span style='color:#888'>|</span> {mins_txt}"
-                            else:
-                                _mins_ht_lin = _ht_txt
-                            inner = (
-                                f"{_rem_line}"
-                                f"<div style='display:grid;grid-template-columns:fit-content(160px) 18px;column-gap:16px;align-items:center;font-size:11px;line-height:1.25;margin-top:1px'>"
-                                f"<span style='white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>{_pos_h_lin}<span style='color:{_col_h_lin};font-weight:900'>{_nom_h_lin}</span></span>"
-                                f"<span style='text-align:center;color:{_ch};font-weight:900;font-size:12px'>{hg}</span>"
-                                f"<span style='white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>{_pos_a_lin}<span style='color:{_col_a_lin};font-weight:900'>{_nom_a_lin}</span></span>"
-                                f"<span style='text-align:center;color:{_ca};font-weight:900;font-size:12px'>{ag}</span>"
-                                f"</div>"
-                                f"<div style='margin:2px 0 0 18px;font-size:11px;font-weight:900'>{_mins_ht_lin}</div>"
-                            )
+                            inner = f"<span style='font-size:11px;font-weight:900'>{res_txt} {_ht_txt}{_rem_line}</span><br><span style='font-size:11px'>{_ph_lin if es_loc else _pa_lin}<span style='color:{_col_h_lin};font-weight:900'>{self_team if es_loc else opp_team}</span></span><br><span style='font-size:11px'>{_pa_lin if es_loc else _ph_lin}<span style='color:{_col_a_lin};font-weight:900'>{opp_team if es_loc else self_team}</span></span><br><span style='display:inline-block;margin:2px 0 0 18px;font-size:11px;font-weight:900'>{mins_txt}</span>"
                             filt_por_j[jn] = (inner, es_loc, badge)
                             continue
                             
