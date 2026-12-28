@@ -3309,7 +3309,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             _pos_a_lin = _pa_lin if es_loc else _ph_lin
                             inner = (
                                 f"{_rem_line}"
-                                f"<div style='display:grid;grid-template-columns:minmax(0,175px) 20px 20px;column-gap:14px;align-items:center;font-size:11px;line-height:1.25;margin-top:1px'>"
+                                f"<div style='display:grid;grid-template-columns:fit-content(160px) 18px 18px;column-gap:16px;align-items:center;font-size:11px;line-height:1.25;margin-top:1px'>"
                                 f"<span style='white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>{_pos_h_lin}<span style='color:{_col_h_lin};font-weight:900'>{_nom_h_lin}</span></span>"
                                 f"<span style='text-align:center;color:{_ch};font-weight:900;font-size:12px'>{hg}</span>"
                                 f"<span style='text-align:center;color:{_c1};font-weight:900;font-size:12px'>{_hthg_fix}</span>"
