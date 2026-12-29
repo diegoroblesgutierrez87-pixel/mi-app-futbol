@@ -6075,21 +6075,41 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                         f"margin:14px 0 4px 0'>{_liga} ({len(_items)})</div>",
                         unsafe_allow_html=True)
             for _n_coin, _fuerza, r, _coins in _items:
-                def _corn_txt(_nom):
+                def _corn_vals(_nom):
                     _s = _stats_fut.get(_alias.get(str(_nom).upper().strip(), str(_nom).upper().strip()), {})
                     _lp = _s.get("L", {}).get("_corn_pro", 0); _lt = _s.get("L", {}).get("_corn_tot", 0); _ln = _s.get("L", {}).get("_n", 0)
                     _vp = _s.get("V", {}).get("_corn_pro", 0); _vt = _s.get("V", {}).get("_corn_tot", 0); _vn = _s.get("V", {}).get("_n", 0)
-                    _tf = (_lp + _vp) / (_ln + _vn) if (_ln + _vn) else 0.0
-                    _tc = ((_lt - _lp) + (_vt - _vp)) / (_ln + _vn) if (_ln + _vn) else 0.0
-                    _lf = _lp / _ln if _ln else 0.0
-                    _lc = (_lt - _lp) / _ln if _ln else 0.0
-                    _vf = _vp / _vn if _vn else 0.0
-                    _vc = (_vt - _vp) / _vn if _vn else 0.0
-                    return [f"🚩 CORNERS {_nom}:",
-                            f"Total (a.f.) {_tf:.1f} / (cntr) {_tc:.1f}",
-                            f"Local (a.f.) {_lf:.1f} / (cntr) {_lc:.1f}",
-                            f"Visitante (a.f.) {_vf:.1f} / (cntr) {_vc:.1f}"]
-                _lineas = _corn_txt(r['HomeTeam']) + _corn_txt(r['AwayTeam'])
+                    return {
+                        "tf": (_lp + _vp) / (_ln + _vn) if (_ln + _vn) else 0.0,
+                        "tc": ((_lt - _lp) + (_vt - _vp)) / (_ln + _vn) if (_ln + _vn) else 0.0,
+                        "lf": _lp / _ln if _ln else 0.0,
+                        "lc": (_lt - _lp) / _ln if _ln else 0.0,
+                        "vf": _vp / _vn if _vn else 0.0,
+                        "vc": (_vt - _vp) / _vn if _vn else 0.0,
+                    }
+                _ch_corn = _corn_vals(r['HomeTeam'])
+                _ca_corn = _corn_vals(r['AwayTeam'])
+                def _edge_corn(_af, _cntr):
+                    if _af >= 2.5 and _cntr >= 2.5:
+                        return "#00c853"
+                    if _af <= 1.5 and _cntr <= 1.5:
+                        return "#ff2a2a"
+                    return ""
+                def _sub_corn(_v, _col):
+                    _t = f"{_v:.1f}"
+                    return f"<span style='text-decoration:underline;text-decoration-color:{_col};text-decoration-thickness:3px;text-underline-offset:3px;font-weight:900'>{_t}</span>" if _col else _t
+                _col_h = _edge_corn(_ch_corn["lf"], _ca_corn["vc"])
+                _col_a = _edge_corn(_ca_corn["vf"], _ch_corn["lc"])
+                _lineas = [
+                    f"🚩 CORNERS {r['HomeTeam']}:",
+                    f"Total (a.f.) {_ch_corn['tf']:.1f} / (cntr) {_ch_corn['tc']:.1f}",
+                    f"Local (a.f.) {_sub_corn(_ch_corn['lf'], _col_h)} / (cntr) {_sub_corn(_ch_corn['lc'], _col_a)}",
+                    f"Visitante (a.f.) {_ch_corn['vf']:.1f} / (cntr) {_ch_corn['vc']:.1f}",
+                    f"🚩 CORNERS {r['AwayTeam']}:",
+                    f"Total (a.f.) {_ca_corn['tf']:.1f} / (cntr) {_ca_corn['tc']:.1f}",
+                    f"Local (a.f.) {_ca_corn['lf']:.1f} / (cntr) {_ca_corn['lc']:.1f}",
+                    f"Visitante (a.f.) {_sub_corn(_ca_corn['vf'], _col_a)} / (cntr) {_sub_corn(_ca_corn['vc'], _col_h)}",
+                ]
                 def _sub_fut(_p, _u):
                     try:
                         _un, _ud = [float(_x) for _x in str(_u).split("/")]
