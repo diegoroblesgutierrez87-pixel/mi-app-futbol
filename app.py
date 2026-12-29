@@ -5992,6 +5992,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
         _hcpts = df["HomeClasPts"].tolist() if "HomeClasPts" in df.columns else [None] * len(df)
         _acp = df["AwayClasPos"].tolist() if "AwayClasPos" in df.columns else [None] * len(df)
         _acpts = df["AwayClasPts"].tolist() if "AwayClasPts" in df.columns else [None] * len(df)
+        _jor = df["jornada_num"].tolist() if "jornada_num" in df.columns else [0] * len(df)
         for i in range(len(df)):
             for equipo, cond, _pro, _pos, _pts in [(home[i], "L", _hc[i], _hcp[i], _hcpts[i]), (away[i], "V", _ac[i], _acp[i], _acpts[i])]:
                 s = stats.setdefault(equipo, {"L": {}, "V": {}})[cond]
@@ -6002,6 +6003,10 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 s["_n"] = s.get("_n", 0) + 1
                 s["_corn_pro"] = s.get("_corn_pro", 0) + _pro
                 s["_corn_tot"] = s.get("_corn_tot", 0) + _hc[i] + _ac[i]
+                _j_corn = int("".join(ch for ch in str(_jor[i]) if ch.isdigit()) or 0)
+                _contra_corn = _hc[i] + _ac[i] - _pro
+                s.setdefault("_corn_ult", []).append((_j_corn, int(_pro), int(_contra_corn)))
+                stats[equipo].setdefault("_corn_ult_total", []).append((_j_corn, int(_pro), int(_contra_corn)))
                 for k in cols:
                     s[k] = s.get(k, 0) + cols[k][i]
                     s.setdefault("_u_" + k, []).append(cols[k][i])
@@ -6095,6 +6100,9 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                         "lc": (_lt - _lp) / _ln if _ln else 0.0,
                         "vf": _vp / _vn if _vn else 0.0,
                         "vc": (_vt - _vp) / _vn if _vn else 0.0,
+                        "ult_t": _s.get("_corn_ult_total", []),
+                        "ult_l": _s.get("L", {}).get("_corn_ult", []),
+                        "ult_v": _s.get("V", {}).get("_corn_ult", []),
                     }
                 _ch_corn = _corn_vals(r['HomeTeam'])
                 _ca_corn = _corn_vals(r['AwayTeam'])
@@ -6107,17 +6115,20 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 def _sub_corn(_v, _col):
                     _t = f"{_v:.1f}"
                     return f"<span style='text-decoration:underline;text-decoration-color:{_col};text-decoration-thickness:3px;text-underline-offset:3px;font-weight:900'>{_t}</span>" if _col else _t
+                def _ult_corn(_lista, _idx, _lab):
+                    _u = list(reversed(_lista[-4:]))
+                    return f"{_lab}[" + " ".join(f"J{_j}:{_v[_idx]}" for _j, *_v in [(x[0], x) for x in _u]) + "]" if _u else f"{_lab}[]"
                 _col_h = _edge_corn(_ch_corn["lf"], _ca_corn["vc"])
                 _col_a = _edge_corn(_ca_corn["vf"], _ch_corn["lc"])
                 _lineas = [
                     f"🚩 CORNERS {r['HomeTeam']}:",
-                    f"Total (a.f.) {_ch_corn['tf']:.1f} / (cntr) {_ch_corn['tc']:.1f}",
-                    f"Local (a.f.) {_sub_corn(_ch_corn['lf'], _col_h)} / (cntr) {_sub_corn(_ch_corn['lc'], _col_a)}",
+                    f"Total (a.f.) {_ult_corn(_ch_corn['ult_t'], 1, 'af')} media {_ch_corn['tf']:.1f} / (cntr) {_ult_corn(_ch_corn['ult_t'], 2, 'cntr')} media {_ch_corn['tc']:.1f}",
+                    f"Local (a.f.) {_ult_corn(_ch_corn['ult_l'], 1, 'af')} media {_sub_corn(_ch_corn['lf'], _col_h)} / (cntr) {_ult_corn(_ch_corn['ult_l'], 2, 'cntr')} media {_sub_corn(_ch_corn['lc'], _col_a)}",
                     f"Visitante (a.f.) {_ch_corn['vf']:.1f} / (cntr) {_ch_corn['vc']:.1f}",
                     f"🚩 CORNERS {r['AwayTeam']}:",
-                    f"Total (a.f.) {_ca_corn['tf']:.1f} / (cntr) {_ca_corn['tc']:.1f}",
+                    f"Total (a.f.) {_ult_corn(_ca_corn['ult_t'], 1, 'af')} media {_ca_corn['tf']:.1f} / (cntr) {_ult_corn(_ca_corn['ult_t'], 2, 'cntr')} media {_ca_corn['tc']:.1f}",
                     f"Local (a.f.) {_ca_corn['lf']:.1f} / (cntr) {_ca_corn['lc']:.1f}",
-                    f"Visitante (a.f.) {_sub_corn(_ca_corn['vf'], _col_a)} / (cntr) {_sub_corn(_ca_corn['vc'], _col_h)}",
+                    f"Visitante (a.f.) {_ult_corn(_ca_corn['ult_v'], 1, 'af')} media {_sub_corn(_ca_corn['vf'], _col_a)} / (cntr) {_ult_corn(_ca_corn['ult_v'], 2, 'cntr')} media {_sub_corn(_ca_corn['vc'], _col_h)}",
                 ]
                 def _sub_fut(_p, _u):
                     try:
