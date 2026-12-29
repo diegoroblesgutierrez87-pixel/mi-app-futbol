@@ -5560,6 +5560,48 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _hueco_coins.markdown("<div style='font-family:monospace;font-size:11px;background:#e3efe0;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.7'><b>COINCIDENCIAS CRUCE - A Local + B Visitante (los 2 > 50%)</b><br>" + "<br>".join(_coins) + "</div>", unsafe_allow_html=True)
                 else:
                     _hueco_coins.markdown("<div style='font-family:monospace;font-size:11px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0'>COINCIDENCIAS CRUCE: ninguna con los 2 > 50% en A Local + B Visitante</div>", unsafe_allow_html=True)
+                # --- BOTON COPIAR COINCIDENCIAS + LIGA ---
+                import html as _html_cl, re as _re_cl, streamlit.components.v1 as _comp_cl
+                def _limpio_cl(_s):
+                    _s = str(_s or "").replace("</div>", "\n").replace("<br>", "\n")
+                    _s = _re_cl.sub(r"<[^>]+>", "", _s)
+                    _s = _html_cl.unescape(_s).replace("\xa0", " ")
+                    return "\n".join([_re_cl.sub(r"[ \t]+", " ", _l).strip() for _l in _s.split("\n") if _l.strip()])
+                _partes_cl = []
+                if _coins:
+                    _partes_cl.append("COINCIDENCIAS CRUCE - A Local + B Visitante (los 2 > 50%)\n" + _limpio_cl("<br>".join(_coins)))
+                try:
+                    _ligas_cl = []
+                    for _eq_cl in [eqA_cruce, eqB_cruce]:
+                        if liga_cruce_sel != "TODAS":
+                            _lg_cl = str(liga_cruce_sel)
+                        else:
+                            _d_cl = df_cruce[(df_cruce['HomeNorm'] == _eq_cl.upper().strip()) | (df_cruce['AwayNorm'] == _eq_cl.upper().strip())]
+                            _lg_cl = str(_d_cl['League'].astype(str).mode().iloc[0]) if not _d_cl.empty else "-"
+                        if _lg_cl not in _ligas_cl:
+                            _ligas_cl.append(_lg_cl)
+                    for _lg_cl in _ligas_cl:
+                        _dl_cl = df_cruce[df_cruce['League'].astype(str) == _lg_cl]
+                        _t_cl = len(_dl_cl)
+                        if not _t_cl:
+                            continue
+                        _neq_cl = len(pd.concat([_dl_cl['HomeTeam'], _dl_cl['AwayTeam']]).dropna().astype(str).unique())
+                        _pj_cl = _neq_cl / 2 if _neq_cl else 1
+                        _nj_cl = max(int(round(_t_cl / _pj_cl)) if _pj_cl else 1, 1)
+                        def _fila_cl(_lab_cl, _n_cl):
+                            return f"{_lab_cl} {_n_cl}/{_t_cl} ({_n_cl/_t_cl*100:.1f}%) - {_n_cl/_nj_cl:.1f}/{_pj_cl:.0f}"
+                        _b_cl = int(((_dl_cl['FTHG'] > 0) & (_dl_cl['FTAG'] > 0)).sum())
+                        _o15_cl = int(((_dl_cl['FTHG'] + _dl_cl['FTAG']) > 1.5).sum())
+                        _o25_cl = int(((_dl_cl['FTHG'] + _dl_cl['FTAG']) > 2.5).sum())
+                        _ht_cl = int(((_dl_cl['HTHG'] + _dl_cl['HTAG']) > 0.5).sum())
+                        _partes_cl.append(f"LIGA: {_lg_cl} -\n" + "\n".join([_fila_cl("BTTS SI", _b_cl), _fila_cl("BTTS NO", _t_cl - _b_cl), _fila_cl("HT 0,5", _ht_cl), _fila_cl("Over 1,5", _o15_cl), _fila_cl("Over 2,5", _o25_cl), _fila_cl("Under 2,5", _t_cl - _o25_cl)]))
+                except:
+                    pass
+                _txt_cl = "\n\n".join([_p for _p in _partes_cl if _p.strip()])
+                _comp_cl.html(f"""
+                <textarea id="txt_coins_liga" style="position:absolute;left:-9999px">{_html_cl.escape(_txt_cl)}</textarea>
+                <button onclick="navigator.clipboard.writeText(document.getElementById('txt_coins_liga').value).then(()=>{{let b=document.getElementById('btn_coins_liga'); b.innerText='✓ COPIADO'; b.style.background='#0f8105'; setTimeout(()=>{{b.innerText='📋 COPIAR COINCIDENCIAS + LIGA'; b.style.background='#0A2342'}},1200)}})" id="btn_coins_liga" style="width:100%;background:#0A2342;color:white;border:none;border-radius:6px;padding:12px;font-weight:900;cursor:pointer">📋 COPIAR COINCIDENCIAS + LIGA</button>
+                """, height=55, scrolling=False)
                 VERDE_F2 = "background:#00c853;color:#000;font-weight:900;padding:1px 6px;border-radius:4px"
                 def fire_f2(pct):
                     return "🔥 " if pct > 50 else ""
