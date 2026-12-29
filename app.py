@@ -6035,6 +6035,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
         _ligas_fut = sorted(_sel["League"].dropna().astype(str).unique().tolist())
         _ligas_sel = st.multiselect("LIGAS", _ligas_fut, default=_ligas_fut, key="fut_ligas")
         _sel = _sel[_sel["League"].astype(str).isin(_ligas_sel)]
+        _coincidir_corn = st.selectbox("COINCIDIR CORNERES", ["-", "SI"], key="fut_coincidir_corn")
         _alias = {"AUSTRIA VIENNA AM": "AUSTRIA VIENNA", "WIDZEW ODZ": "WIDZEW LODZ"}
         _salida = []
         for _, r in _sel.iterrows():
@@ -6052,7 +6053,15 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 _pa, _pb = _a[_k][2], _b[_k][2]
                 if _pa > _umbral and _pb > _umbral:
                     _coins.append((_k, _pa, _pb, _a.get("_ult_" + _k, "-"), _b.get("_ult_" + _k, "-")))
-            if len(_coins) >= _min_coin:
+            _h_lf = _a.get("_corn_pro", 0) / _a["_n"] if _a.get("_n") else 0.0
+            _h_lc = (_a.get("_corn_tot", 0) - _a.get("_corn_pro", 0)) / _a["_n"] if _a.get("_n") else 0.0
+            _a_vf = _b.get("_corn_pro", 0) / _b["_n"] if _b.get("_n") else 0.0
+            _a_vc = (_b.get("_corn_tot", 0) - _b.get("_corn_pro", 0)) / _b["_n"] if _b.get("_n") else 0.0
+            _hay_edge_corn = (
+                (_h_lf >= 2.5 and _a_vc >= 2.5) or (_h_lf <= 1.5 and _a_vc <= 1.5) or
+                (_a_vf >= 2.5 and _h_lc >= 2.5) or (_a_vf <= 1.5 and _h_lc <= 1.5)
+            )
+            if len(_coins) >= _min_coin and (_coincidir_corn == "-" or _hay_edge_corn):
                 _fuerza = min(min(_pa, _pb) for _, _pa, _pb, _ua, _ub in _coins)
                 _salida.append((len(_coins), _fuerza, r, _coins))
         # Dividido por ligas. Dentro de cada liga: de mayor % a menor %.
