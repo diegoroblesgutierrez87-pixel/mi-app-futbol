@@ -5450,6 +5450,50 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _p_marcaB = 1 - _math_live.exp(-_expB)
                     _p_btts = _p_marcaA * _p_marcaB
                     _coins.append(f"📐 <b>PRONOSTICO GF/GC:</b><br>&nbsp;&nbsp;Esperados {_expA:.2f} - {_expB:.2f} (total {_lam:.2f})<br>&nbsp;&nbsp;Over 1,5 <b>{_p_o15*100:.0f}%</b> | Over 2,5 <b>{_p_o25*100:.0f}%</b><br>&nbsp;&nbsp;BTTS SI <b>{_p_btts*100:.0f}%</b><br>&nbsp;&nbsp;{eqA_cruce} marca {_p_marcaA*100:.0f}%<br>&nbsp;&nbsp;{eqB_cruce} encaja {_pct_mural(_mB, 'Encaja_%_Visitante'):.0f}%<br>&nbsp;&nbsp;{eqB_cruce} marca {_p_marcaB*100:.0f}%<br>&nbsp;&nbsp;{eqA_cruce} encaja {_pct_mural(_mA, 'Encaja_%_Local'):.0f}%<br>&nbsp;&nbsp;HT Over 0,5 <b>{_p_ht05*100:.0f}%</b> | HT Over 1,5 <b>{_p_ht15*100:.0f}%</b><br>&nbsp;&nbsp;Esperados HT {_lam_ht:.2f}")
+                _cache_ult6_coin = {}
+                def _ult6_coin(_eq, _cond, _et):
+                    _clave = (_eq, _cond, _et)
+                    if _clave in _cache_ult6_coin:
+                        return _cache_ult6_coin[_clave]
+                    _up = _eq.upper().strip()
+                    if _cond == "Local":
+                        _d = df_lc[df_lc['HomeNorm'] == _up]
+                    elif _cond == "Visitante":
+                        _d = df_lc[df_lc['AwayNorm'] == _up]
+                    else:
+                        _d = df_lc[(df_lc['HomeNorm'] == _up) | (df_lc['AwayNorm'] == _up)]
+                    _d = _d.sort_values('Date').tail(6).iloc[::-1]
+                    _tot = _d['FTHG'] + _d['FTAG']
+                    _ht = _d['HTHG'] + _d['HTAG']
+                    _btts = (_d['FTHG'] > 0) & (_d['FTAG'] > 0)
+                    _mascaras = {
+                        "BTTS SI": _btts, "HT 0,5": _ht > 0.5, "Over 1,5": _tot > 1.5,
+                        "Over 2,5": _tot > 2.5, "Over 2,5 + BTTS SI": (_tot > 2.5) & _btts,
+                        "HT 0,5 + Over 2,5": (_ht > 0.5) & (_tot > 2.5), "Over 3,5": _tot > 3.5,
+                        "Goles 2ª parte 2+": (_tot - _ht) >= 2, "BTTS NO": ~_btts,
+                        "HT Under 0,5": _ht < 0.5, "Under 1,5": _tot < 1.5,
+                        "Under 2,5": _tot < 2.5, "Under 3,5": _tot < 3.5,
+                        "Under 1,5 2ª parte": (_tot - _ht) < 1.5,
+                    }
+                    _ok = _mascaras.get(_et, _tot > 99).tolist()
+                    _partes = []
+                    for (_i, _r), _cumple in zip(_d.iterrows(), _ok):
+                        _loc = _r['HomeNorm'] == _up
+                        try:
+                            _j = str(_r['jornada_home'] if _loc else _r['jornada_away']).strip().upper().replace(".0", "")
+                            _j = _j if _j.startswith("J") else "J" + _j
+                        except:
+                            _j = "J-"
+                        try:
+                            _pos = int(float(_r['AwayClasPos'] if _loc else _r['HomeClasPos']))
+                            _vs = f"vs{_pos}º"
+                        except:
+                            _vs = ""
+                        _marca = "<span style='color:#00a152;font-weight:900'>✓</span>" if _cumple else "<span style='color:#ff2a2a;font-weight:900'>✗</span>"
+                        _partes.append(f"{_j}:{int(_r['FTHG'])}-{int(_r['FTAG'])}{_vs}{_marca}")
+                    _txt = " ".join(_partes)
+                    _cache_ult6_coin[_clave] = _txt
+                    return _txt
                 for _et, _kA, _kB in [
                     ("BTTS SI", "BTTS_SI_Local_%", "BTTS_SI_Visitante_%"),
                     ("HT 0,5", "HT_Over05_Local_%", "HT_Over05_Visitante_%"),
@@ -5494,7 +5538,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         _ha, _adja = _sub_coin(_pa, _mA, _kA)
                         _hb, _adjb = _sub_coin(_pb, _mB, _kB)
                         _glob = f" => <span style='color:#9c27b0;font-weight:900'>{round((_adja + _adjb) / 2, 1):.1f}%</span>" if _adja is not None and _adjb is not None else ""
-                        _coins.append(f"🔥 <b>{_et}:</b><br>&nbsp;&nbsp;{eqA_cruce} Local {_ha}<br>&nbsp;&nbsp;{eqB_cruce} Visitante {_hb}{_glob}")
+                        _coins.append(f"🔥 <b>{_et}:</b><br>&nbsp;&nbsp;{eqA_cruce} Local {_ha}<br>&nbsp;&nbsp;&nbsp;&nbsp;Total {_ult6_coin(eqA_cruce, 'Total', _et)}<br>&nbsp;&nbsp;&nbsp;&nbsp;Local {_ult6_coin(eqA_cruce, 'Local', _et)}<br>&nbsp;&nbsp;{eqB_cruce} Visitante {_hb}{_glob}<br>&nbsp;&nbsp;&nbsp;&nbsp;Total {_ult6_coin(eqB_cruce, 'Total', _et)}<br>&nbsp;&nbsp;&nbsp;&nbsp;Visitante {_ult6_coin(eqB_cruce, 'Visitante', _et)}")
                     if _et == "HT 0,5" and (_vA or _vB):
                         _vh = "⏱ <b>VENTANAS 1ª PARTE:</b>"
                         for _nom_v, _d_v, _cond_v in [(eqA_cruce, _vA, "Local"), (eqB_cruce, _vB, "Visitante")]:
