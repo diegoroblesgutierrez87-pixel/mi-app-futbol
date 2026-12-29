@@ -6062,7 +6062,8 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
             _h_lc = (_a.get("_corn_tot", 0) - _a.get("_corn_pro", 0)) / _a["_n"] if _a.get("_n") else 0.0
             _a_vf = _b.get("_corn_pro", 0) / _b["_n"] if _b.get("_n") else 0.0
             _a_vc = (_b.get("_corn_tot", 0) - _b.get("_corn_pro", 0)) / _b["_n"] if _b.get("_n") else 0.0
-            _hay_edge_corn = (
+            _hay_datos_corn = _a.get("_corn_tot", 0) > 0 and _b.get("_corn_tot", 0) > 0
+            _hay_edge_corn = _hay_datos_corn and (
                 (_h_lf >= 2.5 and _a_vc >= 2.5) or (_h_lf <= 1.5 and _a_vc <= 1.5) or
                 (_a_vf >= 2.5 and _h_lc >= 2.5) or (_a_vf <= 1.5 and _h_lc <= 1.5)
             )
@@ -6120,20 +6121,22 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     return f"{_lab}[" + " ".join(f"J{_x[0]}:{_x[_idx]}" for _x in _u) + "]" if _u else f"{_lab}[]"
                 _col_h = _edge_corn(_ch_corn["lf"], _ca_corn["vc"])
                 _col_a = _edge_corn(_ca_corn["vf"], _ch_corn["lc"])
-                _lineas = [
-                    f"🚩 CORNERS {r['HomeTeam']}:",
-                    f"Total {_ult_corn(_ch_corn['ult_t'], 1, 'af')} {_ult_corn(_ch_corn['ult_t'], 2, 'cntr')}",
-                    f"media (a.f.) {_ch_corn['tf']:.1f} / (cntr) {_ch_corn['tc']:.1f}",
-                    f"Local {_ult_corn(_ch_corn['ult_l'], 1, 'af')} {_ult_corn(_ch_corn['ult_l'], 2, 'cntr')}",
-                    f"media (a.f.) {_sub_corn(_ch_corn['lf'], _col_h)} / (cntr) {_sub_corn(_ch_corn['lc'], _col_a)}",
-                    f"Visitante (a.f.) {_ch_corn['vf']:.1f} / (cntr) {_ch_corn['vc']:.1f}",
-                    f"🚩 CORNERS {r['AwayTeam']}:",
-                    f"Total {_ult_corn(_ca_corn['ult_t'], 1, 'af')} {_ult_corn(_ca_corn['ult_t'], 2, 'cntr')}",
-                    f"media (a.f.) {_ca_corn['tf']:.1f} / (cntr) {_ca_corn['tc']:.1f}",
-                    f"Local (a.f.) {_ca_corn['lf']:.1f} / (cntr) {_ca_corn['lc']:.1f}",
-                    f"Visitante {_ult_corn(_ca_corn['ult_v'], 1, 'af')} {_ult_corn(_ca_corn['ult_v'], 2, 'cntr')}",
-                    f"media (a.f.) {_sub_corn(_ca_corn['vf'], _col_a)} / (cntr) {_sub_corn(_ca_corn['vc'], _col_h)}",
-                ]
+                _lineas = []
+                if _ch_corn['tf'] + _ch_corn['tc'] > 0 and _ca_corn['tf'] + _ca_corn['tc'] > 0:
+                    _lineas = [
+                        f"🚩 CORNERS {r['HomeTeam']}:",
+                        f"Total {_ult_corn(_ch_corn['ult_t'], 1, 'af')} {_ult_corn(_ch_corn['ult_t'], 2, 'cntr')}",
+                        f"media (a.f.) {_ch_corn['tf']:.1f} / (cntr) {_ch_corn['tc']:.1f}",
+                        f"Local {_ult_corn(_ch_corn['ult_l'], 1, 'af')} {_ult_corn(_ch_corn['ult_l'], 2, 'cntr')}",
+                        f"media (a.f.) {_sub_corn(_ch_corn['lf'], _col_h)} / (cntr) {_sub_corn(_ch_corn['lc'], _col_a)}",
+                        f"Visitante (a.f.) {_ch_corn['vf']:.1f} / (cntr) {_ch_corn['vc']:.1f}",
+                        f"🚩 CORNERS {r['AwayTeam']}:",
+                        f"Total {_ult_corn(_ca_corn['ult_t'], 1, 'af')} {_ult_corn(_ca_corn['ult_t'], 2, 'cntr')}",
+                        f"media (a.f.) {_ca_corn['tf']:.1f} / (cntr) {_ca_corn['tc']:.1f}",
+                        f"Local (a.f.) {_ca_corn['lf']:.1f} / (cntr) {_ca_corn['lc']:.1f}",
+                        f"Visitante {_ult_corn(_ca_corn['ult_v'], 1, 'af')} {_ult_corn(_ca_corn['ult_v'], 2, 'cntr')}",
+                        f"media (a.f.) {_sub_corn(_ca_corn['vf'], _col_a)} / (cntr) {_sub_corn(_ca_corn['vc'], _col_h)}",
+                    ]
                 def _sub_fut(_p, _u):
                     try:
                         _un, _ud = [float(_x) for _x in str(_u).split("/")]
