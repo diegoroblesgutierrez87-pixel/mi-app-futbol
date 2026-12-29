@@ -5333,8 +5333,10 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _lineas.append(f"<b>Goles 80+ PERDIENDO:</b><br>&nbsp;&nbsp;Total {_g80_txt(_d, 'G80_Pierde_Total_ConGolFavor', 'G80_Pierde_Total_Partidos', 'G80_Pierde_Total_ConGolFavor_%')}<br>&nbsp;&nbsp;Local {_g80_txt(_d, 'G80_Pierde_Local_ConGolFavor', 'G80_Pierde_Local_Partidos', 'G80_Pierde_Local_ConGolFavor_%')} |<br>&nbsp;&nbsp;Visitante {_g80_txt(_d, 'G80_Pierde_Visitante_ConGolFavor', 'G80_Pierde_Visitante_Partidos', 'G80_Pierde_Visitante_ConGolFavor_%')}")
                     _lineas.append("<b>FRANJAS GOLES (n y % de sus goles)</b>")
                     for _fr in ["01-15", "16-30", "31-45+", "46-60", "61-75", "76-90+"]:
+                        _partes_fr = []
                         for _tp in ["Favor", "Contra", "Totales"]:
-                            _lineas.append(_linea_mural(_d, f"{_fr} {_tp}", f"{_fr}_{_tp}_Total", f"{_fr}_{_tp}_Total_%", f"{_fr}_{_tp}_Local", f"{_fr}_{_tp}_Local_%", f"{_fr}_{_tp}_Visitante", f"{_fr}_{_tp}_Visitante_%"))
+                            _partes_fr.append(f"{_tp} T {_d.get(f'{_fr}_{_tp}_Total', '-')} ({_pct_mural(_d, f'{_fr}_{_tp}_Total_%'):.1f}%) L {_d.get(f'{_fr}_{_tp}_Local', '-')} ({_pct_mural(_d, f'{_fr}_{_tp}_Local_%'):.1f}%) V {_d.get(f'{_fr}_{_tp}_Visitante', '-')} ({_pct_mural(_d, f'{_fr}_{_tp}_Visitante_%'):.1f}%)")
+                        _lineas.append(f"<b>{_fr}:</b> " + " | ".join(_partes_fr))
                     _lineas = [_l for _l in _lineas if _l]
                     @st.cache_data(show_spinner=False)
                     def _cargar_etiquetas():
