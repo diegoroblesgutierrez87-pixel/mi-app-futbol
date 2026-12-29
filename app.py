@@ -5994,7 +5994,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
         _acpts = df["AwayClasPts"].tolist() if "AwayClasPts" in df.columns else [None] * len(df)
         _jor = df["jornada_num"].tolist() if "jornada_num" in df.columns else [0] * len(df)
         for i in range(len(df)):
-            for equipo, cond, _pro, _pos, _pts in [(home[i], "L", _hc[i], _hcp[i], _hcpts[i]), (away[i], "V", _ac[i], _acp[i], _acpts[i])]:
+            for equipo, cond, _pro, _pos, _pts, _rpos in [(home[i], "L", _hc[i], _hcp[i], _hcpts[i], _acp[i]), (away[i], "V", _ac[i], _acp[i], _acpts[i], _hcp[i])]:
                 s = stats.setdefault(equipo, {"L": {}, "V": {}})[cond]
                 try:
                     stats[equipo]["clas"] = (int(float(_pos)), int(float(_pts)))
@@ -6005,8 +6005,12 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 s["_corn_tot"] = s.get("_corn_tot", 0) + _hc[i] + _ac[i]
                 _j_corn = int("".join(ch for ch in str(_jor[i]) if ch.isdigit()) or 0)
                 _contra_corn = _hc[i] + _ac[i] - _pro
-                s.setdefault("_corn_ult", []).append((_j_corn, int(_pro), int(_contra_corn)))
-                stats[equipo].setdefault("_corn_ult_total", []).append((_j_corn, int(_pro), int(_contra_corn)))
+                try:
+                    _rival_corn = int(float(_rpos))
+                except:
+                    _rival_corn = 0
+                s.setdefault("_corn_ult", []).append((_j_corn, int(_pro), int(_contra_corn), _rival_corn))
+                stats[equipo].setdefault("_corn_ult_total", []).append((_j_corn, int(_pro), int(_contra_corn), _rival_corn))
                 for k in cols:
                     s[k] = s.get(k, 0) + cols[k][i]
                     s.setdefault("_u_" + k, []).append(cols[k][i])
@@ -6118,7 +6122,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     return f"<span style='text-decoration:underline;text-decoration-color:{_col};text-decoration-thickness:3px;text-underline-offset:3px;font-weight:900'>{_t}</span>" if _col else _t
                 def _ult_corn(_lista, _idx, _lab):
                     _u = list(reversed(_lista[-6:]))
-                    return f"{_lab}[" + " ".join(f"J{_x[0]}:{_x[_idx]}" for _x in _u) + "]" if _u else f"{_lab}[]"
+                    return f"{_lab}[" + " ".join(f"J{_x[0]}:{_x[_idx]}vs{_x[3]}º" if len(_x) > 3 and _x[3] else f"J{_x[0]}:{_x[_idx]}" for _x in _u) + "]" if _u else f"{_lab}[]"
                 _col_h = _edge_corn(_ch_corn["lf"], _ca_corn["vc"])
                 _col_a = _edge_corn(_ca_corn["vf"], _ch_corn["lc"])
                 _lineas = []
