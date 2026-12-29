@@ -6122,13 +6122,17 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 _col_a = _edge_corn(_ca_corn["vf"], _ch_corn["lc"])
                 _lineas = [
                     f"🚩 CORNERS {r['HomeTeam']}:",
-                    f"Total (a.f.) {_ult_corn(_ch_corn['ult_t'], 1, 'af')} media {_ch_corn['tf']:.1f} / (cntr) {_ult_corn(_ch_corn['ult_t'], 2, 'cntr')} media {_ch_corn['tc']:.1f}",
-                    f"Local (a.f.) {_ult_corn(_ch_corn['ult_l'], 1, 'af')} media {_sub_corn(_ch_corn['lf'], _col_h)} / (cntr) {_ult_corn(_ch_corn['ult_l'], 2, 'cntr')} media {_sub_corn(_ch_corn['lc'], _col_a)}",
+                    f"Total {_ult_corn(_ch_corn['ult_t'], 1, 'af')} {_ult_corn(_ch_corn['ult_t'], 2, 'cntr')}",
+                    f"media (a.f.) {_ch_corn['tf']:.1f} / (cntr) {_ch_corn['tc']:.1f}",
+                    f"Local {_ult_corn(_ch_corn['ult_l'], 1, 'af')} {_ult_corn(_ch_corn['ult_l'], 2, 'cntr')}",
+                    f"media (a.f.) {_sub_corn(_ch_corn['lf'], _col_h)} / (cntr) {_sub_corn(_ch_corn['lc'], _col_a)}",
                     f"Visitante (a.f.) {_ch_corn['vf']:.1f} / (cntr) {_ch_corn['vc']:.1f}",
                     f"🚩 CORNERS {r['AwayTeam']}:",
-                    f"Total (a.f.) {_ult_corn(_ca_corn['ult_t'], 1, 'af')} media {_ca_corn['tf']:.1f} / (cntr) {_ult_corn(_ca_corn['ult_t'], 2, 'cntr')} media {_ca_corn['tc']:.1f}",
+                    f"Total {_ult_corn(_ca_corn['ult_t'], 1, 'af')} {_ult_corn(_ca_corn['ult_t'], 2, 'cntr')}",
+                    f"media (a.f.) {_ca_corn['tf']:.1f} / (cntr) {_ca_corn['tc']:.1f}",
                     f"Local (a.f.) {_ca_corn['lf']:.1f} / (cntr) {_ca_corn['lc']:.1f}",
-                    f"Visitante (a.f.) {_ult_corn(_ca_corn['ult_v'], 1, 'af')} media {_sub_corn(_ca_corn['vf'], _col_a)} / (cntr) {_ult_corn(_ca_corn['ult_v'], 2, 'cntr')} media {_sub_corn(_ca_corn['vc'], _col_h)}",
+                    f"Visitante {_ult_corn(_ca_corn['ult_v'], 1, 'af')} {_ult_corn(_ca_corn['ult_v'], 2, 'cntr')}",
+                    f"media (a.f.) {_sub_corn(_ca_corn['vf'], _col_a)} / (cntr) {_sub_corn(_ca_corn['vc'], _col_h)}",
                 ]
                 def _sub_fut(_p, _u):
                     try:
