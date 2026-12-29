@@ -6117,7 +6117,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     _t = f"{_v:.1f}"
                     return f"<span style='text-decoration:underline;text-decoration-color:{_col};text-decoration-thickness:3px;text-underline-offset:3px;font-weight:900'>{_t}</span>" if _col else _t
                 def _ult_corn(_lista, _idx, _lab):
-                    _u = list(reversed(_lista[-4:]))
+                    _u = list(reversed(_lista[-6:]))
                     return f"{_lab}[" + " ".join(f"J{_x[0]}:{_x[_idx]}" for _x in _u) + "]" if _u else f"{_lab}[]"
                 _col_h = _edge_corn(_ch_corn["lf"], _ca_corn["vc"])
                 _col_a = _edge_corn(_ca_corn["vf"], _ch_corn["lc"])
