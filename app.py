@@ -6451,6 +6451,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     _rival_corn = 0
                 s.setdefault("_corn_ult", []).append((_j_corn, int(_pro), int(_contra_corn), _rival_corn))
                 stats[equipo].setdefault("_corn_ult_total", []).append((_j_corn, int(_pro), int(_contra_corn), _rival_corn))
+                s.setdefault("_ult_res", []).append((_j_corn, int(_gf), int(_gc), int(_gfht), int(_gcht), _rival_corn))
                 for k in cols:
                     s[k] = s.get(k, 0) + cols[k][i]
                     s.setdefault("_u_" + k, []).append(cols[k][i])
