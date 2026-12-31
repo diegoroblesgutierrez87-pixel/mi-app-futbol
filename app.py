@@ -5592,6 +5592,35 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                             _gol10_c += 1
                                 _seg_emp.append(f"al{_corte} {_veces} -> gol10' {_gol10}/{_veces} F{_gol10_f} C{_gol10_c}" if _veces else f"al{_corte} 0")
                             _estado.append(f"{_eq_m} {_cond_m} {_nom_emp}: " + " | ".join(_seg_emp))
+                        def _final_txt(_dif_final):
+                            return "G" if _dif_final > 0 else ("E" if _dif_final == 0 else "P")
+                        _seg_ht = []
+                        for _nom_est, _cond_est in (("HT ganando", lambda _d: _d > 0), ("HT empate", lambda _d: _d == 0), ("HT perdiendo", lambda _d: _d < 0)):
+                            _veces = _fin_g = _fin_e = _fin_p = 0
+                            for _g in _partidos_m:
+                                _dif_ht = sum(1 if _f else -1 for _min, _f in _g if _min <= 45)
+                                if not _cond_est(_dif_ht):
+                                    continue
+                                _veces += 1
+                                _fin = _final_txt(sum(1 if _f else -1 for _min, _f in _g))
+                                if _fin == "G": _fin_g += 1
+                                elif _fin == "E": _fin_e += 1
+                                else: _fin_p += 1
+                            _seg_ht.append(f"{_nom_est} {_veces} -> G{_fin_g} E{_fin_e} P{_fin_p}")
+                        _estado.append(f"{_eq_m} {_cond_m}: " + " | ".join(_seg_ht))
+                        _seg_1 = []
+                        for _nom_1, _es_favor in (("marca 1º", True), ("encaja 1º", False)):
+                            _veces = _fin_g = _fin_e = _fin_p = 0
+                            for _g in _partidos_m:
+                                if not _g or _g[0][1] != _es_favor:
+                                    continue
+                                _veces += 1
+                                _fin = _final_txt(sum(1 if _f else -1 for _min, _f in _g))
+                                if _fin == "G": _fin_g += 1
+                                elif _fin == "E": _fin_e += 1
+                                else: _fin_p += 1
+                            _seg_1.append(f"{_nom_1} {_veces} -> G{_fin_g} E{_fin_e} P{_fin_p}")
+                        _estado.append(f"{_eq_m} {_cond_m}: " + " | ".join(_seg_1))
                         _salida.append("")
                     _salida.append("<b>MARCADORES (Local-Visitante)</b>")
                     _salida += _marcadores
