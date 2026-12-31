@@ -5535,6 +5535,16 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         _marcadores.append(f"{_eq_m} {_cond_m}: HT {_dist_txt(_ht_dist)}")
                         _marcadores.append(f"{_eq_m} {_cond_m}: FT {_dist_txt(_ft_dist)}")
                         _marcadores.append(f"{_eq_m} {_cond_m}: marca 2+ {_marca2}/{_n_m} | encaja 2+ {_encaja2}/{_n_m} | portería 0 {_port0}/{_n_m} | sin marcar {_sin_marcar}/{_n_m} | G{_g_m} E{_e_m} P{_p_m} /{_n_m}")
+                        _tot2 = {0: 0, 1: 0, 2: 0, 3: 0}
+                        _marca_2a = _encaja_2a = _ambas = 0
+                        for _g in _partidos_m:
+                            _f2 = sum(1 for _min, _f in _g if _min > 45 and _f)
+                            _c2 = sum(1 for _min, _f in _g if _min > 45 and not _f)
+                            _tot2[min(_f2 + _c2, 3)] += 1
+                            _marca_2a += 1 if _f2 else 0
+                            _encaja_2a += 1 if _c2 else 0
+                            _ambas += 1 if _f2 and any(_min <= 45 and _f for _min, _f in _g) else 0
+                        _marcadores.append(f"{_eq_m} {_cond_m}: 2ª parte goles 0:{_tot2[0]} 1:{_tot2[1]} 2:{_tot2[2]} 3+:{_tot2[3]} /{_n_m} | marca 2ª {_marca_2a}/{_n_m} | encaja 2ª {_encaja_2a}/{_n_m} | marca en ambas {_ambas}/{_n_m}")
                         _suyo_m = sum(1 for _g in _partidos_m if [(_min, _f) for _min, _f in _g if _min <= 45] and [(_min, _f) for _min, _f in _g if _min <= 45][0][1])
                         _primer_suyo.append(f"{_eq_m} {_cond_m} {_suyo_m}/{_n_m}")
                         for _corte in (45, 60, 75):
