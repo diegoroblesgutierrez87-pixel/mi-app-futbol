@@ -6152,6 +6152,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
         _ligas_sel = st.multiselect("LIGAS", _ligas_fut, default=_ligas_fut, key="fut_ligas")
         _sel = _sel[_sel["League"].astype(str).isin(_ligas_sel)]
         _coincidir_corn = st.selectbox("COINCIDIR CORNERES", ["-", "SI"], key="fut_coincidir_corn")
+        _slot_copiar_arriba_fut = st.empty()
         _alias = {"AUSTRIA VIENNA AM": "AUSTRIA VIENNA", "WIDZEW ODZ": "WIDZEW LODZ"}
         _salida = []
         for _, r in _sel.iterrows():
@@ -6288,14 +6289,18 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
         import html as _html_fut
         import streamlit.components.v1 as _comp_fut
         _txt_fut = _html_fut.escape("\n".join(_copia_fut))
-        _comp_fut.html(f"""
-        <textarea id="txt_fut_cruce" style="position:absolute;left:-9999px;top:-9999px;">{_txt_fut}</textarea>
-        <button onclick="navigator.clipboard.writeText(document.getElementById('txt_fut_cruce').value).then(()=>{{let b=document.getElementById('btn_fut_cruce'); b.innerText='✓ COPIADO'; b.style.background='#0f8105'; setTimeout(()=>{{b.innerText=' COPIAR COINCIDENCIAS FUTUROS'; b.style.background='#0A2342'}},1200)}})"
-        id="btn_fut_cruce"
-        style="width:100%;background:#0A2342;color:white;border:none;border-radius:6px;padding:12px;font-weight:900;cursor:pointer;">
-         COPIAR COINCIDENCIAS FUTUROS ({len(_salida)} partidos)
-        </button>
-        """, height=55, scrolling=False)
+        def _pintar_boton_copiar_fut(_suf):
+            _comp_fut.html(f"""
+            <textarea id="txt_fut_cruce_{_suf}" style="position:absolute;left:-9999px;top:-9999px;">{_txt_fut}</textarea>
+            <button onclick="navigator.clipboard.writeText(document.getElementById('txt_fut_cruce_{_suf}').value).then(()=>{{let b=document.getElementById('btn_fut_cruce_{_suf}'); b.innerText='✓ COPIADO'; b.style.background='#0f8105'; setTimeout(()=>{{b.innerText=' COPIAR COINCIDENCIAS FUTUROS'; b.style.background='#0A2342'}},1200)}})"
+            id="btn_fut_cruce_{_suf}"
+            style="width:100%;background:#0A2342;color:white;border:none;border-radius:6px;padding:12px;font-weight:900;cursor:pointer;">
+             COPIAR COINCIDENCIAS FUTUROS ({len(_salida)} partidos)
+            </button>
+            """, height=55, scrolling=False)
+        with _slot_copiar_arriba_fut:
+            _pintar_boton_copiar_fut("arriba")
+        _pintar_boton_copiar_fut("abajo")
 # ================= FIN FUTUROS CRUCE =================
 ################## ##################################################### #####################################################
           ##################################################### ##################################################### ##################################################### #####################################################
