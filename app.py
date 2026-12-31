@@ -6752,7 +6752,11 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                         f"&nbsp;&nbsp;HT Over 0,5 {_p_over_fut(_lam_ht, 0.5) * 100:.0f}% | HT Over 1,5 {_p_over_fut(_lam_ht, 1.5) * 100:.0f}%",
                         f"&nbsp;&nbsp;Esperados HT {_lam_ht:.2f}"]
                 if _ch_corn['tf'] + _ch_corn['tc'] > 0 and _ca_corn['tf'] + _ca_corn['tc'] > 0:
-                    _mural += _lineas[:12]
+                    _mural.append(
+                        "<table style='width:100%;border-collapse:collapse'><tr>"
+                        f"<td style='width:50%;vertical-align:top;padding:0 8px 0 0'>{'<br>'.join(_lineas[:6])}</td>"
+                        f"<td style='width:50%;vertical-align:top;padding:0 0 0 8px;border-left:1px solid #9db89a'>{'<br>'.join(_lineas[6:12])}</td>"
+                        "</tr></table>")
                 _chk_fut = {
                     "BTTS SI": lambda x: x[1] > 0 and x[2] > 0, "HT 0,5": lambda x: x[3] + x[4] > 0,
                     "Over 1,5": lambda x: x[1] + x[2] > 1, "Over 2,5": lambda x: x[1] + x[2] > 2,
