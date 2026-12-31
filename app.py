@@ -5850,7 +5850,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             _lineas.append(_l)
                     return "\n".join(_lineas)
                 _partes_todo = []
-                _partes_todo.append(f"CRUCE ESTATS EQUIPOS\n{_clas_equipo(eqA_cruce)} {eqA_cruce} vs {eqB_cruce} {_clas_equipo(eqB_cruce)}\nLiga: {liga_cruce_sel}")
+                _partes_todo.append(f"CRUCE ESTATS EQUIPOS\nLiga: {liga_cruce_sel}")
                 if "cruce_tot_avg" in locals():
                     _partes_todo.append(f"CRUCE REAL: {eqA_cruce} (Local {len(dfA_loc)}) + {eqB_cruce} (Visitante {len(dfB_vis)})\nMedia goles/partido cruce: {cruce_tot_avg} | BTTS SI cruce: {cruce_btts}% | Over 1.5 cruce: {cruce_over15}% | Over 2.5 cruce: {cruce_over25}% | HT Over 0.5 cruce: {cruce_ht05}%")
                 if "_coins" in locals() and _coins:
