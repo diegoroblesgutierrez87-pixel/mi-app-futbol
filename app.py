@@ -5456,6 +5456,62 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         _h += f"{_j} <b>{int(_r['FTHG'])}-{int(_r['FTAG'])}</b> <span style='background:{_col};color:#000;font-weight:900;padding:0 5px;border-radius:3px'>{_res}</span> {'🏠Local' if _loc else '✈Visitante'} {_pos} vs {_rival}<br>"
                     return _h + "</div>"
                 st.markdown("<div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;min-width:0'>" + _bloque_ult6(eqA_cruce) + "</div><div style='flex:1;min-width:0'>" + _bloque_ult6(eqB_cruce) + "</div></div>", unsafe_allow_html=True)
+                # --- MINUTOS GOLES: una linea por partido, solo condicion del cruce ---
+                def _bloque_minutos():
+                    _salida = ["<b>⏱ MINUTOS GOLES (solo condición del cruce)</b>"]
+                    _resumen = []
+                    for _eq_m, _cond_m in [(eqA_cruce, "Local"), (eqB_cruce, "Visitante")]:
+                        _up_m = _eq_m.upper().strip()
+                        _d_m = df_lc[df_lc['HomeNorm'] == _up_m] if _cond_m == "Local" else df_lc[df_lc['AwayNorm'] == _up_m]
+                        _d_m = _d_m.sort_values('Date').iloc[::-1]
+                        _salida.append(f"<b>{_eq_m} {_cond_m} ({len(_d_m)} pj)</b>")
+                        _partidos_m = []
+                        for _, _r_m in _d_m.iterrows():
+                            _loc_m = _r_m['HomeNorm'] == _up_m
+                            try:
+                                _j_m = str(_r_m['jornada_home'] if _loc_m else _r_m['jornada_away']).strip().upper().replace(".0", "")
+                                _j_m = _j_m if _j_m.startswith("J") else "J" + _j_m
+                            except:
+                                _j_m = "J-"
+                            try:
+                                _pos_m = f"vs{int(float(_r_m['AwayClasPos'] if _loc_m else _r_m['HomeClasPos']))}º"
+                            except:
+                                _pos_m = ""
+                            _fid_m = str(_r_m.get('fixture_id', '')).split('.')[0]
+                            _goles_m = []
+                            for _e_m in ev_cruce.get(_fid_m, []):
+                                if 'missed' in str(_e_m.get('tipo', '')).lower():
+                                    continue
+                                _goles_m.append((int(_e_m.get('m', 0)), str(_e_m.get('team', '')).upper().strip() == _up_m))
+                            _goles_m.sort()
+                            _partidos_m.append(_goles_m)
+                            if _goles_m:
+                                _txt_m = " ".join([f"{_min_m}'{'F' if _fav_m else 'C'}" for _min_m, _fav_m in _goles_m])
+                            elif int(_r_m['FTHG']) + int(_r_m['FTAG']) == 0:
+                                _txt_m = "sin gol"
+                            else:
+                                _txt_m = "sin datos minutos"
+                            _salida.append(f"{_j_m} {_pos_m} {int(_r_m['FTHG'])}-{int(_r_m['FTAG'])}: {_txt_m}")
+                        _n_m = len(_partidos_m)
+                        def _sin_gol_m(_desde, _hasta):
+                            _sin = [_g for _g in _partidos_m if not any(_min <= _desde for _min, _f in _g)]
+                            _con = sum(1 for _g in _sin if any(_desde < _min <= _hasta for _min, _f in _g))
+                            return f"al{_desde} {len(_sin)}/{_n_m} -> {_con}/{len(_sin)}" if _sin else f"al{_desde} 0/{_n_m}"
+                        _resumen.append(f"{_eq_m} {_cond_m}: {_sin_gol_m(15, 45)} gol antes HT | {_sin_gol_m(30, 45)} gol 31-45 | {_sin_gol_m(45, 60)} gol 46-60 | {_sin_gol_m(60, 75)} gol 61-75 | {_sin_gol_m(75, 200)} gol 76-90+")
+                        _primeros_m = []
+                        _sin_ht_m = 0
+                        for _g in _partidos_m:
+                            _g_ht = [(_min, _f) for _min, _f in _g if _min <= 45]
+                            if _g_ht:
+                                _primeros_m.append(f"{_g_ht[0][0]}'" + ("" if _g_ht[0][1] else "C"))
+                            else:
+                                _sin_ht_m += 1
+                        _resumen.append(f"1er gol {_eq_m} {_cond_m}: {' '.join(_primeros_m) if _primeros_m else '-'} (sin gol 1ª parte {_sin_ht_m}/{_n_m})")
+                        _salida.append("")
+                    _salida.append("<b>SIN GOL -> GOL DESPUÉS</b>")
+                    _salida += _resumen
+                    return "<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:1px solid #333;border-radius:8px;padding:8px;margin:10px 0;line-height:1.7'>" + "<br>".join(_salida) + "</div>"
+                st.markdown(_bloque_minutos(), unsafe_allow_html=True)
                 _coins = []
                 def _liga_de_cab(_eq):
                     if liga_cruce_sel != "TODAS":
@@ -5858,8 +5914,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _partes_todo.append("COINCIDENCIAS CRUCE - A Local + B Visitante (los 2 > 50%)\n" + _limpio_cruce("<br>".join(_coins)))
                 if "_murales_txt" in locals() and _murales_txt:
                     _partes_todo.append(_limpio_cruce("\n\n".join(_murales_txt)))
-                _partes_todo.append(_limpio_cruce(_bloque_ventanas(eqA_cruce, _vA, "Local")))
-                _partes_todo.append(_limpio_cruce(_bloque_ventanas(eqB_cruce, _vB, "Visitante")))
+                _partes_todo.append(_limpio_cruce(_bloque_minutos()))
                 _partes_todo.append(_limpio_cruce(_bloque_ult6(eqA_cruce)))
                 _partes_todo.append(_limpio_cruce(_bloque_ult6(eqB_cruce)))
                 _partes_todo.append(_limpio_cruce(bloque_f2(eqA_cruce, sA_f2, sB_f2)))
