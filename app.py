@@ -5590,12 +5590,40 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         _roja_f = _media_col(_buscar_col(["roja"], _lado_f) or _buscar_col(["hr"] if _lado_f == "Local" else ["ar"], _lado_f), _d_m)
                         _roja_c = _media_col(_buscar_col(["roja"], _lado_c) or _buscar_col(["hr"] if _lado_c == "Local" else ["ar"], _lado_c), _d_m)
                         _mural_ia.append(f"{_eq_m} {_cond_m}: rojas F {_fmt_media(_roja_f * _n_m) if _roja_f is not None else '-'} C {_fmt_media(_roja_c * _n_m) if _roja_c is not None else '-'} en {_n_m} pj")
-                        if not any(str(_x).startswith("COLUMNAS:") for _x in _mural_ia):
-                            _mural_ia.append("COLUMNAS: " + " | ".join([str(_c) for _c in _d_m.columns]))
-                            for _nom_var in ("ev", "dg", "goles", "df_goles", "base_goles", "eventos"):
-                                _obj = globals().get(_nom_var, None)
-                                if _obj is not None and hasattr(_obj, "columns"):
-                                    _mural_ia.append(f"COLUMNAS {_nom_var}: " + " | ".join([str(_c) for _c in _obj.columns]))
+                        _pos_rival = pd.to_numeric(_d_m["AwayClasPos"] if _cond_m == "Local" else _d_m["HomeClasPos"], errors="coerce")
+                        _gf_col = pd.to_numeric(_d_m["FTHG"] if _cond_m == "Local" else _d_m["FTAG"], errors="coerce")
+                        _gc_col = pd.to_numeric(_d_m["FTAG"] if _cond_m == "Local" else _d_m["FTHG"], errors="coerce")
+                        for _zona, _mask in (("vs arriba 1-6", _pos_rival <= 6), ("vs abajo 13+", _pos_rival >= 13)):
+                            _nz = int(_mask.fillna(False).sum())
+                            if _nz:
+                                _mural_ia.append(f"{_eq_m} {_cond_m} {_zona}: {_nz} pj GF {_gf_col[_mask].mean():.2f} GC {_gc_col[_mask].mean():.2f}")
+                            else:
+                                _mural_ia.append(f"{_eq_m} {_cond_m} {_zona}: 0 pj")
+                        _tabla_goles = None
+                        for _obj in list(globals().values()):
+                            if hasattr(_obj, "columns") and {"goleador", "equipo", "tipo"}.issubset(set(map(str, _obj.columns))):
+                                if _tabla_goles is None or len(_obj) > len(_tabla_goles):
+                                    _tabla_goles = _obj
+                        if _tabla_goles is not None and len(_tabla_goles):
+                            _tg = _tabla_goles[~_tabla_goles["tipo"].astype(str).str.contains("Missed", case=False, na=False)].copy()
+                            _eq_up = str(_eq_m).upper().strip()
+                            _mios = _tg[_tg["equipo"].astype(str).str.upper().str.strip() == _eq_up]
+                            _suyos = _mios[~_mios["tipo"].astype(str).str.contains("Own", case=False, na=False)]
+                            _top = _suyos["goleador"].dropna().astype(str).str.strip()
+                            _top = _top[_top != ""].value_counts()
+                            if len(_top) and len(_suyos):
+                                _nombres = ", ".join([f"{_nom} {_cnt} ({_cnt / len(_suyos) * 100:.0f}%)" for _nom, _cnt in _top.head(3).items()])
+                                _mural_ia.append(f"{_eq_m}: goleador {_nombres} de {len(_suyos)} goles")
+                            _pen_f = int(_mios["tipo"].astype(str).str.contains("Penalty", case=False, na=False).sum())
+                            _contra = _tg[_tg["equipo"].astype(str).str.upper().str.strip() != _eq_up]
+                            _ids_mios = set(_d_m["fixture_id"].astype(str)) if "fixture_id" in _d_m.columns else set()
+                            if _ids_mios and "fixture_id" in _contra.columns:
+                                _pen_c = int(_contra[_contra["fixture_id"].astype(str).isin(_ids_mios)]["tipo"].astype(str).str.contains("Penalty", case=False, na=False).sum())
+                            else:
+                                _pen_c = 0
+                            _mural_ia.append(f"{_eq_m} {_cond_m}: penaltis F {_pen_f} C {_pen_c}")
+                        else:
+                            _mural_ia.append(f"{_eq_m}: goleador sin tabla de goles")
                         _suyo_m = sum(1 for _g in _partidos_m if [(_min, _f) for _min, _f in _g if _min <= 45] and [(_min, _f) for _min, _f in _g if _min <= 45][0][1])
                         _primer_suyo.append(f"{_eq_m} {_cond_m} {_suyo_m}/{_n_m}")
                         for _corte in (45, 60, 75):
