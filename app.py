@@ -5460,6 +5460,8 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 def _bloque_minutos():
                     _salida = ["<b>⏱ MINUTOS GOLES (solo condición del cruce)</b>"]
                     _resumen = []
+                    _marcadores = []
+                    _primer_suyo = []
                     for _eq_m, _cond_m in [(eqA_cruce, "Local"), (eqB_cruce, "Visitante")]:
                         _up_m = _eq_m.upper().strip()
                         _d_m = df_lc[df_lc['HomeNorm'] == _up_m] if _cond_m == "Local" else df_lc[df_lc['AwayNorm'] == _up_m]
@@ -5510,7 +5512,35 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                 _sin_ht_m += 1
                         _primeros_m = [f"{_min}'{'F' if _f else 'C'}" for _min, _f in sorted(_primeros_m)]
                         _resumen.append(f"1er gol {_eq_m} {_cond_m}: {' '.join(_primeros_m) if _primeros_m else '-'} (sin gol 1ª parte {_sin_ht_m}/{_n_m})")
+                        _ht_dist, _ft_dist = {}, {}
+                        _marca2 = _encaja2 = _port0 = _sin_marcar = _g_m = _e_m = _p_m = 0
+                        for _, _r_s in _d_m.iterrows():
+                            _loc_s = _r_s['HomeNorm'] == _up_m
+                            _gf_s = int(_r_s['FTHG']) if _loc_s else int(_r_s['FTAG'])
+                            _gc_s = int(_r_s['FTAG']) if _loc_s else int(_r_s['FTHG'])
+                            _ht_s = f"{int(_r_s['HTHG'])}-{int(_r_s['HTAG'])}"
+                            _ft_s = f"{int(_r_s['FTHG'])}-{int(_r_s['FTAG'])}"
+                            _ht_dist[_ht_s] = _ht_dist.get(_ht_s, 0) + 1
+                            _ft_dist[_ft_s] = _ft_dist.get(_ft_s, 0) + 1
+                            _marca2 += 1 if _gf_s >= 2 else 0
+                            _encaja2 += 1 if _gc_s >= 2 else 0
+                            _port0 += 1 if _gc_s == 0 else 0
+                            _sin_marcar += 1 if _gf_s == 0 else 0
+                            if _gf_s > _gc_s: _g_m += 1
+                            elif _gf_s == _gc_s: _e_m += 1
+                            else: _p_m += 1
+                        def _dist_txt(_dist):
+                            return ", ".join([f"{_k} {_v}/{_n_m}" for _k, _v in sorted(_dist.items(), key=lambda _x: (-_x[1], _x[0]))])
+                        _marcadores.append(f"{_eq_m} {_cond_m}: HT {_dist_txt(_ht_dist)}")
+                        _marcadores.append(f"{_eq_m} {_cond_m}: FT {_dist_txt(_ft_dist)}")
+                        _marcadores.append(f"{_eq_m} {_cond_m}: marca 2+ {_marca2}/{_n_m} | encaja 2+ {_encaja2}/{_n_m} | portería 0 {_port0}/{_n_m} | sin marcar {_sin_marcar}/{_n_m} | G{_g_m} E{_e_m} P{_p_m} /{_n_m}")
+                        _suyo_m = sum(1 for _g in _partidos_m if [(_min, _f) for _min, _f in _g if _min <= 45] and [(_min, _f) for _min, _f in _g if _min <= 45][0][1])
+                        _primer_suyo.append(f"{_eq_m} {_cond_m} {_suyo_m}/{_n_m}")
                         _salida.append("")
+                    _salida.append("<b>MARCADORES (Local-Visitante)</b>")
+                    _salida += _marcadores
+                    _salida.append("1er gol suyo en 1ª parte: " + " | ".join(_primer_suyo))
+                    _salida.append("")
                     _salida.append("<b>SIN GOL -> GOL DESPUÉS</b>")
                     _salida += _resumen
                     return "<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:1px solid #333;border-radius:8px;padding:8px;margin:10px 0;line-height:1.7'>" + "<br>".join(_salida) + "</div>"
