@@ -5889,15 +5889,6 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                 _base_v.append(f"{_lab_v} {sum(_vals_v) / len(_vals_v):.1f}%")
                             _vh += f"<br><b>Liga {_liga_v} gol en franja:</b> " + " | ".join(_base_v)
                         _coins.append(_vh)
-                for _fr in ["01-15", "16-30", "31-45+", "46-60", "61-75", "76-90+"]:
-                    _pa = _pct_mural(_mA, f"{_fr}_Favor_Local_%")
-                    _pb = _pct_mural(_mB, f"{_fr}_Contra_Visitante_%")
-                    if _pa >= 25 and _pb >= 25:
-                        _coins.append(f"🔥 <b>FRANJA {_fr}:</b><br>&nbsp;&nbsp;{eqA_cruce} marca Local {_pa:.1f}%<br>&nbsp;&nbsp;{eqB_cruce} encaja Visitante {_pb:.1f}%")
-                    _pa = _pct_mural(_mA, f"{_fr}_Contra_Local_%")
-                    _pb = _pct_mural(_mB, f"{_fr}_Favor_Visitante_%")
-                    if _pa >= 25 and _pb >= 25:
-                        _coins.append(f"🔥 <b>FRANJA {_fr}:</b><br>&nbsp;&nbsp;{eqB_cruce} marca Visitante {_pb:.1f}%<br>&nbsp;&nbsp;{eqA_cruce} encaja Local {_pa:.1f}%")
                 if _coins:
                     _hueco_coins.markdown("<div style='font-family:monospace;font-size:11px;background:#e3efe0;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.7'><b>COINCIDENCIAS CRUCE - A Local + B Visitante (los 2 > 50%)</b><br>" + "<br>".join(_coins) + "</div>", unsafe_allow_html=True)
                 else:
