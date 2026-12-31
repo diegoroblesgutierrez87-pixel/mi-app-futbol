@@ -5900,7 +5900,10 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 txt_todo_cruce = "\n\n".join([_p for _p in _p_coins_t + _p_liga_t + _p_resto_t if _p.strip()])
                 txt_todo_cruce = _re_cruce.sub(r"(?<!\n)\n(?=(🏷 ETIQUETA|etiqueta |MURAL |mural |⏱ VENTANAS|🕐 ÚLTIMOS))", "\n\n", txt_todo_cruce)
                 txt_todo_cruce = _re_cruce.sub(r"([^\n])((🏷 ETIQUETA|⏱ VENTANAS|🕐 ÚLTIMOS))", r"\1\n\n\2", txt_todo_cruce)
-                txt_todo_cruce = _re_cruce.sub(r"([^\n])(\S[^\n]* \d+/\d+ FIX2)", r"\1\n\n\2", txt_todo_cruce)
+                txt_todo_cruce = _re_cruce.sub(r"(?<!\n\n)\n(?=[^\n]+ \d+/\d+ FIX2)", "\n\n", txt_todo_cruce)
+                txt_todo_cruce = txt_todo_cruce.replace(f": {eqA_cruce} Local:", f":\n{eqA_cruce} Local:")
+                txt_todo_cruce = _re_cruce.sub(r"(?<!\n\n)\n(?=🔥 |⏱ VENTANAS 1ª)", "\n\n", txt_todo_cruce)
+                txt_todo_cruce = txt_todo_cruce.replace("\netiqueta ", "\n🏷 ETIQUETA ").replace("\nmural ", "\nMURAL ")
                 with _hueco_copiar_todo:
                     _comp_cruce.html(f"""
                     <textarea id="txt_todo_cruce_top" style="position:absolute;left:-9999px">{_html_cruce.escape(txt_todo_cruce)}</textarea>
