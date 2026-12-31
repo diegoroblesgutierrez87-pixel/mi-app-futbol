@@ -5590,6 +5590,12 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         _roja_f = _media_col(_buscar_col(["roja"], _lado_f) or _buscar_col(["hr"] if _lado_f == "Local" else ["ar"], _lado_f), _d_m)
                         _roja_c = _media_col(_buscar_col(["roja"], _lado_c) or _buscar_col(["hr"] if _lado_c == "Local" else ["ar"], _lado_c), _d_m)
                         _mural_ia.append(f"{_eq_m} {_cond_m}: rojas F {_fmt_media(_roja_f * _n_m) if _roja_f is not None else '-'} C {_fmt_media(_roja_c * _n_m) if _roja_c is not None else '-'} en {_n_m} pj")
+                        if not any(str(_x).startswith("COLUMNAS:") for _x in _mural_ia):
+                            _mural_ia.append("COLUMNAS: " + " | ".join([str(_c) for _c in _d_m.columns]))
+                            for _nom_var in ("ev", "dg", "goles", "df_goles", "base_goles", "eventos"):
+                                _obj = globals().get(_nom_var, None)
+                                if _obj is not None and hasattr(_obj, "columns"):
+                                    _mural_ia.append(f"COLUMNAS {_nom_var}: " + " | ".join([str(_c) for _c in _obj.columns]))
                         _suyo_m = sum(1 for _g in _partidos_m if [(_min, _f) for _min, _f in _g if _min <= 45] and [(_min, _f) for _min, _f in _g if _min <= 45][0][1])
                         _primer_suyo.append(f"{_eq_m} {_cond_m} {_suyo_m}/{_n_m}")
                         for _corte in (45, 60, 75):
