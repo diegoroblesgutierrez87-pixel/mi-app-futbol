@@ -6673,6 +6673,12 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     _lig_corn = sum(_v.get("L", {}).get("_corn_tot", 0) for _v in _vals_liga) / _lig_corn_n if _lig_corn_n else 0
                     _copia_fut.append(f"IA BASE LIGA {_liga}: {_lig_n} partidos | goles/partido {_lig_gf_l + _lig_gf_v:.2f} (Local {_lig_gf_l:.2f} - Visitante {_lig_gf_v:.2f}) | HT goles/partido {_lig_ht_l + _lig_ht_v:.2f} ({_lig_ht_l:.2f} - {_lig_ht_v:.2f}) | corners/partido {_lig_corn:.1f}")
                     _copia_fut.append(f"IA BASE LIGA mercados aprox: Over 1,5 {_p_over_fut(_lig_gf_l + _lig_gf_v, 1.5) * 100:.0f}% | Over 2,5 {_p_over_fut(_lig_gf_l + _lig_gf_v, 2.5) * 100:.0f}% | BTTS SI {(1 - _math_fut.exp(-_lig_gf_l)) * (1 - _math_fut.exp(-_lig_gf_v)) * 100:.0f}% | HT Over 0,5 {_p_over_fut(_lig_ht_l + _lig_ht_v, 0.5) * 100:.0f}% | Corners Over 9,5 {_p_over_fut(_lig_corn, 9.5) * 100:.0f}%")
+                    _eqs_liga_ia = [_n for _n, _v in _stats_fut.items() if isinstance(_v, dict) and _v.get("liga") == _liga and _vent_fut.get(_n)]
+                    if _eqs_liga_ia:
+                        def _vp_liga_ia(_d, _kk):
+                            try: return float(_d.get(_kk, 0) or 0)
+                            except: return 0.0
+                        _copia_fut.append(f"IA BASE LIGA ventanas gol en franja: " + " | ".join([f"{_lab} {sum(_vp_liga_ia(_vent_fut[_n], f'{_tag}_Totales_Total_%') for _n in _eqs_liga_ia) / len(_eqs_liga_ia):.1f}%" for _tag, _lab in [("V0115", "01-15"), ("V1630", "16-30"), ("V3145", "31-45+"), ("V4660", "46-60"), ("V6175", "61-75"), ("V7690", "76-90+")]]))
                 if "_gf" in _sa_ia and "_gf" in _sb_ia:
                     _exp_h_gol = (_sa_ia["_gf"] / _na_ia + _sb_ia["_gc"] / _nb_ia) / 2
                     _exp_a_gol = (_sb_ia["_gf"] / _nb_ia + _sa_ia["_gc"] / _na_ia) / 2
@@ -6800,7 +6806,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                         f"<td style='width:50%;vertical-align:top;padding:0 8px 0 0'>{'<br>'.join(_cols_m[0])}</td>"
                         f"<td style='width:50%;vertical-align:top;padding:0 0 0 8px;border-left:1px solid #9db89a'>{'<br>'.join(_cols_m[1])}</td>"
                         "</tr></table>")
-                    if _k == "HT 0,5":
+                    if False:
                         _va_m = _vent_fut.get(_alias.get(str(r['HomeTeam']).upper().strip(), str(r['HomeTeam']).upper().strip()), {})
                         _vb_m = _vent_fut.get(_alias.get(str(r['AwayTeam']).upper().strip(), str(r['AwayTeam']).upper().strip()), {})
                         if _va_m or _vb_m:
