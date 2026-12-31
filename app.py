@@ -5783,6 +5783,21 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _p_marcaB = 1 - _math_live.exp(-_expB)
                     _p_btts = _p_marcaA * _p_marcaB
                     _coins.append(f"📐 <b>PRONOSTICO GF/GC:</b><br>&nbsp;&nbsp;Esperados {_expA:.2f} - {_expB:.2f} (total {_lam:.2f})<br>&nbsp;&nbsp;Over 1,5 <b>{_p_o15*100:.0f}%</b> | Over 2,5 <b>{_p_o25*100:.0f}%</b><br>&nbsp;&nbsp;BTTS SI <b>{_p_btts*100:.0f}%</b><br>&nbsp;&nbsp;{eqA_cruce} marca {_p_marcaA*100:.0f}%<br>&nbsp;&nbsp;{eqB_cruce} encaja {_pct_mural(_mB, 'Encaja_%_Visitante'):.0f}%<br>&nbsp;&nbsp;{eqB_cruce} marca {_p_marcaB*100:.0f}%<br>&nbsp;&nbsp;{eqA_cruce} encaja {_pct_mural(_mA, 'Encaja_%_Local'):.0f}%<br>&nbsp;&nbsp;HT Over 0,5 <b>{_p_ht05*100:.0f}%</b> | HT Over 1,5 <b>{_p_ht15*100:.0f}%</b><br>&nbsp;&nbsp;Esperados HT {_lam_ht:.2f}")
+                _corn_coin = []
+                _corn_med = []
+                for _eq_corn, _cond_corn in [(eqA_cruce, "Local"), (eqB_cruce, "Visitante")]:
+                    _up_corn = _eq_corn.upper().strip()
+                    _df_corn = df_lc[df_lc['HomeNorm'] == _up_corn] if _cond_corn == "Local" else df_lc[df_lc['AwayNorm'] == _up_corn]
+                    _df_corn = _df_corn.sort_values('Date').iloc[::-1]
+                    _cf = pd.to_numeric(_df_corn["HC"] if _cond_corn == "Local" else _df_corn["AC"], errors="coerce").fillna(0)
+                    _cc = pd.to_numeric(_df_corn["AC"] if _cond_corn == "Local" else _df_corn["HC"], errors="coerce").fillna(0)
+                    _ct = _cf + _cc
+                    if len(_df_corn) and float(_ct.sum()) > 0:
+                        _corn_med.append((float(_cf.mean()), float(_cc.mean())))
+                        _corn_coin.append(f"&nbsp;&nbsp;{_eq_corn} {_cond_corn}: F {_cf.mean():.1f} C {_cc.mean():.1f} total {_ct.mean():.1f} | ult6 {_ct.head(6).mean():.1f} | Over 9,5 {(_ct > 9.5).mean() * 100:.0f}%")
+                if len(_corn_med) == 2:
+                    _corn_esp = ((_corn_med[0][0] + _corn_med[1][1]) + (_corn_med[1][0] + _corn_med[0][1])) / 2
+                    _coins.append("🚩 <b>CÓRNERES:</b><br>" + "<br>".join(_corn_coin) + f"<br>&nbsp;&nbsp;Esperados cruce <b>{_corn_esp:.1f}</b>")
                 _cache_ult6_coin = {}
                 def _ult6_coin(_eq, _cond, _et):
                     _clave = (_eq, _cond, _et)
