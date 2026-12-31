@@ -5986,7 +5986,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 _p_liga_t = [_p for _p in _partes_todo if _p.startswith("LIGA: ")]
                 _p_resto_t = [_p for _p in _partes_todo if not _p.startswith(("CRUCE ESTATS", "CRUCE REAL", "COINCIDENCIAS CRUCE", "LIGA: ", "TABLA COMPARATIVA", "2º GOL HT"))]
                 txt_todo_cruce = "\n\n".join([_p for _p in _p_coins_t + _p_liga_t + _p_resto_t if _p.strip()])
-                txt_todo_cruce = _re_cruce.sub(r"(?<!\n)\n(?=(🏷 ETIQUETA|etiqueta |MURAL |mural |⏱ VENTANAS|🕐 ÚLTIMOS))", "\n\n", txt_todo_cruce)
+                txt_todo_cruce = _re_cruce.sub(r"(?<!\n)\n(?=(🏷 ETIQUETA|etiqueta |MURAL |mural |⏱ VENTANAS|🕐 ÚLTIMOS|MARCADORES \(|SIN GOL ->))", "\n\n", txt_todo_cruce)
                 txt_todo_cruce = _re_cruce.sub(r"([^\n])((🏷 ETIQUETA|⏱ VENTANAS|🕐 ÚLTIMOS))", r"\1\n\n\2", txt_todo_cruce)
                 txt_todo_cruce = _re_cruce.sub(r"(?<!\n\n)\n(?=[^\n]+ \d+/\d+ FIX2)", "\n\n", txt_todo_cruce)
                 txt_todo_cruce = txt_todo_cruce.replace(f": {eqA_cruce} Local:", f":\n{eqA_cruce} Local:")
