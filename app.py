@@ -5359,6 +5359,15 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         for _tp in ["Favor", "Contra", "Totales"]:
                             _partes_fr.append(f"{_tp} T {_d.get(f'{_fr}_{_tp}_Total', '-')} ({_pct_mural(_d, f'{_fr}_{_tp}_Total_%'):.1f}%) L {_d.get(f'{_fr}_{_tp}_Local', '-')} ({_pct_mural(_d, f'{_fr}_{_tp}_Local_%'):.1f}%) V {_d.get(f'{_fr}_{_tp}_Visitante', '-')} ({_pct_mural(_d, f'{_fr}_{_tp}_Visitante_%'):.1f}%)")
                         _lineas.append(f"<b>{_fr}:</b> " + " | ".join(_partes_fr))
+                    _up_corn = _nombre.upper().strip()
+                    _cond_corn = "Local" if _nombre == eqA_cruce else "Visitante"
+                    _df_corn = df_lc[df_lc['HomeNorm'] == _up_corn] if _cond_corn == "Local" else df_lc[df_lc['AwayNorm'] == _up_corn]
+                    _df_corn = _df_corn.sort_values('Date').iloc[::-1]
+                    _corn_f = pd.to_numeric(_df_corn["HC"] if _cond_corn == "Local" else _df_corn["AC"], errors="coerce").fillna(0)
+                    _corn_c = pd.to_numeric(_df_corn["AC"] if _cond_corn == "Local" else _df_corn["HC"], errors="coerce").fillna(0)
+                    _corn_t = _corn_f + _corn_c
+                    if len(_df_corn) and float(_corn_t.sum()) > 0:
+                        _lineas.append(f"<b>CÓRNERES {_cond_corn}:</b> F {_corn_f.mean():.1f} C {_corn_c.mean():.1f} total {_corn_t.mean():.1f} | ult6 total {_corn_t.head(6).mean():.1f} | Over 8,5 {(_corn_t > 8.5).mean() * 100:.0f}% Over 9,5 {(_corn_t > 9.5).mean() * 100:.0f}% Over 10,5 {(_corn_t > 10.5).mean() * 100:.0f}%")
                     _lineas = [_l for _l in _lineas if _l]
                     @st.cache_data(show_spinner=False)
                     def _cargar_etiquetas():
