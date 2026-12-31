@@ -5456,6 +5456,20 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     return _h + "</div>"
                 st.markdown("<div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;min-width:0'>" + _bloque_ult6(eqA_cruce) + "</div><div style='flex:1;min-width:0'>" + _bloque_ult6(eqB_cruce) + "</div></div>", unsafe_allow_html=True)
                 _coins = []
+                def _liga_de_cab(_eq):
+                    if liga_cruce_sel != "TODAS":
+                        return str(liga_cruce_sel)
+                    _d_cab = df_cruce[(df_cruce['HomeNorm'] == _eq.upper().strip()) | (df_cruce['AwayNorm'] == _eq.upper().strip())]
+                    return str(_d_cab['League'].astype(str).mode().iloc[0]) if not _d_cab.empty else "-"
+                def _n_eq_liga_cab(_lg):
+                    _dl_cab = df_cruce[df_cruce['League'].astype(str) == _lg]
+                    return len(pd.concat([_dl_cab['HomeTeam'], _dl_cab['AwayTeam']]).dropna().astype(str).unique())
+                _lgA_cab, _lgB_cab = _liga_de_cab(eqA_cruce), _liga_de_cab(eqB_cruce)
+                if _lgA_cab == _lgB_cab:
+                    _cab_liga = f"LIGA: {_lgA_cab} {_n_eq_liga_cab(_lgA_cab)} equipos<br>"
+                else:
+                    _cab_liga = f"LIGA LOCAL: {_lgA_cab} {_n_eq_liga_cab(_lgA_cab)} equipos<br>LIGA VISITANTE: {_lgB_cab} {_n_eq_liga_cab(_lgB_cab)} equipos<br>"
+                _coins.append(f"<b>{_cab_liga}{_clas_equipo(eqA_cruce)} {eqA_cruce} (Local)<br>{_clas_equipo(eqB_cruce)} {eqB_cruce} (Visitante)</b>")
                 _expA = (_pct_mural(_mA, "GF_aj_Local") + _pct_mural(_mB, "GC_aj_Visitante")) / 2
                 _expB = (_pct_mural(_mB, "GF_aj_Visitante") + _pct_mural(_mA, "GC_aj_Local")) / 2
                 _expA_ht = (_pct_mural(_mA, "GF_HT_aj_Local") + _pct_mural(_mB, "GC_HT_aj_Visitante")) / 2
