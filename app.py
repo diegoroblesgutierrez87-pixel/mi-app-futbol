@@ -5545,6 +5545,13 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             _encaja_2a += 1 if _c2 else 0
                             _ambas += 1 if _f2 and any(_min <= 45 and _f for _min, _f in _g) else 0
                         _marcadores.append(f"{_eq_m} {_cond_m}: 2ª parte goles 0:{_tot2[0]} 1:{_tot2[1]} 2:{_tot2[2]} 3+:{_tot2[3]} /{_n_m} | marca 2ª {_marca_2a}/{_n_m} | encaja 2ª {_encaja_2a}/{_n_m} | marca en ambas {_ambas}/{_n_m}")
+                        _seg_vent = []
+                        for _nom_vent, _desde, _hasta in (("46-60", 46, 60), ("61-75", 61, 75), ("76-90+", 76, 999)):
+                            _gol_v = sum(1 for _g in _partidos_m if any(_desde <= _min <= _hasta for _min, _f in _g))
+                            _f_v = sum(1 for _g in _partidos_m if any(_desde <= _min <= _hasta and _f for _min, _f in _g))
+                            _c_v = sum(1 for _g in _partidos_m if any(_desde <= _min <= _hasta and not _f for _min, _f in _g))
+                            _seg_vent.append(f"{_nom_vent} gol {_gol_v}/{_n_m} F{_f_v} C{_c_v}")
+                        _marcadores.append(f"{_eq_m} {_cond_m}: ventanas 2ª " + " | ".join(_seg_vent))
                         _suyo_m = sum(1 for _g in _partidos_m if [(_min, _f) for _min, _f in _g if _min <= 45] and [(_min, _f) for _min, _f in _g if _min <= 45][0][1])
                         _primer_suyo.append(f"{_eq_m} {_cond_m} {_suyo_m}/{_n_m}")
                         for _corte in (45, 60, 75):
