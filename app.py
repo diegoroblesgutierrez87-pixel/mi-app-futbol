@@ -6776,19 +6776,26 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     _base = {"BTTS SI": 55, "HT 0,5": 72, "Over 1,5": 78, "Over 2,5": 56, "Over 2,5 + BTTS SI": 38, "HT 0,5 + Over 2,5": 42, "Over 3,5": 35, "Goles 2ª parte 2+": 45, "BTTS NO": 45, "HT Under 0,5": 28, "Under 1,5": 22, "Under 2,5": 44, "Under 3,5": 65, "Under 1,5 2ª parte": 55}.get(_k, 50)
                     _g = round(((_pa + _base) / 2 + (_pb + _base) / 2) / 2, 1)
                     _mural.append(f"🔥 {_k}:")
+                    _cols_m = []
                     for _nom_m, _eq_m, _cond_m, _p_m, _u_m, _es_b in [(r['HomeTeam'], _eq_a, "L", _pa, _ua, False), (r['AwayTeam'], _eq_b, "V", _pb, _ub, True)]:
                         _lab_m = "Local" if _cond_m == "L" else "Visitante"
-                        _mural.append(f"&nbsp;&nbsp;{_nom_m} {_lab_m}:")
-                        _mural.append(f"&nbsp;&nbsp;{_sub_fut(_p_m, _u_m)}" + (f" => <span style='color:#9c27b0;font-weight:900'>{_g:.1f}%</span>" if _es_b else ""))
+                        _col_m = [f"{_nom_m} {_lab_m}:"]
+                        _col_m.append(f"{_sub_fut(_p_m, _u_m)}" + (f" => <span style='color:#9c27b0;font-weight:900'>{_g:.1f}%</span>" if _es_b else ""))
                         if _k == "HT 0,5":
                             _den = sum(_eq_m.get(_cond_m, {}).get("_u_" + _k, []))
                             _num = sum(_eq_m.get(_cond_m, {}).get("_u_ht15", []))
                             if _den:
-                                _mural.append(f"&nbsp;&nbsp;&nbsp;➜HT1,5 {_num}/{_den} ({_num / _den * 100:.1f}% de los 0,5)")
-                        _mural.append("&nbsp;&nbsp;Total:")
-                        _mural += _ult_mural(_eq_m.get("_ult_res_total", []), _k)
-                        _mural.append(f"&nbsp;&nbsp;{_lab_m}:")
-                        _mural += _ult_mural(_eq_m.get(_cond_m, {}).get("_ult_res", []), _k)
+                                _col_m.append(f"&nbsp;➜HT1,5 {_num}/{_den} ({_num / _den * 100:.1f}% de los 0,5)")
+                        _col_m.append("Total:")
+                        _col_m += _ult_mural(_eq_m.get("_ult_res_total", []), _k)
+                        _col_m.append(f"{_lab_m}:")
+                        _col_m += _ult_mural(_eq_m.get(_cond_m, {}).get("_ult_res", []), _k)
+                        _cols_m.append(_col_m)
+                    _mural.append(
+                        "<table style='width:100%;border-collapse:collapse'><tr>"
+                        f"<td style='width:50%;vertical-align:top;padding:0 8px 0 0'>{'<br>'.join(_cols_m[0])}</td>"
+                        f"<td style='width:50%;vertical-align:top;padding:0 0 0 8px;border-left:1px solid #9db89a'>{'<br>'.join(_cols_m[1])}</td>"
+                        "</tr></table>")
                     if _k == "HT 0,5":
                         _va_m = _vent_fut.get(_alias.get(str(r['HomeTeam']).upper().strip(), str(r['HomeTeam']).upper().strip()), {})
                         _vb_m = _vent_fut.get(_alias.get(str(r['AwayTeam']).upper().strip(), str(r['AwayTeam']).upper().strip()), {})
