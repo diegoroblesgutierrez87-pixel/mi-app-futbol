@@ -5878,6 +5878,14 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             for _tag_v, _lab_v in [("V0115", "01-15"), ("V1630", "16-30"), ("V3145", "31-45+")]:
                                 _vh += f"<br>&nbsp;&nbsp;{_lab_v}: gol {_pct_mural(_d_v, f'{_tag_v}_Totales_{_cond_v}_%'):.1f}% [ult4 {_d_v.get(f'{_tag_v}_Totales_{_cond_v}_Ult4', '-')}] | marca {_pct_mural(_d_v, f'{_tag_v}_Favor_{_cond_v}_%'):.1f}% | encaja {_pct_mural(_d_v, f'{_tag_v}_Contra_{_cond_v}_%'):.1f}%"
                         _vh += "<br><b>Cruce:</b> " + " | ".join([f"{_lab_v} <span style='color:#9c27b0;font-weight:900'>{(_pct_mural(_vA, f'{_tag_v}_Totales_Local_%') + _pct_mural(_vB, f'{_tag_v}_Totales_Visitante_%')) / 2:.1f}%</span>" for _tag_v, _lab_v in [("V0115", "01-15"), ("V1630", "16-30"), ("V3145", "31-45+")]])
+                        _liga_v = str(_vA.get("Liga", "") or _vB.get("Liga", ""))
+                        _equipos_liga_v = [_d_l for _d_l in _vent.values() if str(_d_l.get("Liga", "")) == _liga_v] if _liga_v else []
+                        if _equipos_liga_v:
+                            _base_v = []
+                            for _tag_v, _lab_v in [("V0115", "01-15"), ("V1630", "16-30"), ("V3145", "31-45+"), ("V4660", "46-60"), ("V6175", "61-75"), ("V7690", "76-90+")]:
+                                _vals_v = [_pct_mural(_d_l, f"{_tag_v}_Totales_Total_%") for _d_l in _equipos_liga_v]
+                                _base_v.append(f"{_lab_v} {sum(_vals_v) / len(_vals_v):.1f}%")
+                            _vh += f"<br><b>Liga {_liga_v} gol en franja:</b> " + " | ".join(_base_v)
                         _coins.append(_vh)
                 for _fr in ["01-15", "16-30", "31-45+", "46-60", "61-75", "76-90+"]:
                     _pa = _pct_mural(_mA, f"{_fr}_Favor_Local_%")
