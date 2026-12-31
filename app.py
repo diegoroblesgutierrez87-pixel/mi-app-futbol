@@ -5462,6 +5462,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _resumen = []
                     _marcadores = []
                     _primer_suyo = []
+                    _estado = []
                     for _eq_m, _cond_m in [(eqA_cruce, "Local"), (eqB_cruce, "Visitante")]:
                         _up_m = _eq_m.upper().strip()
                         _d_m = df_lc[df_lc['HomeNorm'] == _up_m] if _cond_m == "Local" else df_lc[df_lc['AwayNorm'] == _up_m]
@@ -5536,6 +5537,41 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         _marcadores.append(f"{_eq_m} {_cond_m}: marca 2+ {_marca2}/{_n_m} | encaja 2+ {_encaja2}/{_n_m} | portería 0 {_port0}/{_n_m} | sin marcar {_sin_marcar}/{_n_m} | G{_g_m} E{_e_m} P{_p_m} /{_n_m}")
                         _suyo_m = sum(1 for _g in _partidos_m if [(_min, _f) for _min, _f in _g if _min <= 45] and [(_min, _f) for _min, _f in _g if _min <= 45][0][1])
                         _primer_suyo.append(f"{_eq_m} {_cond_m} {_suyo_m}/{_n_m}")
+                        for _corte in (45, 60, 75):
+                            _seg = []
+                            for _nom_est, _cond_est in (("ganando", lambda _d: _d > 0), ("empatando", lambda _d: _d == 0), ("perdiendo", lambda _d: _d < 0)):
+                                _veces = _sig_f = _sig_c = _sig_sin = 0
+                                for _g in _partidos_m:
+                                    _dif = sum(1 if _f else -1 for _min, _f in _g if _min <= _corte)
+                                    if not _cond_est(_dif):
+                                        continue
+                                    _veces += 1
+                                    _despues = [(_min, _f) for _min, _f in _g if _min > _corte]
+                                    if not _despues:
+                                        _sig_sin += 1
+                                    elif _despues[0][1]:
+                                        _sig_f += 1
+                                    else:
+                                        _sig_c += 1
+                                _seg.append(f"{_nom_est} {_veces} -> sig F{_sig_f} C{_sig_c} sin{_sig_sin}")
+                            _estado.append(f"{_eq_m} {_cond_m} al{_corte}: " + " | ".join(_seg))
+                        _tras = []
+                        for _nom_tras, _es_favor in (("tras marcar", True), ("tras encajar", False)):
+                            _veces = _en10_f = _en10_c = _en10_sin = 0
+                            for _g in _partidos_m:
+                                for _i, (_min, _f) in enumerate(_g):
+                                    if _f != _es_favor:
+                                        continue
+                                    _veces += 1
+                                    _sig = _g[_i + 1] if _i + 1 < len(_g) else None
+                                    if _sig is None or _sig[0] > _min + 10:
+                                        _en10_sin += 1
+                                    elif _sig[1]:
+                                        _en10_f += 1
+                                    else:
+                                        _en10_c += 1
+                            _tras.append(f"{_nom_tras} {_veces} -> en 10' F{_en10_f} C{_en10_c} sin{_en10_sin}")
+                        _estado.append(f"{_eq_m} {_cond_m}: " + " | ".join(_tras))
                         _salida.append("")
                     _salida.append("<b>MARCADORES (Local-Visitante)</b>")
                     _salida += _marcadores
@@ -5543,6 +5579,9 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _salida.append("")
                     _salida.append("<b>SIN GOL -> GOL DESPUÉS</b>")
                     _salida += _resumen
+                    _salida.append("")
+                    _salida.append("<b>ESTADO -> SIGUIENTE GOL</b>")
+                    _salida += _estado
                     return "<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:1px solid #333;border-radius:8px;padding:8px;margin:10px 0;line-height:1.7'>" + "<br>".join(_salida) + "</div>"
                 st.markdown(_bloque_minutos(), unsafe_allow_html=True)
                 _coins = []
