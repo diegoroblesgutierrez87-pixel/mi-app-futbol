@@ -6425,14 +6425,20 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
         _acp = df["AwayClasPos"].tolist() if "AwayClasPos" in df.columns else [None] * len(df)
         _acpts = df["AwayClasPts"].tolist() if "AwayClasPts" in df.columns else [None] * len(df)
         _jor = df["jornada_num"].tolist() if "jornada_num" in df.columns else [0] * len(df)
+        _fthg = df["FTHG"].tolist(); _ftag = df["FTAG"].tolist()
+        _hthg = df["HTHG"].tolist(); _htag = df["HTAG"].tolist()
         for i in range(len(df)):
-            for equipo, cond, _pro, _pos, _pts, _rpos in [(home[i], "L", _hc[i], _hcp[i], _hcpts[i], _acp[i]), (away[i], "V", _ac[i], _acp[i], _acpts[i], _hcp[i])]:
+            for equipo, cond, _pro, _pos, _pts, _rpos, _gf, _gc, _gfht, _gcht in [(home[i], "L", _hc[i], _hcp[i], _hcpts[i], _acp[i], _fthg[i], _ftag[i], _hthg[i], _htag[i]), (away[i], "V", _ac[i], _acp[i], _acpts[i], _hcp[i], _ftag[i], _fthg[i], _htag[i], _hthg[i])]:
                 s = stats.setdefault(equipo, {"L": {}, "V": {}})[cond]
                 try:
                     stats[equipo]["clas"] = (int(float(_pos)), int(float(_pts)))
                 except:
                     pass
                 s["_n"] = s.get("_n", 0) + 1
+                s["_gf"] = s.get("_gf", 0) + _gf
+                s["_gc"] = s.get("_gc", 0) + _gc
+                s["_gfht"] = s.get("_gfht", 0) + _gfht
+                s["_gcht"] = s.get("_gcht", 0) + _gcht
                 s["_corn_pro"] = s.get("_corn_pro", 0) + _pro
                 s["_corn_tot"] = s.get("_corn_tot", 0) + _hc[i] + _ac[i]
                 _j_corn = int("".join(ch for ch in str(_jor[i]) if ch.isdigit()) or 0)
