@@ -6788,6 +6788,20 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     _copia_fut.append("IA CORNERS total: " + " | ".join([f"Over {_l} {_p_over_fut(_exp_t_corn, _l) * 100:.0f}%" for _l in (8.5, 9.5, 10.5, 11.5)]))
                     _copia_fut.append(f"IA CORNERS {r['HomeTeam']}: " + " | ".join([f"Over {_l} {_p_over_fut(_exp_h_corn, _l) * 100:.0f}%" for _l in (3.5, 4.5, 5.5, 6.5)]))
                     _copia_fut.append(f"IA CORNERS {r['AwayTeam']}: " + " | ".join([f"Over {_l} {_p_over_fut(_exp_a_corn, _l) * 100:.0f}%" for _l in (3.5, 4.5, 5.5, 6.5)]))
+                    def _riesgo_corn(_lista):
+                        if not _lista or sum(_x[1] + _x[2] for _x in _lista) == 0:
+                            return None
+                        _af = sorted(_x[1] for _x in _lista)
+                        _med = _af[len(_af) // 2] if len(_af) % 2 else (_af[len(_af) // 2 - 1] + _af[len(_af) // 2]) / 2
+                        _tot6 = sum(1 for _x in _lista if _x[1] + _x[2] <= 6)
+                        _eq3 = sum(1 for _x in _lista if _x[1] <= 3)
+                        return f"total<=6 {_tot6}/{len(_lista)} | equipo<=3 {_eq3}/{len(_lista)} | mediana {_med:.0f} | min {min(_af)} max {max(_af)}"
+                    _r_h = _riesgo_corn(_ch_corn.get("ult_l", []))
+                    _r_a = _riesgo_corn(_ca_corn.get("ult_v", []))
+                    if _r_h:
+                        _copia_fut.append(f"IA CORN RIESGO {r['HomeTeam']} Local: {_r_h}")
+                    if _r_a:
+                        _copia_fut.append(f"IA CORN RIESGO {r['AwayTeam']} Visitante: {_r_a}")
                 _copia_fut.append("")
                 _eq_a = _stats_fut.get(_alias.get(str(r['HomeTeam']).upper().strip(), str(r['HomeTeam']).upper().strip()), {})
                 _eq_b = _stats_fut.get(_alias.get(str(r['AwayTeam']).upper().strip(), str(r['AwayTeam']).upper().strip()), {})
