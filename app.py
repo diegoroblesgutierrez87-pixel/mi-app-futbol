@@ -2200,6 +2200,44 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
 
     STATS_EQUIPO_FIX2 = cargar_stats_equipo_fix2()
 
+    @st.cache_data(show_spinner=False)
+    def cargar_etiquetas_nivel_fix2():
+        _todo = {}
+        for _base in [pathlib.Path(__file__).parent.resolve() / "Estadisticas-Etiquetas-Nivel.parquet",
+                      pathlib.Path("Estadisticas-Etiquetas-Nivel.parquet"),
+                      pathlib.Path("/mnt/data") / "Estadisticas-Etiquetas-Nivel.parquet"]:
+            if _base.exists():
+                try:
+                    _d = pd.read_parquet(_base)
+                    for _, _r in _d.iterrows():
+                        _todo[(str(_r.get("Equipo_UP", "")).upper().strip(),
+                               str(_r.get("Lado", "")), str(_r.get("Vs", "")))] = (
+                            str(_r.get("Etiqueta", "") or ""), str(_r.get("Linea", "") or ""))
+                except:
+                    pass
+                break
+        return _todo
+
+    ETIQUETAS_NIVEL_FIX2 = cargar_etiquetas_nivel_fix2()
+
+    def _etiquetas_html_fix2(eq, lado):
+        import html as _h_et
+        _up = str(eq).upper().strip()
+        _lin = []
+        for _lado, _vs in [(lado, "MEDIA+ABAJO"), (lado, "ARRIBA"), ("Total", "ARRIBA")]:
+            _et, _linea = ETIQUETAS_NIVEL_FIX2.get((_up, _lado, _vs), ("", ""))
+            if not _linea or _linea == "nan":
+                continue
+            if _et and _et != "nan":
+                _lin.append(f"<div style='background:#3a2a00;border-left:4px solid #ffcc00;padding:2px 5px;margin:3px 0'><b>{_h_et.escape(_linea)}</b></div>")
+            else:
+                _lin.append(f"<div style='opacity:0.75;padding:1px 5px;margin:3px 0'>{_h_et.escape(_linea)}</div>")
+        if not _lin:
+            return ""
+        return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#111;"
+                "border:1px solid #ffcc00;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>"
+                "<b>🏷 ETIQUETAS NIVEL RIVAL</b>" + "".join(_lin) + "</div>")
+
     def _mural_fix2(eq):
         _st = STATS_EQUIPO_FIX2.get(str(eq).upper().strip(), {})
         if not _st:
@@ -2997,7 +3035,8 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 _st_fix2 = STATS_EQUIPO_FIX2.get(nombre_eq_fix2.upper().strip(), {})
                 _mural_html_fix2 = _mural_fix2(nombre_eq_fix2)
                 _cab_html_fix2 = f"<div style='font-family:monospace;font-weight:900;background:#FFFFFF;color:#000;padding:2px 6px;margin:6px 0 2px 0;font-size:10px;border:1px solid #000'>{cabecera_txt}</div>"
-                _murales_pares_fix2.append(_cab_html_fix2 + (_mural_html_fix2 or ""))
+                _lado_et_fix2 = "Local" if len(_murales_pares_fix2) % 2 == 0 else "Visitante"
+                _murales_pares_fix2.append(_cab_html_fix2 + (_mural_html_fix2 or "") + _etiquetas_html_fix2(nombre_eq_fix2, _lado_et_fix2))
                 if st.session_state.get("_mural_viejo_fix2", False):
                     _tg_fix2 = int(_st_fix2.get('Local_Gana', 0) or 0) + int(_st_fix2.get('Visitante_Gana', 0) or 0)
                     _te_fix2 = int(_st_fix2.get('Local_Empata', 0) or 0) + int(_st_fix2.get('Visitante_Empata', 0) or 0)
