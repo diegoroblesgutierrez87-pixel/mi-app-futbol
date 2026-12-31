@@ -6653,6 +6653,13 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     _lam_ht = _exp_h_ht + _exp_a_ht
                     _copia_fut.append(f"IA GF/GC {r['HomeTeam']} Local: GF {_sa_ia['_gf'] / _na_ia:.2f} GC {_sa_ia['_gc'] / _na_ia:.2f} | HT GF {_sa_ia['_gfht'] / _na_ia:.2f} GC {_sa_ia['_gcht'] / _na_ia:.2f}")
                     _copia_fut.append(f"IA GF/GC {r['AwayTeam']} Visitante: GF {_sb_ia['_gf'] / _nb_ia:.2f} GC {_sb_ia['_gc'] / _nb_ia:.2f} | HT GF {_sb_ia['_gfht'] / _nb_ia:.2f} GC {_sb_ia['_gcht'] / _nb_ia:.2f}")
+                    def _ult_res_txt(_s):
+                        _u = list(reversed(_s.get("_ult_res", [])[-6:]))
+                        return " ".join(f"J{_x[0]}:{_x[1]}-{_x[2]}(HT{_x[3]}-{_x[4]})vs{_x[5]}º" if _x[5] else f"J{_x[0]}:{_x[1]}-{_x[2]}(HT{_x[3]}-{_x[4]})" for _x in _u)
+                    if _sa_ia.get("_ult_res"):
+                        _copia_fut.append(f"IA ULT6 {r['HomeTeam']} Local (GF-GC): {_ult_res_txt(_sa_ia)}")
+                    if _sb_ia.get("_ult_res"):
+                        _copia_fut.append(f"IA ULT6 {r['AwayTeam']} Visitante (GF-GC): {_ult_res_txt(_sb_ia)}")
                     _copia_fut.append(f"IA PRONOSTICO: esperados {_exp_h_gol:.2f} - {_exp_a_gol:.2f} (total {_lam_gol:.2f}) | Over 1,5 {_p_over_fut(_lam_gol, 1.5) * 100:.0f}% | Over 2,5 {_p_over_fut(_lam_gol, 2.5) * 100:.0f}% | Over 3,5 {_p_over_fut(_lam_gol, 3.5) * 100:.0f}%")
                     _copia_fut.append(f"IA PRONOSTICO: BTTS SI {(1 - _math_fut.exp(-_exp_h_gol)) * (1 - _math_fut.exp(-_exp_a_gol)) * 100:.0f}% | {r['HomeTeam']} marca {(1 - _math_fut.exp(-_exp_h_gol)) * 100:.0f}% | {r['AwayTeam']} marca {(1 - _math_fut.exp(-_exp_a_gol)) * 100:.0f}%")
                     _copia_fut.append(f"IA PRONOSTICO HT: esperados {_lam_ht:.2f} ({_exp_h_ht:.2f} - {_exp_a_ht:.2f}) | HT Over 0,5 {_p_over_fut(_lam_ht, 0.5) * 100:.0f}% | HT Over 1,5 {_p_over_fut(_lam_ht, 1.5) * 100:.0f}%")
