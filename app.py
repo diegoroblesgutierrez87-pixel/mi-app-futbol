@@ -3465,7 +3465,9 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                     _pg_et = (_ge_t/_tt2*100 if _tt2 else 0); _pg_el = (_ge_l/_lt2*100 if _lt2 else 0); _pg_ev = (_ge_v/_vt2*100 if _vt2 else 0)
                     _pg_pt = (_gp_t/_tt2*100 if _tt2 else 0); _pg_pl = (_gp_l/_lt2*100 if _lt2 else 0); _pg_pv = (_gp_v/_vt2*100 if _vt2 else 0)
                     _gep_txt = f"Local: G {_gg_l}/{_lt2} - {_pg_gl:.1f}% | E {_ge_l}/{_lt2} - {_pg_el:.1f}% | P {_gp_l}/{_lt2} - {_pg_pl:.1f}%<br>Visitante: G {_gg_v}/{_vt2} - {_pg_gv:.1f}% | E {_ge_v}/{_vt2} - {_pg_ev:.1f}% | P {_gp_v}/{_vt2} - {_pg_pv:.1f}%"
-                    linea_res = f"<span style='color:#fff;font-weight:900;background:#808080;padding:0 4px;border-radius:2px'>{nombre_eq_fix2.upper()}</span>: {filt_fix2}/{total_fix2} <span style='color:#A020F0;font-weight:900'>_Jornada {last_j_fix2}</span>{_clas_txt}<br>0-0: {_00_txt}<br>{_gep_txt}<br><br>Local:{local_filt}/{local_total} ({(local_filt/local_total*100 if local_total else 0):.1f}%)<br>{j_loc_plain_txt}<br>Visitante:{visitante_filt}/{visitante_total} ({(visitante_filt/visitante_total*100 if visitante_total else 0):.1f}%)<br>{j_vis_plain_txt}"
+                    _par_es_local_fix2 = (len(lista_resumen_fix2) % 2 == 0)
+                    _seccion_cruce_fix2 = (f"🏠 Local:{local_filt}/{local_total} ({(local_filt/local_total*100 if local_total else 0):.1f}%)<br>{j_loc_plain_txt}" if _par_es_local_fix2 else f"✈ Visitante:{visitante_filt}/{visitante_total} ({(visitante_filt/visitante_total*100 if visitante_total else 0):.1f}%)<br>{j_vis_plain_txt}")
+                    linea_res = f"<span style='color:#fff;font-weight:900;background:#808080;padding:0 4px;border-radius:2px'>{nombre_eq_fix2.upper()}</span>: {filt_fix2}/{total_fix2} <span style='color:#A020F0;font-weight:900'>_Jornada {last_j_fix2}</span>{_clas_txt}<br>0-0: {_00_txt}<br>{_gep_txt}<br><br>{_seccion_cruce_fix2}"
                     linea_res = linea_res.replace(" vs ", " <span style='color:#888'>vs</span> ")
                     lista_resumen_fix2.append(linea_res)
                 except Exception as e:
@@ -3532,7 +3534,17 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
         # --- CABECERA FINAL VISUAL ORDENADA ---
         try:
             if lista_resumen_fix2:
-                resumen_html = "".join([f"<div style='border:none; border-radius:10px; padding:4px; margin:2px 0; background:#000; box-shadow:none;'>{r}</div>" for r in lista_resumen_fix2])
+                _filas_res_fix2 = []
+                for _i_res_fix2 in range(0, len(lista_resumen_fix2), 2):
+                    _izq_res_fix2 = lista_resumen_fix2[_i_res_fix2]
+                    _der_res_fix2 = lista_resumen_fix2[_i_res_fix2 + 1] if _i_res_fix2 + 1 < len(lista_resumen_fix2) else ""
+                    _filas_res_fix2.append(
+                        "<div style='display:flex;gap:6px;align-items:flex-start;width:100%'>"
+                        f"<div style='flex:1;min-width:0;border-radius:10px;padding:4px;margin:2px 0;background:#000'>{_izq_res_fix2}</div>"
+                        f"<div style='flex:1;min-width:0;border-radius:10px;padding:4px;margin:2px 0;background:#000'>{_der_res_fix2}</div>"
+                        "</div>"
+                    )
+                resumen_html = "".join(_filas_res_fix2)
                 st.markdown(f"<div style='font-family:monospace; font-size:10px; color:#e8e8e8; font-weight:900; background:#000; border:1px solid #333; border-radius:8px; padding:6px; margin:4px 0; line-height:1.15;'>🔎 RESUMEN FINAL FIX2<br>{resumen_html}</div>", unsafe_allow_html=True)
         except:
             pass
