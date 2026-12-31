@@ -6471,6 +6471,19 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
         return stats, fut.dropna(subset=["Date"]), _n_eq_liga
 
     _stats_fut, _fut, _equipos_liga_fut = cargar_futuros_cruce()
+    @st.cache_data(show_spinner=False)
+    def _cargar_ventanas_fut():
+        for _nom in ["Estadisticas-Ventanas-Goles.parquet", "Estadisticas-Ventanas-Goles.csv"]:
+            for _b in [pathlib.Path(_nom), pathlib.Path(__file__).parent.resolve() / _nom]:
+                if _b.exists():
+                    try:
+                        _d = pd.read_parquet(_b) if _nom.endswith(".parquet") else pd.read_csv(_b)
+                        _d["Equipo_UP"] = _d["Equipo"].astype(str).str.upper().str.strip()
+                        return _d.set_index("Equipo_UP").to_dict("index")
+                    except:
+                        pass
+        return {}
+    _vent_fut = _cargar_ventanas_fut()
     if _fut.empty or not _stats_fut:
         st.caption("Sin partidos_futuros.csv o sin base de partidos")
     else:
@@ -6660,6 +6673,17 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                         _copia_fut.append(f"IA ULT6 {r['HomeTeam']} Local (GF-GC): {_ult_res_txt(_sa_ia)}")
                     if _sb_ia.get("_ult_res"):
                         _copia_fut.append(f"IA ULT6 {r['AwayTeam']} Visitante (GF-GC): {_ult_res_txt(_sb_ia)}")
+                    _va_fut = _vent_fut.get(_alias.get(str(r['HomeTeam']).upper().strip(), str(r['HomeTeam']).upper().strip()), {})
+                    _vb_fut = _vent_fut.get(_alias.get(str(r['AwayTeam']).upper().strip(), str(r['AwayTeam']).upper().strip()), {})
+                    def _vp_fut(_d, _k):
+                        try: return float(_d.get(_k, 0) or 0)
+                        except: return 0.0
+                    if _va_fut or _vb_fut:
+                        for _nom_v, _d_v, _cond_v in [(r['HomeTeam'], _va_fut, "Local"), (r['AwayTeam'], _vb_fut, "Visitante")]:
+                            if _d_v:
+                                _copia_fut.append(f"IA VENTANAS HT {_nom_v} {_cond_v}: " + " | ".join([f"{_lab} gol {_vp_fut(_d_v, f'{_tag}_Totales_{_cond_v}_%'):.1f}% [ult4 {_d_v.get(f'{_tag}_Totales_{_cond_v}_Ult4', '-')}] marca {_vp_fut(_d_v, f'{_tag}_Favor_{_cond_v}_%'):.1f}% encaja {_vp_fut(_d_v, f'{_tag}_Contra_{_cond_v}_%'):.1f}%" for _tag, _lab in [("V0115", "01-15"), ("V1630", "16-30"), ("V3145", "31-45+")]]))
+                        if _va_fut and _vb_fut:
+                            _copia_fut.append("IA VENTANAS cruce: " + " | ".join([f"{_lab} {(_vp_fut(_va_fut, f'{_tag}_Totales_Local_%') + _vp_fut(_vb_fut, f'{_tag}_Totales_Visitante_%')) / 2:.1f}%" for _tag, _lab in [("V0115", "01-15"), ("V1630", "16-30"), ("V3145", "31-45+")]]))
                     _copia_fut.append(f"IA PRONOSTICO: esperados {_exp_h_gol:.2f} - {_exp_a_gol:.2f} (total {_lam_gol:.2f}) | Over 1,5 {_p_over_fut(_lam_gol, 1.5) * 100:.0f}% | Over 2,5 {_p_over_fut(_lam_gol, 2.5) * 100:.0f}% | Over 3,5 {_p_over_fut(_lam_gol, 3.5) * 100:.0f}%")
                     _copia_fut.append(f"IA PRONOSTICO: BTTS SI {(1 - _math_fut.exp(-_exp_h_gol)) * (1 - _math_fut.exp(-_exp_a_gol)) * 100:.0f}% | {r['HomeTeam']} marca {(1 - _math_fut.exp(-_exp_h_gol)) * 100:.0f}% | {r['AwayTeam']} marca {(1 - _math_fut.exp(-_exp_a_gol)) * 100:.0f}%")
                     _copia_fut.append(f"IA PRONOSTICO HT: esperados {_lam_ht:.2f} ({_exp_h_ht:.2f} - {_exp_a_ht:.2f}) | HT Over 0,5 {_p_over_fut(_lam_ht, 0.5) * 100:.0f}% | HT Over 1,5 {_p_over_fut(_lam_ht, 1.5) * 100:.0f}%")
