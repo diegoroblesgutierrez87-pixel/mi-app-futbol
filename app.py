@@ -4703,10 +4703,11 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
         dg = dg.copy()
         dg['fid_str'] = dg['fixture_id'].astype(str).str.split('.').str[0]
         dg['m'] = pd.to_numeric(dg['minuto'].astype(str).str.extract(r'(\d+)')[0], errors='coerce').fillna(0).astype(int)
-        for _fid, _mm, _tm, _tp in zip(dg['fid_str'].tolist(), dg['m'].tolist(), dg['equipo'].astype(str).tolist(), dg['tipo'].astype(str).tolist()):
+        _goleadores_c = dg['goleador'].astype(str).tolist() if 'goleador' in dg.columns else [''] * len(dg)
+        for _fid, _mm, _tm, _tp, _gl in zip(dg['fid_str'].tolist(), dg['m'].tolist(), dg['equipo'].astype(str).tolist(), dg['tipo'].astype(str).tolist(), _goleadores_c):
             if _fid not in ev_c:
                 ev_c[_fid] = []
-            ev_c[_fid].append({'m': int(_mm), 'team': _tm, 'tipo': _tp})
+            ev_c[_fid].append({'m': int(_mm), 'team': _tm, 'tipo': _tp, 'goleador': _gl})
         for _fid in ev_c:
             ev_c[_fid].sort(key=lambda x: x.get('m', 0))
         return ev_c
@@ -5599,31 +5600,34 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                 _mural_ia.append(f"{_eq_m} {_cond_m} {_zona}: {_nz} pj GF {_gf_col[_mask].mean():.2f} GC {_gc_col[_mask].mean():.2f}")
                             else:
                                 _mural_ia.append(f"{_eq_m} {_cond_m} {_zona}: 0 pj")
-                        _tabla_goles = None
-                        for _obj in list(globals().values()):
-                            if hasattr(_obj, "columns") and {"goleador", "equipo", "tipo"}.issubset(set(map(str, _obj.columns))):
-                                if _tabla_goles is None or len(_obj) > len(_tabla_goles):
-                                    _tabla_goles = _obj
-                        if _tabla_goles is not None and len(_tabla_goles):
-                            _tg = _tabla_goles[~_tabla_goles["tipo"].astype(str).str.contains("Missed", case=False, na=False)].copy()
-                            _eq_up = str(_eq_m).upper().strip()
-                            _mios = _tg[_tg["equipo"].astype(str).str.upper().str.strip() == _eq_up]
-                            _suyos = _mios[~_mios["tipo"].astype(str).str.contains("Own", case=False, na=False)]
-                            _top = _suyos["goleador"].dropna().astype(str).str.strip()
-                            _top = _top[_top != ""].value_counts()
-                            if len(_top) and len(_suyos):
-                                _nombres = ", ".join([f"{_nom} {_cnt} ({_cnt / len(_suyos) * 100:.0f}%)" for _nom, _cnt in _top.head(3).items()])
-                                _mural_ia.append(f"{_eq_m}: goleador {_nombres} de {len(_suyos)} goles")
-                            _pen_f = int(_mios["tipo"].astype(str).str.contains("Penalty", case=False, na=False).sum())
-                            _contra = _tg[_tg["equipo"].astype(str).str.upper().str.strip() != _eq_up]
-                            _ids_mios = set(_d_m["fixture_id"].astype(str)) if "fixture_id" in _d_m.columns else set()
-                            if _ids_mios and "fixture_id" in _contra.columns:
-                                _pen_c = int(_contra[_contra["fixture_id"].astype(str).isin(_ids_mios)]["tipo"].astype(str).str.contains("Penalty", case=False, na=False).sum())
-                            else:
-                                _pen_c = 0
-                            _mural_ia.append(f"{_eq_m} {_cond_m}: penaltis F {_pen_f} C {_pen_c}")
-                        else:
-                            _mural_ia.append(f"{_eq_m}: goleador sin tabla de goles")
+                        _cuenta_gol = {}
+                        _total_gol = 0
+                        _pen_f = 0
+                        for _evs_g in ev_cruce.values():
+                            for _e_g in _evs_g:
+                                if str(_e_g.get('team', '')).upper().strip() != _up_m:
+                                    continue
+                                _tipo_g = str(_e_g.get('tipo', '')).lower()
+                                if 'missed' in _tipo_g:
+                                    continue
+                                if 'penalty' in _tipo_g:
+                                    _pen_f += 1
+                                if 'own' in _tipo_g:
+                                    continue
+                                _nom_g = str(_e_g.get('goleador', '')).strip()
+                                if _nom_g and _nom_g.lower() != 'nan':
+                                    _cuenta_gol[_nom_g] = _cuenta_gol.get(_nom_g, 0) + 1
+                                    _total_gol += 1
+                        if _cuenta_gol:
+                            _top_g = sorted(_cuenta_gol.items(), key=lambda _x: -_x[1])[:3]
+                            _nombres_g = ", ".join([f"{_nom} {_cnt} ({_cnt / _total_gol * 100:.0f}%)" for _nom, _cnt in _top_g])
+                            _mural_ia.append(f"{_eq_m}: goleador {_nombres_g} de {_total_gol} goles")
+                        _pen_c = 0
+                        for _fid_p in _d_m['fixture_id'].astype(str).str.split('.').str[0].tolist() if 'fixture_id' in _d_m.columns else []:
+                            for _e_p in ev_cruce.get(_fid_p, []):
+                                if str(_e_p.get('team', '')).upper().strip() != _up_m and 'penalty' in str(_e_p.get('tipo', '')).lower() and 'missed' not in str(_e_p.get('tipo', '')).lower():
+                                    _pen_c += 1
+                        _mural_ia.append(f"{_eq_m} {_cond_m}: penaltis F {_pen_f} C {_pen_c}")
                         _suyo_m = sum(1 for _g in _partidos_m if [(_min, _f) for _min, _f in _g if _min <= 45] and [(_min, _f) for _min, _f in _g if _min <= 45][0][1])
                         _primer_suyo.append(f"{_eq_m} {_cond_m} {_suyo_m}/{_n_m}")
                         for _corte in (45, 60, 75):
