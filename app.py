@@ -6063,7 +6063,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 try: fut = pd.read_csv(p, on_bad_lines="skip")
                 except: fut = pd.DataFrame()
         if df.empty or fut.empty:
-            return {}, fut
+            return {}, fut, {}
         for c in ["FTHG", "FTAG", "HTHG", "HTAG", "HC", "AC"]:
             df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0)
         df["TOT"] = df["FTHG"] + df["FTAG"]
@@ -6131,9 +6131,12 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     _ult4 = s.get("_u_" + k, [])[-4:]
                     s["_ult_" + k] = f"{sum(_ult4)}/{len(_ult4)}"
         fut["Date"] = pd.to_datetime(fut["Date"], errors="coerce")
-        return stats, fut.dropna(subset=["Date"])
+        _n_eq_liga = {}
+        for _lg, _g in df.groupby("League"):
+            _n_eq_liga[str(_lg)] = len(set(_g["HomeTeam"].astype(str).str.upper().str.strip()) | set(_g["AwayTeam"].astype(str).str.upper().str.strip()))
+        return stats, fut.dropna(subset=["Date"]), _n_eq_liga
 
-    _stats_fut, _fut = cargar_futuros_cruce()
+    _stats_fut, _fut, _equipos_liga_fut = cargar_futuros_cruce()
     if _fut.empty or not _stats_fut:
         st.caption("Sin partidos_futuros.csv o sin base de partidos")
     else:
@@ -6195,11 +6198,12 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
         for _liga in sorted(_por_liga):
             _items = sorted(_por_liga[_liga],
                             key=lambda x: (-x[1], -x[0], str(x[2]["Date"])))
+            _n_eq_txt = f" {_equipos_liga_fut[_liga]} equipos" if _liga in _equipos_liga_fut else ""
             _copia_fut.append("")
-            _copia_fut.append(f"{_liga} ({len(_items)})")
+            _copia_fut.append(f"{_liga} ({len(_items)}){_n_eq_txt}")
             st.markdown(f"<div style='font-family:monospace;font-size:13px;font-weight:900;"
                         f"background:#0A2342;color:#fff;padding:6px 8px;border-radius:6px;"
-                        f"margin:14px 0 4px 0'>{_liga} ({len(_items)})</div>",
+                        f"margin:14px 0 4px 0'>{_liga} ({len(_items)}){_n_eq_txt}</div>",
                         unsafe_allow_html=True)
             for _n_coin, _fuerza, r, _coins in _items:
                 def _corn_vals(_nom):
@@ -6273,10 +6277,12 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     _lineas.append(f"{r['AwayTeam']} Visitante {_sub_fut(_pb, _ub)} => <span style='color:#9c27b0;font-weight:900'>{_g:.1f}%</span>")
                 _ch = _stats_fut.get(_alias.get(str(r['HomeTeam']).upper().strip(), str(r['HomeTeam']).upper().strip()), {}).get("clas")
                 _ca = _stats_fut.get(_alias.get(str(r['AwayTeam']).upper().strip(), str(r['AwayTeam']).upper().strip()), {}).get("clas")
-                _h_txt = f"{_ch[0]}º ({_ch[1]}pts) {r['HomeTeam']}" if _ch else str(r['HomeTeam'])
-                _a_txt = f"{r['AwayTeam']} {_ca[0]}º ({_ca[1]}pts)" if _ca else str(r['AwayTeam'])
+                _h_txt = f"{_ch[0]}º ({_ch[1]}pts) {r['HomeTeam']} (Local)" if _ch else f"{r['HomeTeam']} (Local)"
+                _a_txt = f"{_ca[0]}º ({_ca[1]}pts) {r['AwayTeam']} (Visitante)" if _ca else f"{r['AwayTeam']} (Visitante)"
                 _copia_fut.append(f"{str(r['Date'])[:10]} {r.get('Hora','')} | {r.get('jornada','')} | {_fuerza:.1f}%")
-                _copia_fut.append(f"{_h_txt} vs {_a_txt} - {_n_coin} coincidencias")
+                _copia_fut.append(f"- {_n_coin} coincidencias")
+                _copia_fut.append(_h_txt)
+                _copia_fut.append(_a_txt)
                 import re as _re_fut
                 _copia_fut.extend([_re_fut.sub(r"<[^>]+>", "", _l) for _l in _lineas])
                 _copia_fut.append("")
@@ -6284,7 +6290,9 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     "<div style='font-family:monospace;font-size:11px;background:#e3efe0;color:#1a2b1a;"
                     "border:1px solid #9db89a;border-radius:8px;padding:8px;margin:6px 0;line-height:1.7'>"
                     f"<b>{str(r['Date'])[:10]} {r.get('Hora','')} | {r.get('jornada','')} | {_fuerza:.1f}%</b><br>"
-                    f"<b>{_h_txt} vs {_a_txt}</b> - {_n_coin} coincidencias<br>"
+                    f"- {_n_coin} coincidencias<br>"
+                    f"<b>{_h_txt}</b><br>"
+                    f"<b>{_a_txt}</b><br>"
                     + "<br>".join(_lineas) + "</div>", unsafe_allow_html=True)
         import html as _html_fut
         import streamlit.components.v1 as _comp_fut
