@@ -6610,6 +6610,21 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 _copia_fut.append(_a_txt)
                 import re as _re_fut
                 _copia_fut.extend([_re_fut.sub(r"<[^>]+>", "", _l) for _l in _lineas])
+                import math as _math_fut
+                def _p_over_fut(_lam, _linea):
+                    if _lam <= 0:
+                        return 0.0
+                    _k = int(_linea)
+                    return max(0.0, min(1.0, 1 - sum(_math_fut.exp(-_lam) * _lam ** _i / _math_fut.factorial(_i) for _i in range(_k + 1))))
+                _exp_h_corn = (_ch_corn["lf"] + _ca_corn["vc"]) / 2
+                _exp_a_corn = (_ca_corn["vf"] + _ch_corn["lc"]) / 2
+                _exp_t_corn = _exp_h_corn + _exp_a_corn
+                _copia_fut.append(f"IA muestra: {r['HomeTeam']} Local {_a.get('_n', 0)} pj | {r['AwayTeam']} Visitante {_b.get('_n', 0)} pj | liga {_equipos_liga_fut.get(_liga, '-')} equipos")
+                if _exp_t_corn > 0:
+                    _copia_fut.append(f"IA CORNERS esperados: total {_exp_t_corn:.1f} ({r['HomeTeam']} {_exp_h_corn:.1f} - {r['AwayTeam']} {_exp_a_corn:.1f})")
+                    _copia_fut.append("IA CORNERS total: " + " | ".join([f"Over {_l} {_p_over_fut(_exp_t_corn, _l) * 100:.0f}%" for _l in (8.5, 9.5, 10.5, 11.5)]))
+                    _copia_fut.append(f"IA CORNERS {r['HomeTeam']}: " + " | ".join([f"Over {_l} {_p_over_fut(_exp_h_corn, _l) * 100:.0f}%" for _l in (3.5, 4.5, 5.5, 6.5)]))
+                    _copia_fut.append(f"IA CORNERS {r['AwayTeam']}: " + " | ".join([f"Over {_l} {_p_over_fut(_exp_a_corn, _l) * 100:.0f}%" for _l in (3.5, 4.5, 5.5, 6.5)]))
                 _copia_fut.append("")
                 st.markdown(
                     "<div style='font-family:monospace;font-size:11px;background:#e3efe0;color:#1a2b1a;"
