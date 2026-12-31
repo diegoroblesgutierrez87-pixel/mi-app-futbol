@@ -5463,6 +5463,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _marcadores = []
                     _primer_suyo = []
                     _estado = []
+                    _mural_ia = []
                     for _eq_m, _cond_m in [(eqA_cruce, "Local"), (eqB_cruce, "Visitante")]:
                         _up_m = _eq_m.upper().strip()
                         _d_m = df_lc[df_lc['HomeNorm'] == _up_m] if _cond_m == "Local" else df_lc[df_lc['AwayNorm'] == _up_m]
@@ -5552,6 +5553,43 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             _c_v = sum(1 for _g in _partidos_m if any(_desde <= _min <= _hasta and not _f for _min, _f in _g))
                             _seg_vent.append(f"{_nom_vent} gol {_gol_v}/{_n_m} F{_f_v} C{_c_v}")
                         _marcadores.append(f"{_eq_m} {_cond_m}: ventanas 2ª " + " | ".join(_seg_vent))
+                        def _buscar_col(_claves, _lado):
+                            for _c in _d_m.columns:
+                                _cn = str(_c).lower().replace(" ", "").replace("_", "")
+                                if not all(_k in _cn for _k in _claves):
+                                    continue
+                                _es_local = any(_x in _cn for _x in ("local", "home")) or _cn in ("hs", "hst", "hc", "hf", "hy", "hr")
+                                _es_visit = any(_x in _cn for _x in ("visit", "away")) or _cn in ("as", "ast", "ac", "af", "ay", "ar")
+                                if _lado == "Local" and _es_local:
+                                    return _c
+                                if _lado == "Visitante" and _es_visit:
+                                    return _c
+                            return None
+                        def _media_col(_col, _sub):
+                            if _col is None or not len(_sub):
+                                return None
+                            _s = pd.to_numeric(_sub[_col], errors="coerce").dropna()
+                            return float(_s.mean()) if len(_s) else None
+                        def _fmt_media(_v):
+                            return f"{_v:.1f}" if _v is not None else "-"
+                        _lado_f = "Local" if _cond_m == "Local" else "Visitante"
+                        _lado_c = "Visitante" if _cond_m == "Local" else "Local"
+                        _gf_med = sum(1 for _g in _partidos_m for _min, _f in _g if _f) / _n_m if _n_m else 0
+                        _gc_med = sum(1 for _g in _partidos_m for _min, _f in _g if not _f) / _n_m if _n_m else 0
+                        _gf_ht = sum(1 for _g in _partidos_m for _min, _f in _g if _f and _min <= 45) / _n_m if _n_m else 0
+                        _gc_ht = sum(1 for _g in _partidos_m for _min, _f in _g if not _f and _min <= 45) / _n_m if _n_m else 0
+                        _mural_ia.append(f"{_eq_m} {_cond_m}: GF {_gf_med:.2f} GC {_gc_med:.2f} | HT GF {_gf_ht:.2f} GC {_gc_ht:.2f}")
+                        for _nom_sub, _sub in ((_cond_m, _d_m), ("ult6 " + _cond_m, _d_m.head(6))):
+                            _tp_f = _media_col(_buscar_col(["tiro", "puerta"], _lado_f) or _buscar_col(["hst"] if _lado_f == "Local" else ["ast"], _lado_f), _sub)
+                            _tp_c = _media_col(_buscar_col(["tiro", "puerta"], _lado_c) or _buscar_col(["hst"] if _lado_c == "Local" else ["ast"], _lado_c), _sub)
+                            _tt_f = _media_col(_buscar_col(["tiro", "total"], _lado_f) or _buscar_col(["hs"] if _lado_f == "Local" else ["as"], _lado_f), _sub)
+                            _tt_c = _media_col(_buscar_col(["tiro", "total"], _lado_c) or _buscar_col(["hs"] if _lado_c == "Local" else ["as"], _lado_c), _sub)
+                            _conv = f"{_gf_med / _tp_f * 100:.0f}%" if _tp_f else "-"
+                            _leconv = f"{_gc_med / _tp_c * 100:.0f}%" if _tp_c else "-"
+                            _mural_ia.append(f"{_eq_m} {_nom_sub}: tiros puerta F {_fmt_media(_tp_f)} C {_fmt_media(_tp_c)} | totales F {_fmt_media(_tt_f)} C {_fmt_media(_tt_c)} | convierte {_conv} | le convierten {_leconv}")
+                        _roja_f = _media_col(_buscar_col(["roja"], _lado_f) or _buscar_col(["hr"] if _lado_f == "Local" else ["ar"], _lado_f), _d_m)
+                        _roja_c = _media_col(_buscar_col(["roja"], _lado_c) or _buscar_col(["hr"] if _lado_c == "Local" else ["ar"], _lado_c), _d_m)
+                        _mural_ia.append(f"{_eq_m} {_cond_m}: rojas F {_fmt_media(_roja_f * _n_m) if _roja_f is not None else '-'} C {_fmt_media(_roja_c * _n_m) if _roja_c is not None else '-'} en {_n_m} pj")
                         _suyo_m = sum(1 for _g in _partidos_m if [(_min, _f) for _min, _f in _g if _min <= 45] and [(_min, _f) for _min, _f in _g if _min <= 45][0][1])
                         _primer_suyo.append(f"{_eq_m} {_cond_m} {_suyo_m}/{_n_m}")
                         for _corte in (45, 60, 75):
@@ -5648,6 +5686,9 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _salida.append("")
                     _salida.append("<b>ESTADO -> SIGUIENTE GOL</b>")
                     _salida += _estado
+                    _salida.append("")
+                    _salida.append("<b>MURAL IA</b>")
+                    _salida += _mural_ia
                     return "<div style='font-family:monospace;font-size:11px;background:#000;color:#e8e8e8;border:1px solid #333;border-radius:8px;padding:8px;margin:10px 0;line-height:1.7'>" + "<br>".join(_salida) + "</div>"
                 st.markdown(_bloque_minutos(), unsafe_allow_html=True)
                 _coins = []
