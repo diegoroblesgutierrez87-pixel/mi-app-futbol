@@ -6414,7 +6414,9 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 except: fut = pd.DataFrame()
         if df.empty or fut.empty:
             return {}, fut, {}
-        for c in ["FTHG", "FTAG", "HTHG", "HTAG", "HC", "AC"]:
+        for c in ["FTHG", "FTAG", "HTHG", "HTAG", "HC", "AC", "HST", "AST"]:
+            if c not in df.columns:
+                df[c] = 0
             df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0)
         df["TOT"] = df["FTHG"] + df["FTAG"]
         df["TOT_HT"] = df["HTHG"] + df["HTAG"]
@@ -6476,8 +6478,11 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     _rival_corn = 0
                 s.setdefault("_corn_ult", []).append((_j_corn, int(_pro), int(_contra_corn), _rival_corn))
                 stats[equipo].setdefault("_corn_ult_total", []).append((_j_corn, int(_pro), int(_contra_corn), _rival_corn))
-                s.setdefault("_ult_res", []).append((_j_corn, int(_gf), int(_gc), int(_gfht), int(_gcht), _rival_corn))
-                stats[equipo].setdefault("_ult_res_total", []).append((_j_corn, int(_gf), int(_gc), int(_gfht), int(_gcht), _rival_corn))
+                _tpf = int(df["HST"].iloc[i]) if cond == "L" else int(df["AST"].iloc[i])
+                _tpc = int(df["AST"].iloc[i]) if cond == "L" else int(df["HST"].iloc[i])
+                _fecha_ult = str(df["Date"].iloc[i])[:10]
+                s.setdefault("_ult_res", []).append((_j_corn, int(_gf), int(_gc), int(_gfht), int(_gcht), _rival_corn, _tpf, _tpc, int(_pro), int(_contra_corn), _fecha_ult))
+                stats[equipo].setdefault("_ult_res_total", []).append((_j_corn, int(_gf), int(_gc), int(_gfht), int(_gcht), _rival_corn, _tpf, _tpc, int(_pro), int(_contra_corn), _fecha_ult))
                 s.setdefault("_u_ht15", []).append(1 if _gfht + _gcht >= 2 else 0)
                 stats[equipo].setdefault("_u_ht15_total", []).append(1 if _gfht + _gcht >= 2 else 0)
                 for k in cols:
@@ -6715,11 +6720,27 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     _copia_fut.append(f"IA GF/GC {r['AwayTeam']} Visitante: GF {_sb_ia['_gf'] / _nb_ia:.2f} GC {_sb_ia['_gc'] / _nb_ia:.2f} | HT GF {_sb_ia['_gfht'] / _nb_ia:.2f} GC {_sb_ia['_gcht'] / _nb_ia:.2f}")
                     def _ult_res_txt(_s):
                         _u = list(reversed(_s.get("_ult_res", [])[-6:]))
-                        return " ".join(f"J{_x[0]}:{_x[1]}-{_x[2]}(HT{_x[3]}-{_x[4]})vs{_x[5]}º" if _x[5] else f"J{_x[0]}:{_x[1]}-{_x[2]}(HT{_x[3]}-{_x[4]})" for _x in _u)
+                        def _uno(_x):
+                            _base = f"J{_x[0]}:{_x[1]}-{_x[2]}(HT{_x[3]}-{_x[4]})" + (f"vs{_x[5]}º" if _x[5] else "")
+                            if len(_x) > 9 and (_x[6] + _x[7] > 0 or _x[8] + _x[9] > 0):
+                                _base += f" TP{_x[6]}-{_x[7]} Córn{_x[8]}-{_x[9]}"
+                            return _base
+                        return " ".join(_uno(_x) for _x in _u)
                     if _sa_ia.get("_ult_res"):
                         _copia_fut.append(f"IA ULT6 {r['HomeTeam']} Local (GF-GC): {_ult_res_txt(_sa_ia)}")
                     if _sb_ia.get("_ult_res"):
                         _copia_fut.append(f"IA ULT6 {r['AwayTeam']} Visitante (GF-GC): {_ult_res_txt(_sb_ia)}")
+                    for _nom_x, _s_x, _cond_x in [(r['HomeTeam'], _sa_ia, "Local"), (r['AwayTeam'], _sb_ia, "Visitante")]:
+                        _u_x = _s_x.get("_ult_res", [])[-6:]
+                        if _u_x and len(_u_x[-1]) > 9 and sum(_x[6] + _x[7] for _x in _u_x) > 0:
+                            _copia_fut.append(f"IA TP/CORN ult6 {_nom_x} {_cond_x}: TP F {sum(_x[6] for _x in _u_x) / len(_u_x):.1f} C {sum(_x[7] for _x in _u_x) / len(_u_x):.1f} | Córn F {sum(_x[8] for _x in _u_x) / len(_u_x):.1f} C {sum(_x[9] for _x in _u_x) / len(_u_x):.1f}")
+                        _tot_x = _stats_fut.get(_alias.get(str(_nom_x).upper().strip(), str(_nom_x).upper().strip()), {}).get("_ult_res_total", [])
+                        if _tot_x and len(_tot_x[-1]) > 10:
+                            try:
+                                _dias_x = (pd.to_datetime(r['Date']) - pd.to_datetime(_tot_x[-1][10])).days
+                                _copia_fut.append(f"IA DESCANSO {_nom_x}: {_dias_x} días (último {_tot_x[-1][10]})")
+                            except:
+                                pass
                     _va_fut = _vent_fut.get(_alias.get(str(r['HomeTeam']).upper().strip(), str(r['HomeTeam']).upper().strip()), {})
                     _vb_fut = _vent_fut.get(_alias.get(str(r['AwayTeam']).upper().strip(), str(r['AwayTeam']).upper().strip()), {})
                     def _vp_fut(_d, _k):
