@@ -5572,6 +5572,26 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                         _en10_c += 1
                             _tras.append(f"{_nom_tras} {_veces} -> en 10' F{_en10_f} C{_en10_c} sin{_en10_sin}")
                         _estado.append(f"{_eq_m} {_cond_m}: " + " | ".join(_tras))
+                        for _nom_emp, _es_cero in (("0-0", True), ("empate", False)):
+                            _seg_emp = []
+                            for _corte in (10, 20, 30, 45, 60, 75):
+                                _veces = _gol10 = _gol10_f = _gol10_c = 0
+                                for _g in _partidos_m:
+                                    _antes = [(_min, _f) for _min, _f in _g if _min <= _corte]
+                                    if _es_cero and _antes:
+                                        continue
+                                    if not _es_cero and sum(1 if _f else -1 for _min, _f in _antes) != 0:
+                                        continue
+                                    _veces += 1
+                                    _sig = [(_min, _f) for _min, _f in _g if _corte < _min <= _corte + 10]
+                                    if _sig:
+                                        _gol10 += 1
+                                        if _sig[0][1]:
+                                            _gol10_f += 1
+                                        else:
+                                            _gol10_c += 1
+                                _seg_emp.append(f"al{_corte} {_veces} -> gol10' {_gol10}/{_veces} F{_gol10_f} C{_gol10_c}" if _veces else f"al{_corte} 0")
+                            _estado.append(f"{_eq_m} {_cond_m} {_nom_emp}: " + " | ".join(_seg_emp))
                         _salida.append("")
                     _salida.append("<b>MARCADORES (Local-Visitante)</b>")
                     _salida += _marcadores
