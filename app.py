@@ -5493,19 +5493,22 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                 _txt_m = "sin datos minutos"
                             _salida.append(f"{_j_m} {_pos_m} {int(_r_m['FTHG'])}-{int(_r_m['FTAG'])}: {_txt_m}")
                         _n_m = len(_partidos_m)
-                        def _sin_gol_m(_desde, _hasta):
+                        def _sin_gol_m(_desde, _hasta, _lab):
                             _sin = [_g for _g in _partidos_m if not any(_min <= _desde for _min, _f in _g)]
+                            if not _sin:
+                                return f"al{_desde} nunca sin gol"
                             _con = sum(1 for _g in _sin if any(_desde < _min <= _hasta for _min, _f in _g))
-                            return f"al{_desde} {len(_sin)}/{_n_m} -> {_con}/{len(_sin)}" if _sin else f"al{_desde} 0/{_n_m}"
-                        _resumen.append(f"{_eq_m} {_cond_m}: {_sin_gol_m(15, 45)} gol antes HT | {_sin_gol_m(30, 45)} gol 31-45 | {_sin_gol_m(45, 60)} gol 46-60 | {_sin_gol_m(60, 75)} gol 61-75 | {_sin_gol_m(75, 200)} gol 76-90+")
+                            return f"al{_desde} {len(_sin)}/{_n_m} -> {_con}/{len(_sin)} {_lab}"
+                        _resumen.append(f"{_eq_m} {_cond_m}: {_sin_gol_m(15, 45, 'gol antes HT')} | {_sin_gol_m(30, 45, 'gol 31-45')} | {_sin_gol_m(45, 60, 'gol 46-60')} | {_sin_gol_m(60, 75, 'gol 61-75')} | {_sin_gol_m(75, 200, 'gol 76-90+')}")
                         _primeros_m = []
                         _sin_ht_m = 0
                         for _g in _partidos_m:
                             _g_ht = [(_min, _f) for _min, _f in _g if _min <= 45]
                             if _g_ht:
-                                _primeros_m.append(f"{_g_ht[0][0]}'" + ("" if _g_ht[0][1] else "C"))
+                                _primeros_m.append(_g_ht[0])
                             else:
                                 _sin_ht_m += 1
+                        _primeros_m = [f"{_min}'{'F' if _f else 'C'}" for _min, _f in sorted(_primeros_m)]
                         _resumen.append(f"1er gol {_eq_m} {_cond_m}: {' '.join(_primeros_m) if _primeros_m else '-'} (sin gol 1ª parte {_sin_ht_m}/{_n_m})")
                         _salida.append("")
                     _salida.append("<b>SIN GOL -> GOL DESPUÉS</b>")
