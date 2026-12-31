@@ -6452,9 +6452,13 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 s.setdefault("_corn_ult", []).append((_j_corn, int(_pro), int(_contra_corn), _rival_corn))
                 stats[equipo].setdefault("_corn_ult_total", []).append((_j_corn, int(_pro), int(_contra_corn), _rival_corn))
                 s.setdefault("_ult_res", []).append((_j_corn, int(_gf), int(_gc), int(_gfht), int(_gcht), _rival_corn))
+                stats[equipo].setdefault("_ult_res_total", []).append((_j_corn, int(_gf), int(_gc), int(_gfht), int(_gcht), _rival_corn))
+                s.setdefault("_u_ht15", []).append(1 if _gfht + _gcht >= 2 else 0)
+                stats[equipo].setdefault("_u_ht15_total", []).append(1 if _gfht + _gcht >= 2 else 0)
                 for k in cols:
                     s[k] = s.get(k, 0) + cols[k][i]
                     s.setdefault("_u_" + k, []).append(cols[k][i])
+                    stats[equipo].setdefault("_u_total_" + k, []).append(cols[k][i])
         for equipo in stats:
             for cond in ("L", "V"):
                 s = stats[equipo][cond]
@@ -6733,6 +6737,81 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     _copia_fut.append(f"IA CORNERS {r['HomeTeam']}: " + " | ".join([f"Over {_l} {_p_over_fut(_exp_h_corn, _l) * 100:.0f}%" for _l in (3.5, 4.5, 5.5, 6.5)]))
                     _copia_fut.append(f"IA CORNERS {r['AwayTeam']}: " + " | ".join([f"Over {_l} {_p_over_fut(_exp_a_corn, _l) * 100:.0f}%" for _l in (3.5, 4.5, 5.5, 6.5)]))
                 _copia_fut.append("")
+                _eq_a = _stats_fut.get(_alias.get(str(r['HomeTeam']).upper().strip(), str(r['HomeTeam']).upper().strip()), {})
+                _eq_b = _stats_fut.get(_alias.get(str(r['AwayTeam']).upper().strip(), str(r['AwayTeam']).upper().strip()), {})
+                _mural = []
+                if "_gf" in _sa_ia and "_gf" in _sb_ia:
+                    _mural += ["📐 PRONOSTICO GF/GC:",
+                        f"&nbsp;&nbsp;Esperados {_exp_h_gol:.2f} - {_exp_a_gol:.2f} (total {_lam_gol:.2f})",
+                        f"&nbsp;&nbsp;Over 1,5 {_p_over_fut(_lam_gol, 1.5) * 100:.0f}% | Over 2,5 {_p_over_fut(_lam_gol, 2.5) * 100:.0f}%",
+                        f"&nbsp;&nbsp;BTTS SI {(1 - _math_fut.exp(-_exp_h_gol)) * (1 - _math_fut.exp(-_exp_a_gol)) * 100:.0f}%",
+                        f"&nbsp;&nbsp;{r['HomeTeam']} marca {(1 - _math_fut.exp(-_exp_h_gol)) * 100:.0f}%",
+                        f"&nbsp;&nbsp;{r['AwayTeam']} encaja {(1 - _math_fut.exp(-_exp_h_gol)) * 100:.0f}%",
+                        f"&nbsp;&nbsp;{r['AwayTeam']} marca {(1 - _math_fut.exp(-_exp_a_gol)) * 100:.0f}%",
+                        f"&nbsp;&nbsp;{r['HomeTeam']} encaja {(1 - _math_fut.exp(-_exp_a_gol)) * 100:.0f}%",
+                        f"&nbsp;&nbsp;HT Over 0,5 {_p_over_fut(_lam_ht, 0.5) * 100:.0f}% | HT Over 1,5 {_p_over_fut(_lam_ht, 1.5) * 100:.0f}%",
+                        f"&nbsp;&nbsp;Esperados HT {_lam_ht:.2f}"]
+                if _ch_corn['tf'] + _ch_corn['tc'] > 0 and _ca_corn['tf'] + _ca_corn['tc'] > 0:
+                    _mural += _lineas[:12]
+                _chk_fut = {
+                    "BTTS SI": lambda x: x[1] > 0 and x[2] > 0, "HT 0,5": lambda x: x[3] + x[4] > 0,
+                    "Over 1,5": lambda x: x[1] + x[2] > 1, "Over 2,5": lambda x: x[1] + x[2] > 2,
+                    "Over 2,5 + BTTS SI": lambda x: x[1] + x[2] > 2 and x[1] > 0 and x[2] > 0,
+                    "HT 0,5 + Over 2,5": lambda x: x[3] + x[4] > 0 and x[1] + x[2] > 2,
+                    "Over 3,5": lambda x: x[1] + x[2] > 3,
+                    "Goles 2ª parte 2+": lambda x: (x[1] - x[3]) + (x[2] - x[4]) >= 2,
+                    "BTTS NO": lambda x: not (x[1] > 0 and x[2] > 0), "HT Under 0,5": lambda x: x[3] + x[4] == 0,
+                    "Under 1,5": lambda x: x[1] + x[2] < 2, "Under 2,5": lambda x: x[1] + x[2] < 3,
+                    "Under 3,5": lambda x: x[1] + x[2] < 4,
+                    "Under 1,5 2ª parte": lambda x: (x[1] - x[3]) + (x[2] - x[4]) < 2}
+                def _ult_mural(_lista, _k):
+                    _out = []
+                    for _x in reversed(_lista[-6:]):
+                        _ok = "✓" if _chk_fut[_k](_x) else "✗"
+                        _sc = f"{_x[3]}-{_x[4]}" if _k in ("HT 0,5", "HT Under 0,5") else f"{_x[1]}-{_x[2]}"
+                        _fl = "➜1,5" if _k == "HT 0,5" and _x[3] + _x[4] >= 2 else ""
+                        _out.append(f"&nbsp;&nbsp;&nbsp;&nbsp;J{_x[0]}:{_sc}vs{_x[5]}º{_ok}{_fl}" if _x[5] else f"&nbsp;&nbsp;&nbsp;&nbsp;J{_x[0]}:{_sc}{_ok}{_fl}")
+                    return _out
+                for _k, _pa, _pb, _ua, _ub in _coins:
+                    _base = {"BTTS SI": 55, "HT 0,5": 72, "Over 1,5": 78, "Over 2,5": 56, "Over 2,5 + BTTS SI": 38, "HT 0,5 + Over 2,5": 42, "Over 3,5": 35, "Goles 2ª parte 2+": 45, "BTTS NO": 45, "HT Under 0,5": 28, "Under 1,5": 22, "Under 2,5": 44, "Under 3,5": 65, "Under 1,5 2ª parte": 55}.get(_k, 50)
+                    _g = round(((_pa + _base) / 2 + (_pb + _base) / 2) / 2, 1)
+                    _mural.append(f"🔥 {_k}:")
+                    for _nom_m, _eq_m, _cond_m, _p_m, _u_m, _es_b in [(r['HomeTeam'], _eq_a, "L", _pa, _ua, False), (r['AwayTeam'], _eq_b, "V", _pb, _ub, True)]:
+                        _lab_m = "Local" if _cond_m == "L" else "Visitante"
+                        _mural.append(f"&nbsp;&nbsp;{_nom_m} {_lab_m}:")
+                        _mural.append(f"&nbsp;&nbsp;{_sub_fut(_p_m, _u_m)}" + (f" => <span style='color:#9c27b0;font-weight:900'>{_g:.1f}%</span>" if _es_b else ""))
+                        if _k == "HT 0,5":
+                            _den = sum(_eq_m.get(_cond_m, {}).get("_u_" + _k, []))
+                            _num = sum(_eq_m.get(_cond_m, {}).get("_u_ht15", []))
+                            if _den:
+                                _mural.append(f"&nbsp;&nbsp;&nbsp;➜HT1,5 {_num}/{_den} ({_num / _den * 100:.1f}% de los 0,5)")
+                        _mural.append("&nbsp;&nbsp;Total:")
+                        _mural += _ult_mural(_eq_m.get("_ult_res_total", []), _k)
+                        _mural.append(f"&nbsp;&nbsp;{_lab_m}:")
+                        _mural += _ult_mural(_eq_m.get(_cond_m, {}).get("_ult_res", []), _k)
+                    if _k == "HT 0,5":
+                        _va_m = _vent_fut.get(_alias.get(str(r['HomeTeam']).upper().strip(), str(r['HomeTeam']).upper().strip()), {})
+                        _vb_m = _vent_fut.get(_alias.get(str(r['AwayTeam']).upper().strip(), str(r['AwayTeam']).upper().strip()), {})
+                        if _va_m or _vb_m:
+                            def _vp_m(_d, _kk):
+                                try: return float(_d.get(_kk, 0) or 0)
+                                except: return 0.0
+                            _mural.append("⏱ VENTANAS 1ª PARTE:")
+                            for _nom_m, _d_m, _cond_m in [(r['HomeTeam'], _va_m, "Local"), (r['AwayTeam'], _vb_m, "Visitante")]:
+                                if _d_m:
+                                    _mural.append(f"{_nom_m} {_cond_m}")
+                                    for _tag, _lab in [("V0115", "01-15"), ("V1630", "16-30"), ("V3145", "31-45+")]:
+                                        _mural.append(f"&nbsp;&nbsp;{_lab}: gol {_vp_m(_d_m, f'{_tag}_Totales_{_cond_m}_%'):.1f}% [ult4 {_d_m.get(f'{_tag}_Totales_{_cond_m}_Ult4', '-')}] | marca {_vp_m(_d_m, f'{_tag}_Favor_{_cond_m}_%'):.1f}% | encaja {_vp_m(_d_m, f'{_tag}_Contra_{_cond_m}_%'):.1f}%")
+                            if _va_m and _vb_m:
+                                _mural.append("Cruce: " + " | ".join([f"{_lab} {(_vp_m(_va_m, f'{_tag}_Totales_Local_%') + _vp_m(_vb_m, f'{_tag}_Totales_Visitante_%')) / 2:.1f}%" for _tag, _lab in [("V0115", "01-15"), ("V1630", "16-30"), ("V3145", "31-45+")]]))
+                            _eqs_liga = [_n for _n, _v in _stats_fut.items() if isinstance(_v, dict) and _v.get("liga") == _liga and _vent_fut.get(_n)]
+                            if _eqs_liga:
+                                _fr = []
+                                for _tag, _lab in [("V0115", "01-15"), ("V1630", "16-30"), ("V3145", "31-45+"), ("V4660", "46-60"), ("V6175", "61-75"), ("V7690", "76-90+")]:
+                                    _vs = [_vp_m(_vent_fut[_n], f"{_tag}_Totales_Total_%") for _n in _eqs_liga]
+                                    _fr.append(f"{_lab} {sum(_vs) / len(_vs):.1f}%")
+                                _mural.append(f"Liga {_liga} gol en franja: " + " | ".join(_fr))
+                    _mural.append("")
                 st.markdown(
                     "<div style='font-family:monospace;font-size:11px;background:#e3efe0;color:#1a2b1a;"
                     "border:1px solid #9db89a;border-radius:8px;padding:8px;margin:6px 0;line-height:1.7'>"
@@ -6740,7 +6819,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     f"- {_n_coin} coincidencias<br>"
                     f"<b>{_h_txt}</b><br>"
                     f"<b>{_a_txt}</b><br>"
-                    + "<br>".join(_lineas) + "</div>", unsafe_allow_html=True)
+                    + "<br>".join(_mural) + "</div>", unsafe_allow_html=True)
         import html as _html_fut
         import streamlit.components.v1 as _comp_fut
         _txt_fut = _html_fut.escape("\n".join(_copia_fut))
