@@ -3133,6 +3133,8 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             hg = int(float(rr.get('FTHG',0) or 0))
                             ag = int(float(rr.get('FTAG',0) or 0))
                             es_loc = str(rr.get('HomeTeam','')).upper().strip() == eq_up_fix2
+                            if not st.session_state.get("ver_reves_fix2", False) and es_loc != (len(lista_resumen_fix2) % 2 == 0):
+                                continue
                             fid_r = str(rr.get('fixture_id','')).split('.')[0]
                             # --- rival + clasificacion FUZZY ---
                             opp_team = str(rr.get('AwayTeam','')).strip() if es_loc else str(rr.get('HomeTeam','')).strip()
@@ -3466,7 +3468,9 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                     _pg_pt = (_gp_t/_tt2*100 if _tt2 else 0); _pg_pl = (_gp_l/_lt2*100 if _lt2 else 0); _pg_pv = (_gp_v/_vt2*100 if _vt2 else 0)
                     _gep_txt = f"Local: G {_gg_l}/{_lt2} - {_pg_gl:.1f}% | E {_ge_l}/{_lt2} - {_pg_el:.1f}% | P {_gp_l}/{_lt2} - {_pg_pl:.1f}%<br>Visitante: G {_gg_v}/{_vt2} - {_pg_gv:.1f}% | E {_ge_v}/{_vt2} - {_pg_ev:.1f}% | P {_gp_v}/{_vt2} - {_pg_pv:.1f}%"
                     _par_es_local_fix2 = (len(lista_resumen_fix2) % 2 == 0)
-                    _seccion_cruce_fix2 = (f"🏠 Local:{local_filt}/{local_total} ({(local_filt/local_total*100 if local_total else 0):.1f}%)<br>{j_loc_plain_txt}" if _par_es_local_fix2 else f"✈ Visitante:{visitante_filt}/{visitante_total} ({(visitante_filt/visitante_total*100 if visitante_total else 0):.1f}%)<br>{j_vis_plain_txt}")
+                    _sec_loc_fix2 = f"🏠 Local:{local_filt}/{local_total} ({(local_filt/local_total*100 if local_total else 0):.1f}%)<br>{j_loc_plain_txt}"
+                    _sec_vis_fix2 = f"✈ Visitante:{visitante_filt}/{visitante_total} ({(visitante_filt/visitante_total*100 if visitante_total else 0):.1f}%)<br>{j_vis_plain_txt}"
+                    _seccion_cruce_fix2 = (_sec_loc_fix2 if _par_es_local_fix2 else _sec_vis_fix2) + (("<br>" + (_sec_vis_fix2 if _par_es_local_fix2 else _sec_loc_fix2)) if st.session_state.get("ver_reves_fix2", False) else "")
                     linea_res = f"<span style='color:#fff;font-weight:900;background:#808080;padding:0 4px;border-radius:2px'>{nombre_eq_fix2.upper()}</span>: {filt_fix2}/{total_fix2} <span style='color:#A020F0;font-weight:900'>_Jornada {last_j_fix2}</span>{_clas_txt}<br>0-0: {_00_txt}<br>{_gep_txt}<br><br>{_seccion_cruce_fix2}"
                     linea_res = linea_res.replace(" vs ", " <span style='color:#888'>vs</span> ")
                     lista_resumen_fix2.append(linea_res)
@@ -3532,6 +3536,9 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
         # TEXTO VISIBLE EN PANTALLA PARA VER FILTROS PUESTOS
         st.markdown(f"<div style='font-family:monospace; font-size:9px; color:#000; font-weight:900; background:#f0f0f0; border:1px solid #0A2342; border-radius:6px; padding:6px 8px; margin:8px 0; white-space:pre-wrap; word-break:break-word;'>{filtros_txt_fix2}</div>", unsafe_allow_html=True)
         # --- CABECERA FINAL VISUAL ORDENADA ---
+        if "ver_reves_fix2" not in st.session_state:
+            st.session_state.ver_reves_fix2 = False
+        st.toggle("＋ AL REVÉS (visitante 1º + local 2º)", key="ver_reves_fix2")
         try:
             if lista_resumen_fix2:
                 _filas_res_fix2 = []
