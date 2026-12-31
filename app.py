@@ -6771,7 +6771,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 def _ult_mural(_lista, _k):
                     _out = []
                     for _x in reversed(_lista[-6:]):
-                        _ok = "✓" if _chk_fut[_k](_x) else "✗"
+                        _ok = "<span style='color:#00a651;font-weight:900'>✓</span>" if _chk_fut[_k](_x) else "<span style='color:#e53935;font-weight:900'>✗</span>"
                         _sc = f"{_x[3]}-{_x[4]}" if _k in ("HT 0,5", "HT Under 0,5") else f"{_x[1]}-{_x[2]}"
                         _fl = "➜1,5" if _k == "HT 0,5" and _x[3] + _x[4] >= 2 else ""
                         _out.append(f"&nbsp;&nbsp;&nbsp;&nbsp;J{_x[0]}:{_sc}vs{_x[5]}º{_ok}{_fl}" if _x[5] else f"&nbsp;&nbsp;&nbsp;&nbsp;J{_x[0]}:{_sc}{_ok}{_fl}")
