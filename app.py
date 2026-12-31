@@ -6425,11 +6425,13 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
         _acp = df["AwayClasPos"].tolist() if "AwayClasPos" in df.columns else [None] * len(df)
         _acpts = df["AwayClasPts"].tolist() if "AwayClasPts" in df.columns else [None] * len(df)
         _jor = df["jornada_num"].tolist() if "jornada_num" in df.columns else [0] * len(df)
+        _liga_hist = df["League"].astype(str).tolist() if "League" in df.columns else [""] * len(df)
         _fthg = df["FTHG"].tolist(); _ftag = df["FTAG"].tolist()
         _hthg = df["HTHG"].tolist(); _htag = df["HTAG"].tolist()
         for i in range(len(df)):
             for equipo, cond, _pro, _pos, _pts, _rpos, _gf, _gc, _gfht, _gcht in [(home[i], "L", _hc[i], _hcp[i], _hcpts[i], _acp[i], _fthg[i], _ftag[i], _hthg[i], _htag[i]), (away[i], "V", _ac[i], _acp[i], _acpts[i], _hcp[i], _ftag[i], _fthg[i], _htag[i], _hthg[i])]:
                 s = stats.setdefault(equipo, {"L": {}, "V": {}})[cond]
+                stats[equipo]["liga"] = _liga_hist[i]
                 try:
                     stats[equipo]["clas"] = (int(float(_pos)), int(float(_pts)))
                 except:
