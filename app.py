@@ -6632,13 +6632,15 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 _na_ia = _sa_ia.get("_n", 0) or 1
                 _nb_ia = _sb_ia.get("_n", 0) or 1
                 _copia_fut.append(f"IA muestra: {r['HomeTeam']} Local {_sa_ia.get('_n', 0)} pj | {r['AwayTeam']} Visitante {_sb_ia.get('_n', 0)} pj | liga {_equipos_liga_fut.get(_liga, '-')} equipos")
-                _lig_n = sum(_v.get("L", {}).get("_n", 0) for _v in _stats_fut.values() if isinstance(_v, dict))
+                _vals_liga = [_v for _v in _stats_fut.values() if isinstance(_v, dict) and _v.get("liga") == _liga]
+                _lig_n = sum(_v.get("L", {}).get("_n", 0) for _v in _vals_liga)
                 if _lig_n > 0 and "_gf" in _sa_ia:
-                    _lig_gf_l = sum(_v.get("L", {}).get("_gf", 0) for _v in _stats_fut.values() if isinstance(_v, dict)) / _lig_n
-                    _lig_gf_v = sum(_v.get("V", {}).get("_gf", 0) for _v in _stats_fut.values() if isinstance(_v, dict)) / _lig_n
-                    _lig_ht_l = sum(_v.get("L", {}).get("_gfht", 0) for _v in _stats_fut.values() if isinstance(_v, dict)) / _lig_n
-                    _lig_ht_v = sum(_v.get("V", {}).get("_gfht", 0) for _v in _stats_fut.values() if isinstance(_v, dict)) / _lig_n
-                    _lig_corn = sum(_v.get("L", {}).get("_corn_tot", 0) for _v in _stats_fut.values() if isinstance(_v, dict)) / _lig_n
+                    _lig_gf_l = sum(_v.get("L", {}).get("_gf", 0) for _v in _vals_liga) / _lig_n
+                    _lig_gf_v = sum(_v.get("V", {}).get("_gf", 0) for _v in _vals_liga) / _lig_n
+                    _lig_ht_l = sum(_v.get("L", {}).get("_gfht", 0) for _v in _vals_liga) / _lig_n
+                    _lig_ht_v = sum(_v.get("V", {}).get("_gfht", 0) for _v in _vals_liga) / _lig_n
+                    _lig_corn_n = sum(_v.get("L", {}).get("_n", 0) for _v in _vals_liga if _v.get("L", {}).get("_corn_tot", 0) > 0)
+                    _lig_corn = sum(_v.get("L", {}).get("_corn_tot", 0) for _v in _vals_liga) / _lig_corn_n if _lig_corn_n else 0
                     _copia_fut.append(f"IA BASE LIGA {_liga}: {_lig_n} partidos | goles/partido {_lig_gf_l + _lig_gf_v:.2f} (Local {_lig_gf_l:.2f} - Visitante {_lig_gf_v:.2f}) | HT goles/partido {_lig_ht_l + _lig_ht_v:.2f} ({_lig_ht_l:.2f} - {_lig_ht_v:.2f}) | corners/partido {_lig_corn:.1f}")
                     _copia_fut.append(f"IA BASE LIGA mercados aprox: Over 1,5 {_p_over_fut(_lig_gf_l + _lig_gf_v, 1.5) * 100:.0f}% | Over 2,5 {_p_over_fut(_lig_gf_l + _lig_gf_v, 2.5) * 100:.0f}% | BTTS SI {(1 - _math_fut.exp(-_lig_gf_l)) * (1 - _math_fut.exp(-_lig_gf_v)) * 100:.0f}% | HT Over 0,5 {_p_over_fut(_lig_ht_l + _lig_ht_v, 0.5) * 100:.0f}% | Corners Over 9,5 {_p_over_fut(_lig_corn, 9.5) * 100:.0f}%")
                 if "_gf" in _sa_ia and "_gf" in _sb_ia:
