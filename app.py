@@ -6625,7 +6625,23 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 _exp_h_corn = (_ch_corn["lf"] + _ca_corn["vc"]) / 2
                 _exp_a_corn = (_ca_corn["vf"] + _ch_corn["lc"]) / 2
                 _exp_t_corn = _exp_h_corn + _exp_a_corn
-                _copia_fut.append(f"IA muestra: {r['HomeTeam']} Local {_a.get('_n', 0)} pj | {r['AwayTeam']} Visitante {_b.get('_n', 0)} pj | liga {_equipos_liga_fut.get(_liga, '-')} equipos")
+                _sa_ia = _stats_fut.get(_alias.get(str(r['HomeTeam']).upper().strip(), str(r['HomeTeam']).upper().strip()), {}).get("L", {})
+                _sb_ia = _stats_fut.get(_alias.get(str(r['AwayTeam']).upper().strip(), str(r['AwayTeam']).upper().strip()), {}).get("V", {})
+                _na_ia = _sa_ia.get("_n", 0) or 1
+                _nb_ia = _sb_ia.get("_n", 0) or 1
+                _copia_fut.append(f"IA muestra: {r['HomeTeam']} Local {_sa_ia.get('_n', 0)} pj | {r['AwayTeam']} Visitante {_sb_ia.get('_n', 0)} pj | liga {_equipos_liga_fut.get(_liga, '-')} equipos")
+                if "_gf" in _sa_ia and "_gf" in _sb_ia:
+                    _exp_h_gol = (_sa_ia["_gf"] / _na_ia + _sb_ia["_gc"] / _nb_ia) / 2
+                    _exp_a_gol = (_sb_ia["_gf"] / _nb_ia + _sa_ia["_gc"] / _na_ia) / 2
+                    _exp_h_ht = (_sa_ia["_gfht"] / _na_ia + _sb_ia["_gcht"] / _nb_ia) / 2
+                    _exp_a_ht = (_sb_ia["_gfht"] / _nb_ia + _sa_ia["_gcht"] / _na_ia) / 2
+                    _lam_gol = _exp_h_gol + _exp_a_gol
+                    _lam_ht = _exp_h_ht + _exp_a_ht
+                    _copia_fut.append(f"IA GF/GC {r['HomeTeam']} Local: GF {_sa_ia['_gf'] / _na_ia:.2f} GC {_sa_ia['_gc'] / _na_ia:.2f} | HT GF {_sa_ia['_gfht'] / _na_ia:.2f} GC {_sa_ia['_gcht'] / _na_ia:.2f}")
+                    _copia_fut.append(f"IA GF/GC {r['AwayTeam']} Visitante: GF {_sb_ia['_gf'] / _nb_ia:.2f} GC {_sb_ia['_gc'] / _nb_ia:.2f} | HT GF {_sb_ia['_gfht'] / _nb_ia:.2f} GC {_sb_ia['_gcht'] / _nb_ia:.2f}")
+                    _copia_fut.append(f"IA PRONOSTICO: esperados {_exp_h_gol:.2f} - {_exp_a_gol:.2f} (total {_lam_gol:.2f}) | Over 1,5 {_p_over_fut(_lam_gol, 1.5) * 100:.0f}% | Over 2,5 {_p_over_fut(_lam_gol, 2.5) * 100:.0f}% | Over 3,5 {_p_over_fut(_lam_gol, 3.5) * 100:.0f}%")
+                    _copia_fut.append(f"IA PRONOSTICO: BTTS SI {(1 - _math_fut.exp(-_exp_h_gol)) * (1 - _math_fut.exp(-_exp_a_gol)) * 100:.0f}% | {r['HomeTeam']} marca {(1 - _math_fut.exp(-_exp_h_gol)) * 100:.0f}% | {r['AwayTeam']} marca {(1 - _math_fut.exp(-_exp_a_gol)) * 100:.0f}%")
+                    _copia_fut.append(f"IA PRONOSTICO HT: esperados {_lam_ht:.2f} ({_exp_h_ht:.2f} - {_exp_a_ht:.2f}) | HT Over 0,5 {_p_over_fut(_lam_ht, 0.5) * 100:.0f}% | HT Over 1,5 {_p_over_fut(_lam_ht, 1.5) * 100:.0f}%")
                 if _exp_t_corn > 0:
                     _copia_fut.append(f"IA CORNERS esperados: total {_exp_t_corn:.1f} ({r['HomeTeam']} {_exp_h_corn:.1f} - {r['AwayTeam']} {_exp_a_corn:.1f})")
                     _copia_fut.append("IA CORNERS total: " + " | ".join([f"Over {_l} {_p_over_fut(_exp_t_corn, _l) * 100:.0f}%" for _l in (8.5, 9.5, 10.5, 11.5)]))
