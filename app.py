@@ -6696,6 +6696,12 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                                 _copia_fut.append(f"IA VENTANAS HT {_nom_v} {_cond_v}: " + " | ".join([f"{_lab} gol {_vp_fut(_d_v, f'{_tag}_Totales_{_cond_v}_%'):.1f}% [ult4 {_d_v.get(f'{_tag}_Totales_{_cond_v}_Ult4', '-')}] marca {_vp_fut(_d_v, f'{_tag}_Favor_{_cond_v}_%'):.1f}% encaja {_vp_fut(_d_v, f'{_tag}_Contra_{_cond_v}_%'):.1f}%" for _tag, _lab in [("V0115", "01-15"), ("V1630", "16-30"), ("V3145", "31-45+")]]))
                         if _va_fut and _vb_fut:
                             _copia_fut.append("IA VENTANAS cruce: " + " | ".join([f"{_lab} {(_vp_fut(_va_fut, f'{_tag}_Totales_Local_%') + _vp_fut(_vb_fut, f'{_tag}_Totales_Visitante_%')) / 2:.1f}%" for _tag, _lab in [("V0115", "01-15"), ("V1630", "16-30"), ("V3145", "31-45+")]]))
+                    if _va_fut or _vb_fut:
+                        for _nom_v, _d_v, _cond_v in [(r['HomeTeam'], _va_fut, "Local"), (r['AwayTeam'], _vb_fut, "Visitante")]:
+                            if _d_v:
+                                _copia_fut.append(f"IA VENTANAS 2P {_nom_v} {_cond_v}: " + " | ".join([f"{_lab} gol {_vp_fut(_d_v, f'{_tag}_Totales_{_cond_v}_%'):.1f}% [ult4 {_d_v.get(f'{_tag}_Totales_{_cond_v}_Ult4', '-')}] marca {_vp_fut(_d_v, f'{_tag}_Favor_{_cond_v}_%'):.1f}% encaja {_vp_fut(_d_v, f'{_tag}_Contra_{_cond_v}_%'):.1f}%" for _tag, _lab in [("V4660", "46-60"), ("V6175", "61-75"), ("V7690", "76-90+")]]))
+                        if _va_fut and _vb_fut:
+                            _copia_fut.append("IA VENTANAS 2P cruce: " + " | ".join([f"{_lab} {(_vp_fut(_va_fut, f'{_tag}_Totales_Local_%') + _vp_fut(_vb_fut, f'{_tag}_Totales_Visitante_%')) / 2:.1f}%" for _tag, _lab in [("V4660", "46-60"), ("V6175", "61-75"), ("V7690", "76-90+")]]))
                     for _nom_e, _cond_e in [(r['HomeTeam'], "Local"), (r['AwayTeam'], "Visitante")]:
                         _e_fut = _etq_fut.get(_alias.get(str(_nom_e).upper().strip(), str(_nom_e).upper().strip()), {})
                         _e_tot = str(_e_fut.get("Etiqueta_Total", "") or "").strip()
