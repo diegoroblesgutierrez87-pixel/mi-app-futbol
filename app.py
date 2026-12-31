@@ -5602,7 +5602,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                 _mural_ia.append(f"{_eq_m} {_cond_m} {_zona}: 0 pj")
                         _cuenta_gol = {}
                         _total_gol = 0
-                        _pen_f = 0
+                        _pen_f_tot = 0
                         for _evs_g in ev_cruce.values():
                             for _e_g in _evs_g:
                                 if str(_e_g.get('team', '')).upper().strip() != _up_m:
@@ -5611,23 +5611,35 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                 if 'missed' in _tipo_g:
                                     continue
                                 if 'penalty' in _tipo_g:
-                                    _pen_f += 1
+                                    _pen_f_tot += 1
                                 if 'own' in _tipo_g:
                                     continue
-                                _nom_g = str(_e_g.get('goleador', '')).strip()
-                                if _nom_g and _nom_g.lower() != 'nan':
-                                    _cuenta_gol[_nom_g] = _cuenta_gol.get(_nom_g, 0) + 1
+                                _nom_g = str(_e_g.get('goleador', '')).strip().lower()
+                                if _nom_g and _nom_g != 'nan':
+                                    _partes_g = _nom_g.replace('.', ' ').split()
+                                    _clave_g = (_partes_g[0][0] + ' ' + _partes_g[-1]) if len(_partes_g) > 1 else _nom_g
+                                    if _clave_g not in _cuenta_gol:
+                                        _cuenta_gol[_clave_g] = [0, _nom_g]
+                                    _cuenta_gol[_clave_g][0] += 1
+                                    if len(_nom_g) > len(_cuenta_gol[_clave_g][1]):
+                                        _cuenta_gol[_clave_g][1] = _nom_g
                                     _total_gol += 1
                         if _cuenta_gol:
-                            _top_g = sorted(_cuenta_gol.items(), key=lambda _x: -_x[1])[:3]
-                            _nombres_g = ", ".join([f"{_nom} {_cnt} ({_cnt / _total_gol * 100:.0f}%)" for _nom, _cnt in _top_g])
+                            _top_g = sorted(_cuenta_gol.values(), key=lambda _x: -_x[0])[:3]
+                            _nombres_g = ", ".join([f"{_nom} {_cnt} ({_cnt / _total_gol * 100:.0f}%)" for _cnt, _nom in _top_g])
                             _mural_ia.append(f"{_eq_m}: goleador {_nombres_g} de {_total_gol} goles")
+                        _pen_f = 0
                         _pen_c = 0
                         for _fid_p in _d_m['fixture_id'].astype(str).str.split('.').str[0].tolist() if 'fixture_id' in _d_m.columns else []:
                             for _e_p in ev_cruce.get(_fid_p, []):
-                                if str(_e_p.get('team', '')).upper().strip() != _up_m and 'penalty' in str(_e_p.get('tipo', '')).lower() and 'missed' not in str(_e_p.get('tipo', '')).lower():
+                                _tipo_p = str(_e_p.get('tipo', '')).lower()
+                                if 'penalty' not in _tipo_p or 'missed' in _tipo_p:
+                                    continue
+                                if str(_e_p.get('team', '')).upper().strip() == _up_m:
+                                    _pen_f += 1
+                                else:
                                     _pen_c += 1
-                        _mural_ia.append(f"{_eq_m} {_cond_m}: penaltis F {_pen_f} C {_pen_c}")
+                        _mural_ia.append(f"{_eq_m} {_cond_m}: penaltis F {_pen_f} (total {_pen_f_tot}) C {_pen_c} en {_n_m} pj")
                         _suyo_m = sum(1 for _g in _partidos_m if [(_min, _f) for _min, _f in _g if _min <= 45] and [(_min, _f) for _min, _f in _g if _min <= 45][0][1])
                         _primer_suyo.append(f"{_eq_m} {_cond_m} {_suyo_m}/{_n_m}")
                         for _corte in (45, 60, 75):
