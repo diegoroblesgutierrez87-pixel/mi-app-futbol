@@ -5511,7 +5511,10 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         except:
                             _vs = ""
                         _marca = "<span style='color:#00a152;font-weight:900'>✓</span>" if _cumple else "<span style='color:#ff2a2a;font-weight:900'>✗</span>"
-                        _partes.append(f"{_j}:{int(_r['FTHG'])}-{int(_r['FTAG'])}{_vs}{_marca}")
+                        if _et in ("HT 0,5", "HT Under 0,5"):
+                            _partes.append(f"{_j}:{int(_r['HTHG'])}-{int(_r['HTAG'])}{_vs}{_marca}")
+                        else:
+                            _partes.append(f"{_j}:{int(_r['FTHG'])}-{int(_r['FTAG'])}{_vs}{_marca}")
                     _txt = "<br>".join([f"&nbsp;&nbsp;&nbsp;&nbsp;{_p}" for _p in _partes])
                     _cache_ult6_coin[_clave] = _txt
                     return _txt
