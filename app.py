@@ -5585,12 +5585,14 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             _tp_c = _media_col(_buscar_col(["tiro", "puerta"], _lado_c) or _buscar_col(["hst"] if _lado_c == "Local" else ["ast"], _lado_c), _sub)
                             _tt_f = _media_col(_buscar_col(["tiro", "total"], _lado_f) or _buscar_col(["hs"] if _lado_f == "Local" else ["as"], _lado_f), _sub)
                             _tt_c = _media_col(_buscar_col(["tiro", "total"], _lado_c) or _buscar_col(["hs"] if _lado_c == "Local" else ["as"], _lado_c), _sub)
-                            _conv = f"{_gf_med / _tp_f * 100:.0f}%" if _tp_f else "-"
-                            _leconv = f"{_gc_med / _tp_c * 100:.0f}%" if _tp_c else "-"
+                            _gf_sub = _gf_med if _nom_sub == _cond_m else (sum(1 for _g in _partidos_m[:6] for _min, _f in _g if _f) / min(6, _n_m) if _n_m else 0)
+                            _gc_sub = _gc_med if _nom_sub == _cond_m else (sum(1 for _g in _partidos_m[:6] for _min, _f in _g if not _f) / min(6, _n_m) if _n_m else 0)
+                            _conv = f"{_gf_sub / _tp_f * 100:.0f}%" if _tp_f else "-"
+                            _leconv = f"{_gc_sub / _tp_c * 100:.0f}%" if _tp_c else "-"
                             _mural_ia.append(f"{_eq_m} {_nom_sub}: tiros puerta F {_fmt_media(_tp_f)} C {_fmt_media(_tp_c)} | totales F {_fmt_media(_tt_f)} C {_fmt_media(_tt_c)} | convierte {_conv} | le convierten {_leconv}")
                         _roja_f = _media_col(_buscar_col(["roja"], _lado_f) or _buscar_col(["hr"] if _lado_f == "Local" else ["ar"], _lado_f), _d_m)
                         _roja_c = _media_col(_buscar_col(["roja"], _lado_c) or _buscar_col(["hr"] if _lado_c == "Local" else ["ar"], _lado_c), _d_m)
-                        _mural_ia.append(f"{_eq_m} {_cond_m}: rojas F {_fmt_media(_roja_f * _n_m) if _roja_f is not None else '-'} C {_fmt_media(_roja_c * _n_m) if _roja_c is not None else '-'} en {_n_m} pj")
+                        _mural_ia.append(f"{_eq_m} {_cond_m}: rojas (total) F {int(round(_roja_f * _n_m)) if _roja_f is not None else '-'} C {int(round(_roja_c * _n_m)) if _roja_c is not None else '-'} en {_n_m} pj")
                         _pos_rival = pd.to_numeric(_d_m["AwayClasPos"] if _cond_m == "Local" else _d_m["HomeClasPos"], errors="coerce")
                         _gf_col = pd.to_numeric(_d_m["FTHG"] if _cond_m == "Local" else _d_m["FTAG"], errors="coerce")
                         _gc_col = pd.to_numeric(_d_m["FTAG"] if _cond_m == "Local" else _d_m["FTHG"], errors="coerce")
