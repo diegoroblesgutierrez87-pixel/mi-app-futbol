@@ -4770,6 +4770,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
             eqA_cruce = st.selectbox("EQUIPO A (LOCAL)", ["-"] + equipos_cruce, key="eqA_cruce_v1")
         with c_ec2:
             eqB_cruce = st.selectbox("EQUIPO B (VISITANTE)", ["-"] + [e for e in equipos_cruce if e != eqA_cruce], key="eqB_cruce_v1")
+        _hueco_copiar_todo = st.empty()
 
         # ---------- CALCULO ----------
         def stats_equipo(df_base, equipo):
@@ -5893,7 +5894,18 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 except:
                     pass
                 _partes_todo.append("TABLA COMPARATIVA\n" + _limpio_cruce(html_cruce))
-                txt_todo_cruce = "\n\n".join([_p for _p in _partes_todo if _p.strip()])
+                _p_coins_t = [_p for _p in _partes_todo if _p.startswith("COINCIDENCIAS CRUCE")]
+                _p_liga_t = [_p for _p in _partes_todo if _p.startswith("LIGA: ")]
+                _p_resto_t = [_p for _p in _partes_todo if not _p.startswith(("CRUCE ESTATS", "CRUCE REAL", "COINCIDENCIAS CRUCE", "LIGA: ", "TABLA COMPARATIVA", "2º GOL HT"))]
+                txt_todo_cruce = "\n\n".join([_p for _p in _p_coins_t + _p_liga_t + _p_resto_t if _p.strip()])
+                txt_todo_cruce = _re_cruce.sub(r"(?<!\n)\n(?=(🏷 ETIQUETA|etiqueta |MURAL |mural |⏱ VENTANAS|🕐 ÚLTIMOS))", "\n\n", txt_todo_cruce)
+                txt_todo_cruce = _re_cruce.sub(r"([^\n])((🏷 ETIQUETA|⏱ VENTANAS|🕐 ÚLTIMOS))", r"\1\n\n\2", txt_todo_cruce)
+                txt_todo_cruce = _re_cruce.sub(r"([^\n])(\S[^\n]* \d+/\d+ FIX2)", r"\1\n\n\2", txt_todo_cruce)
+                with _hueco_copiar_todo:
+                    _comp_cruce.html(f"""
+                    <textarea id="txt_todo_cruce_top" style="position:absolute;left:-9999px">{_html_cruce.escape(txt_todo_cruce)}</textarea>
+                    <button onclick="navigator.clipboard.writeText(document.getElementById('txt_todo_cruce_top').value).then(()=>{{let b=document.getElementById('btn_todo_cruce_top'); b.innerText='✓ COPIADO TODO'; b.style.background='#0f8105'; setTimeout(()=>{{b.innerText='📋 COPIAR TODO'; b.style.background='#0A2342'}},1200)}})" id="btn_todo_cruce_top" style="width:100%;background:#0A2342;color:white;border:none;border-radius:6px;padding:14px;font-weight:900;font-size:15px;cursor:pointer">📋 COPIAR TODO</button>
+                    """, height=60)
                 _comp_cruce.html(f"""
                 <textarea id="txt_todo_cruce" style="position:absolute;left:-9999px">{_html_cruce.escape(txt_todo_cruce)}</textarea>
                 <button onclick="navigator.clipboard.writeText(document.getElementById('txt_todo_cruce').value).then(()=>{{let b=document.getElementById('btn_todo_cruce'); b.innerText='✓ COPIADO TODO'; b.style.background='#0f8105'; setTimeout(()=>{{b.innerText='📋 COPIAR TODO'; b.style.background='#0A2342'}},1200)}})" id="btn_todo_cruce" style="width:100%;background:#0A2342;color:white;border:none;border-radius:6px;padding:14px;font-weight:900;font-size:15px;cursor:pointer">📋 COPIAR TODO</button>
