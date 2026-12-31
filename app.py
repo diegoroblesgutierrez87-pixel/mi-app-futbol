@@ -5196,8 +5196,9 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                             _mm_c = _e_c.get('m', -1)
                                             if ht and _mm_c > 45:
                                                 continue
-                                            _col_min = "#00c853" if str(_e_c.get('team', '')).upper().strip() == up_x else "#ff2a2a"
-                                            _tags_c.append(f"<span style='color:{_col_min};font-weight:900'>{_mm_c}'</span>")
+                                            _es_favor_c = str(_e_c.get('team', '')).upper().strip() == up_x
+                                            _col_min = "#00c853" if _es_favor_c else "#ff2a2a"
+                                            _tags_c.append(f"<span style='color:{_col_min};font-weight:900'>{_mm_c}'{'F' if _es_favor_c else 'C'}</span>")
                                         _mins_c = " | " + ", ".join(_tags_c) if _tags_c else ""
                                         if es_loc:
                                             j_ok[jj] = f"<b style='color:{_c_mio};font-weight:900'>{gf}</b>-<b style='color:{_c_riv};font-weight:900'>{gc}</b>{_mins_c}"
