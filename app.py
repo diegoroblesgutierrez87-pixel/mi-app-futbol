@@ -7168,13 +7168,15 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                         if _txt_niv:
                             _copia_fut.append(f"IA NIVEL RIVAL {_nom_x} {_cond_x}: {_txt_niv}")
                             _niv_salio = True
+                        else:
+                            _copia_fut.append(f"IA NIVEL RIVAL {_nom_x} {_cond_x}: sin fila vs {_vs_niv}")
                     if _cat_niv == "ARRIBA":
                         _txt_niv = _nivel_fut.get((_eq_niv, "Total", "ARRIBA"), "")
                         if _txt_niv:
                             _copia_fut.append(f"IA NIVEL RIVAL {_nom_x} Total: {_txt_niv}")
                             _niv_salio = True
-                    if not _niv_salio:
-                        _copia_fut.append(f"IA NIVEL RIVAL {_nom_x} {_cond_x}: SIN DATOS, archivo no cargado" if not _nivel_fut else f"IA NIVEL RIVAL {_nom_x} {_cond_x}: sin fila vs {_cat_niv}")
+                    if not _nivel_fut:
+                        _copia_fut.append(f"IA NIVEL RIVAL {_nom_x} {_cond_x}: SIN DATOS, archivo no cargado")
                     _gol_x = _goleadores_fut.get(_alias.get(str(_nom_x).upper().strip(), str(_nom_x).upper().strip()), "")
                     if _gol_x:
                         _copia_fut.append(f"IA GOLEADOR {_nom_x}: {_gol_x}")
