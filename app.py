@@ -6367,9 +6367,11 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                 break
                         if _df_niv is not None and "Equipo" in _df_niv.columns:
                             _df_niv["Equipo_UP"] = _df_niv["Equipo"].astype(str).str.upper().str.strip()
-                            _map_niv = _df_niv.set_index("Equipo_UP").to_dict("index")
                             for _eq_niv, _cond_niv in [(eqA_cruce, "Local"), (eqB_cruce, "Visitante")]:
-                                _fila_niv = _map_niv.get(_eq_niv.upper().strip(), {})
+                                _fila_niv = {}
+                                for _i_niv, _f_niv in enumerate(_df_niv[_df_niv["Equipo_UP"] == _eq_niv.upper().strip()].to_dict("records")):
+                                    for _k2_niv, _v2_niv in _f_niv.items():
+                                        _fila_niv[f"{_k2_niv}_{_i_niv}"] = _v2_niv
                                 _lineas_niv = []
                                 for _k_niv, _v_niv in _fila_niv.items():
                                     _kl_niv = str(_k_niv).lower()
