@@ -6373,9 +6373,11 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                 _lineas_niv = []
                                 for _k_niv, _v_niv in _fila_niv.items():
                                     _kl_niv = str(_k_niv).lower()
-                                    if not any(_x in _kl_niv for _x in ("etiqueta", "nivel", "texto")):
+                                    if _kl_niv in ("equipo", "liga", "equipo_up"):
                                         continue
                                     if _cond_niv.lower() not in _kl_niv and "total" not in _kl_niv:
+                                        continue
+                                    if not isinstance(_v_niv, str) or len(_v_niv.strip()) < 15:
                                         continue
                                     _txt_niv = str(_v_niv or "").strip()
                                     if _txt_niv and _txt_niv.lower() != "nan" and _txt_niv not in _lineas_niv:
