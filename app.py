@@ -6575,6 +6575,33 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 except Exception as _e_der:
                     _partes_todo.append(f"CRUCE VENTANA / DERIVADOS error: {_e_der!r}")
                 try:
+                    _der2 = ["⚽ PRIMER GOL / GOL ANTES DE / HT MARCADORES"]
+                    if '_expA' in locals() and _expA > 0 and _expB > 0:
+                        _lam_y = _expA + _expB
+                        _p_sin_y = _math_live.exp(-_lam_y)
+                        _der2.append(f"1er gol: {eqA_cruce} {_expA/_lam_y*(1-_p_sin_y)*100:.0f}% | {eqB_cruce} {_expB/_lam_y*(1-_p_sin_y)*100:.0f}% | sin gol {_p_sin_y*100:.0f}%")
+                        _ht_esc_y = sorted([(_math_live.exp(-_expA_ht) * _expA_ht ** _i / _math_live.factorial(_i) * _math_live.exp(-_expB_ht) * _expB_ht ** _j / _math_live.factorial(_j), _i, _j) for _i in range(5) for _j in range(5)], reverse=True)[:6]
+                        _der2.append("HT marcadores: " + ", ".join([f"{_i}-{_j} {_p*100:.0f}%" for _p, _i, _j in _ht_esc_y]))
+                    if _vA or _vB:
+                        _sin_y = 1.0
+                        _antes_y = []
+                        for _tag_y, _lab_y in [("V0115", "al15"), ("V1630", "al30"), ("V3145", "al45"), ("V4660", "al60"), ("V6175", "al75"), ("V7690", "al90+")]:
+                            _ma_y = (_pct_mural(_vA, f"{_tag_y}_Favor_Local_%") + _pct_mural(_vB, f"{_tag_y}_Contra_Visitante_%")) / 2
+                            _mb_y = (_pct_mural(_vB, f"{_tag_y}_Favor_Visitante_%") + _pct_mural(_vA, f"{_tag_y}_Contra_Local_%")) / 2
+                            _gol_y = min(99.0, _ma_y + _mb_y - _ma_y * _mb_y / 100) / 100
+                            _sin_y *= (1 - _gol_y)
+                            _antes_y.append(f"{_lab_y} {(1-_sin_y)*100:.0f}%")
+                        _der2.append("Gol antes de: " + " | ".join(_antes_y))
+                    if '_corn_esp' in locals() and _corn_esp > 0:
+                        def _p_over_y(_lam_c, _linea_c):
+                            _k_c = int(_linea_c)
+                            return 1 - sum(_math_live.exp(-_lam_c) * _lam_c ** _i / _math_live.factorial(_i) for _i in range(_k_c + 1))
+                        _der2.append(f"🚩 Córneres esperados {_corn_esp:.1f}: Over 8,5 {_p_over_y(_corn_esp, 8.5)*100:.0f}% | Over 9,5 {_p_over_y(_corn_esp, 9.5)*100:.0f}% | Over 10,5 {_p_over_y(_corn_esp, 10.5)*100:.0f}% | Over 11,5 {_p_over_y(_corn_esp, 11.5)*100:.0f}%")
+                    if len(_der2) > 1:
+                        _partes_todo.append("\n".join(_der2))
+                except Exception as _e_der2:
+                    _partes_todo.append(f"PRIMER GOL / DERIVADOS2 error: {_e_der2!r}")
+                try:
                     _gep_txt = ["🎯 G/E/P MARCADORES (condición del cruce, marcador Local-Visitante)"]
                     for _eq_g, _cond_g in [(eqA_cruce, "Local"), (eqB_cruce, "Visitante")]:
                         _up_g = _eq_g.upper().strip()
