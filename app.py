@@ -6642,7 +6642,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 except: fut = pd.DataFrame()
         if df.empty or fut.empty:
             return {}, fut, {}
-        for c in ["FTHG", "FTAG", "HTHG", "HTAG", "HC", "AC", "HST", "AST"]:
+        for c in ["FTHG", "FTAG", "HTHG", "HTAG", "HC", "AC", "HST", "AST", "HS", "AS"]:
             if c not in df.columns:
                 df[c] = 0
             df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0)
@@ -6709,6 +6709,24 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 _tpf = int(df["HST"].iloc[i]) if cond == "L" else int(df["AST"].iloc[i])
                 _tpc = int(df["AST"].iloc[i]) if cond == "L" else int(df["HST"].iloc[i])
                 _fecha_ult = str(df["Date"].iloc[i])[:10]
+                s["_tp_f"] = s.get("_tp_f", 0) + _tpf
+                s["_tp_c"] = s.get("_tp_c", 0) + _tpc
+                s["_tt_f"] = s.get("_tt_f", 0) + int(df["HS"].iloc[i] if cond == "L" else df["AS"].iloc[i])
+                s["_tt_c"] = s.get("_tt_c", 0) + int(df["AS"].iloc[i] if cond == "L" else df["HS"].iloc[i])
+                s["_g"] = s.get("_g", 0) + (1 if _gf > _gc else 0)
+                s["_e"] = s.get("_e", 0) + (1 if _gf == _gc else 0)
+                s["_p"] = s.get("_p", 0) + (1 if _gf < _gc else 0)
+                s["_marca2"] = s.get("_marca2", 0) + (1 if _gf >= 2 else 0)
+                s["_encaja2"] = s.get("_encaja2", 0) + (1 if _gc >= 2 else 0)
+                s["_port0"] = s.get("_port0", 0) + (1 if _gc == 0 else 0)
+                s["_sinmarcar"] = s.get("_sinmarcar", 0) + (1 if _gf == 0 else 0)
+                s["_marca2p"] = s.get("_marca2p", 0) + (1 if _gf - _gfht > 0 else 0)
+                _mft = s.setdefault("_marc_ft", {})
+                _kft = f"{int(_gf)}-{int(_gc)}"
+                _mft[_kft] = _mft.get(_kft, 0) + 1
+                _mht = s.setdefault("_marc_ht", {})
+                _kht = f"{int(_gfht)}-{int(_gcht)}"
+                _mht[_kht] = _mht.get(_kht, 0) + 1
                 s.setdefault("_ult_res", []).append((_j_corn, int(_gf), int(_gc), int(_gfht), int(_gcht), _rival_corn, _tpf, _tpc, int(_pro), int(_contra_corn), _fecha_ult))
                 stats[equipo].setdefault("_ult_res_total", []).append((_j_corn, int(_gf), int(_gc), int(_gfht), int(_gcht), _rival_corn, _tpf, _tpc, int(_pro), int(_contra_corn), _fecha_ult))
                 s.setdefault("_u_ht15", []).append(1 if _gfht + _gcht >= 2 else 0)
@@ -7030,6 +7048,31 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                         _copia_fut.append(f"IA CORN RIESGO {r['HomeTeam']} Local: {_r_h}")
                     if _r_a:
                         _copia_fut.append(f"IA CORN RIESGO {r['AwayTeam']} Visitante: {_r_a}")
+                for _nom_x, _s_x, _cond_x, _corn_f_x, _corn_c_x in [(r['HomeTeam'], _sa_ia, "Local", _ch_corn["lf"], _ch_corn["lc"]), (r['AwayTeam'], _sb_ia, "Visitante", _ca_corn["vf"], _ca_corn["vc"])]:
+                    _n_x = _s_x.get("_n", 0)
+                    if not _n_x:
+                        continue
+                    def _pc_x(_v):
+                        return f"{_v / _n_x * 100:.0f}%"
+                    _copia_fut.append(f"IA PATRON {_nom_x} {_cond_x}: G{_s_x.get('_g', 0)} E{_s_x.get('_e', 0)} P{_s_x.get('_p', 0)}/{_n_x} | BTTS {_s_x['BTTS SI'][2]:.0f}% | Over2,5 {_s_x['Over 2,5'][2]:.0f}% | Over3,5 {_s_x['Over 3,5'][2]:.0f}% | HT0,5 {_s_x['HT 0,5'][2]:.0f}% | marca2+ {_pc_x(_s_x.get('_marca2', 0))} | encaja2+ {_pc_x(_s_x.get('_encaja2', 0))} | porteria0 {_pc_x(_s_x.get('_port0', 0))} | sin marcar {_pc_x(_s_x.get('_sinmarcar', 0))} | marca2a {_pc_x(_s_x.get('_marca2p', 0))}")
+                    _tp_f_x = _s_x.get("_tp_f", 0) / _n_x
+                    _tp_c_x = _s_x.get("_tp_c", 0) / _n_x
+                    _tt_f_x = _s_x.get("_tt_f", 0) / _n_x
+                    _tt_c_x = _s_x.get("_tt_c", 0) / _n_x
+                    _conv_x = f"{(_s_x.get('_gf', 0) / _n_x) / _tp_f_x * 100:.0f}%" if _tp_f_x else "-"
+                    _leconv_x = f"{(_s_x.get('_gc', 0) / _n_x) / _tp_c_x * 100:.0f}%" if _tp_c_x else "-"
+                    _copia_fut.append(f"IA TIROS {_nom_x} {_cond_x}: puerta F {_tp_f_x:.1f} C {_tp_c_x:.1f} | totales F {_tt_f_x:.1f} C {_tt_c_x:.1f} | convierte {_conv_x} | le convierten {_leconv_x}")
+                    def _esp_x(_v, _min):
+                        return f"{_v * _min / 90:.1f}"
+                    _tramos_x = []
+                    for _min_x in (30, 45, 60, 75):
+                        _tramos_x.append(f"al{_min_x} TP F{_esp_x(_tp_f_x, _min_x)} C{_esp_x(_tp_c_x, _min_x)} TT F{_esp_x(_tt_f_x, _min_x)} C{_esp_x(_tt_c_x, _min_x)} corn F{_esp_x(_corn_f_x, _min_x)} C{_esp_x(_corn_c_x, _min_x)} tot{_esp_x(_corn_f_x + _corn_c_x, _min_x)}")
+                    _copia_fut.append(f"IA LIVE BASE {_nom_x} {_cond_x}: esperado " + " | ".join(_tramos_x))
+                    _copia_fut.append(f"IA LIVE PESO {_nom_x} {_cond_x}: gol esperado hoy = TP hoy x convierte {_conv_x} ; rival = TP rival hoy x le convierten {_leconv_x} ; si TP hoy igual o mayor que esperado al minuto y goles hoy menor que gol esperado hoy, subir gol ; si TP hoy menor que 60% del esperado, bajar aunque el historial sea bueno ; corners igual contra corn tot esperado")
+                    def _top_marc_x(_d):
+                        return ", ".join(f"{_k} {_v}/{_n_x}" for _k, _v in sorted(_d.items(), key=lambda x: -x[1])[:4])
+                    if _s_x.get("_marc_ft"):
+                        _copia_fut.append(f"IA MARCADORES REALES {_nom_x} {_cond_x}: HT {_top_marc_x(_s_x.get('_marc_ht', {}))} | FT {_top_marc_x(_s_x['_marc_ft'])}")
                 _copia_fut.append("")
                 _eq_a = _stats_fut.get(_alias.get(str(r['HomeTeam']).upper().strip(), str(r['HomeTeam']).upper().strip()), {})
                 _eq_b = _stats_fut.get(_alias.get(str(r['AwayTeam']).upper().strip(), str(r['AwayTeam']).upper().strip()), {})
