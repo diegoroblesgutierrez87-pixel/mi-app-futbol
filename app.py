@@ -6994,7 +6994,11 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 _copia_fut.append(_h_txt)
                 _copia_fut.append(_a_txt)
                 import re as _re_fut
-                _copia_fut.extend([_re_fut.sub(r"<[^>]+>", "", _l) for _l in _lineas])
+                _ini_copia = 12 if _lineas and _lineas[0].startswith("🚩") else 0
+                if _ini_copia:
+                    _copia_fut.append(f"CORNERS {r['HomeTeam']}: Total af {_ch_corn['tf']:.1f} cntr {_ch_corn['tc']:.1f} | Local af {_ch_corn['lf']:.1f} cntr {_ch_corn['lc']:.1f}")
+                    _copia_fut.append(f"CORNERS {r['AwayTeam']}: Total af {_ca_corn['tf']:.1f} cntr {_ca_corn['tc']:.1f} | Visitante af {_ca_corn['vf']:.1f} cntr {_ca_corn['vc']:.1f}")
+                _copia_fut.extend([_re_fut.sub(r"<[^>]+>", "", _l) for _l in _lineas[_ini_copia:]])
                 import math as _math_fut
                 def _p_over_fut(_lam, _linea):
                     if _lam <= 0:
