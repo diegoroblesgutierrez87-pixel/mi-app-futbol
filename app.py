@@ -6746,6 +6746,68 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 except:
                     pass
                 _partes_todo.append("TABLA COMPARATIVA\n" + _limpio_cruce(html_cruce))
+                try:
+                    _alarma_txt = ["🚨 IA ALARMA REGLA: en live comparo el marcador exacto GF-GC de cada equipo en su condición al15/al30/al45/al60/al75/FT contra su IA ALARMA BASE. Muestra 8+: 0 veces = 🔴 JAMÁS, 1 vez = 🟡 casi jamás, 2+ = normal. Máximo 1 alarma por familia: Estado, marcador exacto HT/FT, Gol siguiente y Resultado FT. Si el corte lleva inc>0, el 0 es 🟡 provisional, nunca 🔴. al45 y FT son completos. Título especial FT: 3 🔴, o 2 🔴 + Poisson de ese marcador <10%."]
+                    for _eq_al, _cond_al in [(eqA_cruce, "Local"), (eqB_cruce, "Visitante")]:
+                        _up_al = _eq_al.upper().strip()
+                        _d_al = df_lc[df_lc['HomeNorm'] == _up_al] if _cond_al == "Local" else df_lc[df_lc['AwayNorm'] == _up_al]
+                        _partidos_al = []
+                        _inc_al = 0
+                        for _, _r_al in _d_al.iterrows():
+                            _fid_al = str(_r_al.get('fixture_id', '')).split('.')[0]
+                            _goles_al = []
+                            for _e_al in ev_cruce.get(_fid_al, []):
+                                if 'missed' in str(_e_al.get('tipo', '')).lower():
+                                    continue
+                                _goles_al.append((int(_e_al.get('m', 0)), str(_e_al.get('team', '')).upper().strip() == _up_al))
+                            _goles_al.sort()
+                            _gf_ft_al = int(_r_al['FTHG']) if _cond_al == "Local" else int(_r_al['FTAG'])
+                            _gc_ft_al = int(_r_al['FTAG']) if _cond_al == "Local" else int(_r_al['FTHG'])
+                            _gf_ht_al = int(_r_al['HTHG']) if _cond_al == "Local" else int(_r_al['HTAG'])
+                            _gc_ht_al = int(_r_al['HTAG']) if _cond_al == "Local" else int(_r_al['HTHG'])
+                            if len(_goles_al) != _gf_ft_al + _gc_ft_al:
+                                _inc_al += 1
+                            _partidos_al.append((_goles_al, _gf_ht_al, _gc_ht_al, _gf_ft_al, _gc_ft_al))
+                        _n_al = len(_partidos_al)
+                        _alarma_txt.append(f"🚨 IA ALARMA BASE {_eq_al} {_cond_al} ({_n_al} pj, marcador GF-GC desde su punto de vista)")
+                        for _corte_al, _lab_al in [(15, "al15"), (30, "al30"), (45, "al45"), (60, "al60"), (75, "al75"), (999, "FT")]:
+                            _dist_al = {}
+                            _sig_f_al = _sig_c_al = _sig_sin_al = 0
+                            _res_por_marc_al = {}
+                            for _goles_al, _gf_ht_al, _gc_ht_al, _gf_ft_al, _gc_ft_al in _partidos_al:
+                                if _corte_al == 45:
+                                    _gf_al, _gc_al = _gf_ht_al, _gc_ht_al
+                                elif _corte_al == 999:
+                                    _gf_al, _gc_al = _gf_ft_al, _gc_ft_al
+                                else:
+                                    _gf_al = sum(1 for _min_al, _fav_al in _goles_al if _min_al <= _corte_al and _fav_al)
+                                    _gc_al = sum(1 for _min_al, _fav_al in _goles_al if _min_al <= _corte_al and not _fav_al)
+                                _marc_al = f"{_gf_al}-{_gc_al}"
+                                _dist_al[_marc_al] = _dist_al.get(_marc_al, 0) + 1
+                                if _corte_al != 999:
+                                    _despues_al = [(_min_al, _fav_al) for _min_al, _fav_al in _goles_al if _min_al > _corte_al]
+                                    if not _despues_al:
+                                        _sig_sin_al += 1
+                                    elif _despues_al[0][1]:
+                                        _sig_f_al += 1
+                                    else:
+                                        _sig_c_al += 1
+                                    if _corte_al in (45, 60, 75):
+                                        _res_al = "G" if _gf_ft_al > _gc_ft_al else "E" if _gf_ft_al == _gc_ft_al else "P"
+                                        if _marc_al not in _res_por_marc_al:
+                                            _res_por_marc_al[_marc_al] = {"G": 0, "E": 0, "P": 0}
+                                        _res_por_marc_al[_marc_al][_res_al] += 1
+                            _dist_txt_al = ", ".join([f"{_k_al} {_v_al}/{_n_al}" for _k_al, _v_al in sorted(_dist_al.items(), key=lambda _x: (-_x[1], _x[0]))])
+                            _inc_txt_al = f" inc{_inc_al}" if _inc_al and _corte_al not in (45, 999) else ""
+                            _linea_al = f"{_eq_al} {_cond_al} {_lab_al}{_inc_txt_al}: {_dist_txt_al}"
+                            if _corte_al != 999:
+                                _linea_al += f" | sig F{_sig_f_al} C{_sig_c_al} sin{_sig_sin_al}"
+                            if _res_por_marc_al:
+                                _linea_al += " | FT desde ahí: " + ", ".join([f"{_k_al}->G{_v_al['G']} E{_v_al['E']} P{_v_al['P']}" for _k_al, _v_al in sorted(_res_por_marc_al.items(), key=lambda _x: (-sum(_x[1].values()), _x[0]))])
+                            _alarma_txt.append(_linea_al)
+                    _partes_todo.append("\n".join(_alarma_txt))
+                except Exception as _e_al:
+                    _partes_todo.append(f"IA ALARMA error: {_e_al!r}")
                 _p_coins_t = [_p for _p in _partes_todo if _p.startswith("COINCIDENCIAS CRUCE")]
                 _p_liga_t = [_p for _p in _partes_todo if _p.startswith("LIGA: ")]
                 _p_resto_t = [_p for _p in _partes_todo if not _p.startswith(("CRUCE ESTATS", "CRUCE REAL", "COINCIDENCIAS CRUCE", "LIGA: ", "TABLA COMPARATIVA", "2º GOL HT"))]
