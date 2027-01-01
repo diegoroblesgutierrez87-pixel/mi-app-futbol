@@ -2267,9 +2267,20 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
             return set()
 
     def _mural_fix2(eq, _cruce=None):
-        _st = STATS_EQUIPO_FIX2.get(str(eq).upper().strip(), {})
+        _st = dict(STATS_EQUIPO_FIX2.get(str(eq).upper().strip(), {}))
         if not _st:
             return ""
+        # UNDER 1,5 / UNDER 2,5: si el parquet no los trae, se sacan del Over contrario
+        import re as _re_under
+        for _u, _o in [("Under15", "Over15"), ("Under25", "Over25")]:
+            for _cond in ["Total", "Local", "Visitante"]:
+                if _u + '_' + _cond not in _st:
+                    _m = _re_under.match(r'\s*(\d+)\s*/\s*(\d+)', str(_st.get(_o + '_' + _cond, '')))
+                    if _m:
+                        _n, _t = int(_m.group(1)), int(_m.group(2))
+                        if _t:
+                            _st[_u + '_' + _cond] = f"{_t - _n}/{_t}"
+                            _st[_u + '_' + _cond + '_%'] = round((_t - _n) / _t * 100, 1)
         def _v(k):
             return _st.get(k, '-')
         _lin = []
@@ -3773,7 +3784,9 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 return ""
         for _tit_m, _cumple_m in [("AMBOS MARCAN", lambda _hg, _ag: _hg > 0 and _ag > 0),
                                   ("OVER 2,5", lambda _hg, _ag: _hg + _ag > 2.5),
-                                  ("OVER 3,5", lambda _hg, _ag: _hg + _ag > 3.5)]:
+                                  ("OVER 3,5", lambda _hg, _ag: _hg + _ag > 3.5),
+                                  ("UNDER 1,5", lambda _hg, _ag: _hg + _ag < 1.5),
+                                  ("UNDER 2,5", lambda _hg, _ag: _hg + _ag < 2.5)]:
             _m_htmls = [_mercado_detalle_fix2(_eq, _tit_m, _cumple_m, "Local" if _i_eq % 2 == 0 else "Visitante") for _i_eq, _eq in enumerate(locals().get("equipos_a_mostrar_fix2", []))]
             for _i_m in range(0, len(_m_htmls), 2):
                 _izq_m = _m_htmls[_i_m]
