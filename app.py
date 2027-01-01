@@ -7423,6 +7423,49 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                         return " | ".join(_t for _, _t in _lista[:4])
                     _copia_fut.append(f"IA MARCADORES FT: {_marc_fut(_exp_h_gol, _exp_a_gol)}")
                     _copia_fut.append(f"IA MARCADORES HT: {_marc_fut(_exp_h_ht, _exp_a_ht)}")
+                    def _pois_cruce(_lam, _k):
+                        return _math_fut.exp(-_lam) * _lam ** _k / _math_fut.factorial(_k) if _lam > 0 else (1.0 if _k == 0 else 0.0)
+                    _p1 = _px = _p2 = 0.0
+                    for _i in range(8):
+                        for _j in range(8):
+                            _pp = _pois_cruce(_exp_h_gol, _i) * _pois_cruce(_exp_a_gol, _j)
+                            if _i > _j:
+                                _p1 += _pp
+                            elif _i == _j:
+                                _px += _pp
+                            else:
+                                _p2 += _pp
+                    _htft = {}
+                    for _ih in range(5):
+                        for _jh in range(5):
+                            _p_ht = _pois_cruce(_exp_h_ht, _ih) * _pois_cruce(_exp_a_ht, _jh)
+                            _r_ht = "1" if _ih > _jh else "X" if _ih == _jh else "2"
+                            for _i2 in range(6):
+                                for _j2 in range(6):
+                                    _p_ft = _p_ht * _pois_cruce(_exp_h_2p, _i2) * _pois_cruce(_exp_a_2p, _j2)
+                                    _r_ft = "1" if _ih + _i2 > _jh + _j2 else "X" if _ih + _i2 == _jh + _j2 else "2"
+                                    _htft[_r_ht + "/" + _r_ft] = _htft.get(_r_ht + "/" + _r_ft, 0.0) + _p_ft
+                    _htft_top = " | ".join(f"{_k} {_v * 100:.0f}%" for _k, _v in sorted(_htft.items(), key=lambda x: -x[1])[:4])
+                    _copia_fut.append(f"IA 1X2: {_p1 * 100:.0f}% - {_px * 100:.0f}% - {_p2 * 100:.0f}% | no pierde {r['HomeTeam']} {(_p1 + _px) * 100:.0f}% | no pierde {r['AwayTeam']} {(_px + _p2) * 100:.0f}%")
+                    _copia_fut.append(f"IA MERCADOS EQUIPO: {r['HomeTeam']} Over1,5 {_p_over_fut(_exp_h_gol, 1.5) * 100:.0f}% | {r['AwayTeam']} Over1,5 {_p_over_fut(_exp_a_gol, 1.5) * 100:.0f}% | HT/FT {_htft_top}")
+                    _sin_gol = _math_fut.exp(-_lam_gol) if _lam_gol > 0 else 1.0
+                    _prim_h = (_exp_h_gol / _lam_gol) * (1 - _sin_gol) if _lam_gol > 0 else 0.0
+                    _prim_a = (_exp_a_gol / _lam_gol) * (1 - _sin_gol) if _lam_gol > 0 else 0.0
+                    _copia_fut.append(f"IA PRIMER GOL aprox: {r['HomeTeam']} {_prim_h * 100:.0f}% | {r['AwayTeam']} {_prim_a * 100:.0f}% | sin gol {_sin_gol * 100:.0f}%")
+                    if _va_fut and _vb_fut:
+                        _cruce_vent = []
+                        _p_sin = 1.0
+                        _antes = {}
+                        for _tag, _lab, _min_antes in [("V0115", "01-15", 15), ("V1630", "16-30", 30), ("V3145", "31-45+", 45), ("V4660", "46-60", 60), ("V6175", "61-75", None), ("V7690", "76-90+", None)]:
+                            _pl = min(max((_vp_fut(_va_fut, f"{_tag}_Favor_Local_%") + _vp_fut(_vb_fut, f"{_tag}_Contra_Visitante_%")) / 200, 0.0), 0.95)
+                            _pv = min(max((_vp_fut(_vb_fut, f"{_tag}_Favor_Visitante_%") + _vp_fut(_va_fut, f"{_tag}_Contra_Local_%")) / 200, 0.0), 0.95)
+                            _pg = 1 - (1 - _pl) * (1 - _pv)
+                            _cruce_vent.append(f"{_lab} {_pg * 100:.0f}% ({r['HomeTeam']} {_pl * 100:.0f}% / {r['AwayTeam']} {_pv * 100:.0f}%)")
+                            _p_sin *= (1 - _pg)
+                            if _min_antes:
+                                _antes[_min_antes] = (1 - _p_sin) * 100
+                        _copia_fut.append("IA CRUCE VENTANA: " + " | ".join(_cruce_vent))
+                        _copia_fut.append(f"IA GOL ANTES aprox: 15' {_antes.get(15, 0):.0f}% | 30' {_antes.get(30, 0):.0f}% | 45' {_antes.get(45, 0):.0f}% | 60' {_antes.get(60, 0):.0f}%")
                 if _exp_t_corn > 0:
                     _copia_fut.append(f"IA CORNERS esperados: total {_exp_t_corn:.1f} ({r['HomeTeam']} {_exp_h_corn:.1f} - {r['AwayTeam']} {_exp_a_corn:.1f})")
                     _copia_fut.append("IA CORNERS total: " + " | ".join([f"Over {_l} {_p_over_fut(_exp_t_corn, _l) * 100:.0f}%" for _l in (8.5, 9.5, 10.5, 11.5)]))
