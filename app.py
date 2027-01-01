@@ -7055,14 +7055,12 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                         for _nom_v, _d_v, _cond_v in [(r['HomeTeam'], _va_fut, "Local"), (r['AwayTeam'], _vb_fut, "Visitante")]:
                             if _d_v:
                                 _copia_fut.append(f"IA VENTANAS HT {_nom_v} {_cond_v}: " + " | ".join([f"{_lab} gol {_vp_fut(_d_v, f'{_tag}_Totales_{_cond_v}_%'):.1f}% [ult4 {_d_v.get(f'{_tag}_Totales_{_cond_v}_Ult4', '-')}] marca {_vp_fut(_d_v, f'{_tag}_Favor_{_cond_v}_%'):.1f}% encaja {_vp_fut(_d_v, f'{_tag}_Contra_{_cond_v}_%'):.1f}%" for _tag, _lab in [("V0115", "01-15"), ("V1630", "16-30"), ("V3145", "31-45+")]]))
-                        if _va_fut and _vb_fut:
-                            _copia_fut.append("IA VENTANAS cruce: " + " | ".join([f"{_lab} {(_vp_fut(_va_fut, f'{_tag}_Totales_Local_%') + _vp_fut(_vb_fut, f'{_tag}_Totales_Visitante_%')) / 2:.1f}%" for _tag, _lab in [("V0115", "01-15"), ("V1630", "16-30"), ("V3145", "31-45+")]]))
+#
                     if _va_fut or _vb_fut:
                         for _nom_v, _d_v, _cond_v in [(r['HomeTeam'], _va_fut, "Local"), (r['AwayTeam'], _vb_fut, "Visitante")]:
                             if _d_v:
                                 _copia_fut.append(f"IA VENTANAS 2P {_nom_v} {_cond_v}: " + " | ".join([f"{_lab} gol {_vp_fut(_d_v, f'{_tag}_Totales_{_cond_v}_%'):.1f}% [ult4 {_d_v.get(f'{_tag}_Totales_{_cond_v}_Ult4', '-')}] marca {_vp_fut(_d_v, f'{_tag}_Favor_{_cond_v}_%'):.1f}% encaja {_vp_fut(_d_v, f'{_tag}_Contra_{_cond_v}_%'):.1f}%" for _tag, _lab in [("V4660", "46-60"), ("V6175", "61-75"), ("V7690", "76-90+")]]))
-                        if _va_fut and _vb_fut:
-                            _copia_fut.append("IA VENTANAS 2P cruce: " + " | ".join([f"{_lab} {(_vp_fut(_va_fut, f'{_tag}_Totales_Local_%') + _vp_fut(_vb_fut, f'{_tag}_Totales_Visitante_%')) / 2:.1f}%" for _tag, _lab in [("V4660", "46-60"), ("V6175", "61-75"), ("V7690", "76-90+")]]))
+#
                     for _nom_e, _cond_e in [(r['HomeTeam'], "Local"), (r['AwayTeam'], "Visitante")]:
                         _e_fut = _etq_fut.get(_alias.get(str(_nom_e).upper().strip(), str(_nom_e).upper().strip()), {})
                         _e_tot = str(_e_fut.get("Etiqueta_Total", "") or "").strip()
@@ -7154,6 +7152,12 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                         def _mg_x(_lst):
                             return f"gana2+ {sum(1 for _x in _lst if _x[1] - _x[2] >= 2)} gana1 {sum(1 for _x in _lst if _x[1] - _x[2] == 1)} empate {sum(1 for _x in _lst if _x[1] == _x[2])} pierde1 {sum(1 for _x in _lst if _x[2] - _x[1] == 1)} pierde2+ {sum(1 for _x in _lst if _x[2] - _x[1] >= 2)}"
                         _copia_fut.append(f"IA MARGEN {_nom_x}: {_cond_x} {_mg_x(_dist_x)} | ult5 total {_mg_x(_rach_x[-5:])}")
+                        def _htft_x(_lst):
+                            def _sub_htft(_fn):
+                                _s_htft = [_x for _x in _lst if _fn(_x)]
+                                return f"{len(_s_htft)}->G{sum(1 for _x in _s_htft if _x[1] > _x[2])} E{sum(1 for _x in _s_htft if _x[1] == _x[2])} P{sum(1 for _x in _s_htft if _x[1] < _x[2])}"
+                            return f"ganandoHT {_sub_htft(lambda _x: _x[3] > _x[4])} | empatandoHT {_sub_htft(lambda _x: _x[3] == _x[4])} | perdiendoHT {_sub_htft(lambda _x: _x[3] < _x[4])}"
+                        _copia_fut.append(f"IA HT/FT {_nom_x} {_cond_x}: {_htft_x(_dist_x)} | ult10 total {_htft_x(_rach_x[-10:])}")
                         _copia_fut.append(f"IA RACHA {_nom_x}: marcando {_r_x(lambda _x: _x[1] > 0)} | sin marcar {_r_x(lambda _x: _x[1] == 0)} | encajando {_r_x(lambda _x: _x[2] > 0)} | porteria0 {_r_x(lambda _x: _x[2] == 0)} | invicto {_r_x(lambda _x: _x[1] >= _x[2])} | sin ganar {_r_x(lambda _x: _x[1] <= _x[2])} | ULT5 {_cond_x} G{sum(1 for _x in _u5c_x if _x[1] > _x[2])} E{sum(1 for _x in _u5c_x if _x[1] == _x[2])} P{sum(1 for _x in _u5c_x if _x[1] < _x[2])} GF{sum(_x[1] for _x in _u5c_x)} GC{sum(_x[2] for _x in _u5c_x)} BTTS {sum(1 for _x in _u5c_x if _x[1] > 0 and _x[2] > 0)}/{len(_u5c_x)} Over2,5 {sum(1 for _x in _u5c_x if _x[1] + _x[2] > 2)}/{len(_u5c_x)}")
                     _eq_niv = _alias.get(str(_nom_x).upper().strip(), str(_nom_x).upper().strip())
                     _n_eq_niv = _equipos_liga_fut.get(_liga, 24) or 24
