@@ -6782,10 +6782,12 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
             for _b in [pathlib.Path(_nom), pathlib.Path(__file__).parent.resolve() / _nom]:
                 if _b.exists():
                     try:
-                        _d = pd.read_parquet(_b) if _nom.endswith(".parquet") else pd.read_csv(_b)
-                        _col_eq = [c for c in _d.columns if "equipo" in str(c).lower()][0]
-                        _d["Equipo_UP"] = _d[_col_eq].astype(str).str.upper().str.strip()
-                        return _d.set_index("Equipo_UP").to_dict("index")
+                        _d = pd.read_parquet(_b) if _nom.endswith(".parquet") else pd.read_csv(_b, encoding="utf-8-sig")
+                        _sal = {}
+                        for _, _f in _d.iterrows():
+                            _sal[(str(_f["Equipo_UP"]).upper().strip(), str(_f["Lado"]).strip(), str(_f["Vs"]).strip())] = str(_f["Linea"]).strip()
+                        if _sal:
+                            return _sal
                     except:
                         pass
         return {}
@@ -6797,24 +6799,26 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                 if _b.exists():
                     try:
                         _d = pd.read_parquet(_b) if _nom.endswith(".parquet") else pd.read_csv(_b, on_bad_lines="skip")
-                        _col_eq = [c for c in _d.columns if any(_t in str(c).lower() for _t in ("equipo", "team"))][0]
-                        _col_jug = [c for c in _d.columns if any(_t in str(c).lower() for _t in ("jugador", "player", "goleador", "autor"))][0]
-                        _d["_eq"] = _d[_col_eq].astype(str).str.upper().str.strip()
-                        _d["_jug"] = _d[_col_jug].astype(str).str.strip()
-                        def _clave_jug(_j):
-                            _p = [x.strip(".") for x in str(_j).lower().split() if x.strip(".")]
-                            return (_p[-1] + " " + _p[0][0]) if len(_p) >= 2 else str(_j).lower()
-                        _d["_clave"] = _d["_jug"].map(_clave_jug)
+                        if "tipo" in _d.columns:
+                            _d = _d[~_d["tipo"].astype(str).str.contains("Missed", na=False)]
+                        _col_eq = "equipo" if "equipo" in _d.columns else [c for c in _d.columns if "equipo" in str(c).lower()][0]
+                        _col_jug = "jugador" if "jugador" in _d.columns else [c for c in _d.columns if any(_t in str(c).lower() for _t in ("jugador", "player", "goleador", "autor"))][0]
+                        _conteo = {}
+                        for _eq_raw, _jug_raw in zip(_d[_col_eq], _d[_col_jug]):
+                            _eq = str(_eq_raw).upper().strip()
+                            _jug = str(_jug_raw).strip()
+                            if not _eq or not _jug or _jug.lower() in ("nan", "none"):
+                                continue
+                            _p = [x.strip(".") for x in _jug.lower().split() if x.strip(".")]
+                            _clave = (_p[-1] + " " + _p[0][0]) if len(_p) >= 2 else _jug.lower()
+                            _conteo.setdefault(_eq, {}).setdefault(_clave, []).append(_jug)
                         _sal = {}
-                        for _eq, _g in _d.groupby("_eq"):
-                            _top = _g["_clave"].value_counts()
-                            _tot = len(_g)
-                            _partes = []
-                            for _c, _n in _top.head(3).items():
-                                _nom_j = max(_g.loc[_g["_clave"] == _c, "_jug"], key=len)
-                                _partes.append(f"{_nom_j} {_n} ({_n / _tot * 100:.0f}%)")
-                            _sal[_eq] = ", ".join(_partes) + f" de {_tot} goles"
-                        return _sal
+                        for _eq, _jugs in _conteo.items():
+                            _tot = sum(len(_v) for _v in _jugs.values())
+                            _top = sorted(_jugs.values(), key=len, reverse=True)[:3]
+                            _sal[_eq] = ", ".join(f"{max(_v, key=len)} {len(_v)} ({len(_v) / _tot * 100:.0f}%)" for _v in _top) + f" de {_tot} goles"
+                        if _sal:
+                            return _sal
                     except:
                         pass
         return {}
@@ -7091,7 +7095,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                         _copia_fut.append(f"IA CORN RIESGO {r['HomeTeam']} Local: {_r_h}")
                     if _r_a:
                         _copia_fut.append(f"IA CORN RIESGO {r['AwayTeam']} Visitante: {_r_a}")
-                for _nom_x, _s_x, _cond_x, _corn_f_x, _corn_c_x in [(r['HomeTeam'], _sa_ia, "Local", _ch_corn["lf"], _ch_corn["lc"]), (r['AwayTeam'], _sb_ia, "Visitante", _ca_corn["vf"], _ca_corn["vc"])]:
+                for _nom_x, _s_x, _cond_x, _corn_f_x, _corn_c_x, _pos_rival_x in [(r['HomeTeam'], _sa_ia, "Local", _ch_corn["lf"], _ch_corn["lc"], _ca[0] if _ca else 0), (r['AwayTeam'], _sb_ia, "Visitante", _ca_corn["vf"], _ca_corn["vc"], _ch[0] if _ch else 0)]:
                     _n_x = _s_x.get("_n", 0)
                     if not _n_x:
                         continue
@@ -7116,22 +7120,22 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                         return ", ".join(f"{_k} {_v}/{_n_x}" for _k, _v in sorted(_d.items(), key=lambda x: -x[1])[:4])
                     if _s_x.get("_marc_ft"):
                         _copia_fut.append(f"IA MARCADORES REALES {_nom_x} {_cond_x} (GF-GC): HT {_top_marc_x(_s_x.get('_marc_ht', {}))} | FT {_top_marc_x(_s_x['_marc_ft'])}")
-                    _niv_x = _nivel_fut.get(_alias.get(str(_nom_x).upper().strip(), str(_nom_x).upper().strip()), {})
+                    _eq_niv = _alias.get(str(_nom_x).upper().strip(), str(_nom_x).upper().strip())
+                    _n_eq_niv = _equipos_liga_fut.get(_liga, 24) or 24
+                    _cat_niv = "ARRIBA" if _pos_rival_x and _pos_rival_x <= (_n_eq_niv + 2) // 3 else "MEDIA" if _pos_rival_x and _pos_rival_x <= (2 * _n_eq_niv + 2) // 3 else "ABAJO"
                     _niv_salio = False
-                    for _col_niv, _val_niv in _niv_x.items():
-                        _txt_niv = str(_val_niv or "").strip()
-                        if _txt_niv.lower() in ("", "nan", "none"):
-                            continue
-                        if _cond_x.lower() in str(_col_niv).lower() and ("nivel" in str(_col_niv).lower() or "etiqueta" in str(_col_niv).lower()):
-                            _copia_fut.append(f"IA NIVEL RIVAL {_nom_x} {_cond_x}: " + _txt_niv.replace(chr(10), " | "))
+                    for _vs_niv in ([_cat_niv, "MEDIA+ABAJO"] if _cat_niv != "ARRIBA" else [_cat_niv]):
+                        _txt_niv = _nivel_fut.get((_eq_niv, _cond_x, _vs_niv), "")
+                        if _txt_niv:
+                            _copia_fut.append(f"IA NIVEL RIVAL {_nom_x} {_cond_x}: {_txt_niv}")
+                            _niv_salio = True
+                    if _cat_niv == "ARRIBA":
+                        _txt_niv = _nivel_fut.get((_eq_niv, "Total", "ARRIBA"), "")
+                        if _txt_niv:
+                            _copia_fut.append(f"IA NIVEL RIVAL {_nom_x} Total: {_txt_niv}")
                             _niv_salio = True
                     if not _niv_salio:
-                        if not _nivel_fut:
-                            _copia_fut.append(f"IA NIVEL RIVAL {_nom_x} {_cond_x}: SIN DATOS, archivo no cargado")
-                        elif not _niv_x:
-                            _copia_fut.append(f"IA NIVEL RIVAL {_nom_x} {_cond_x}: equipo no encontrado en el archivo")
-                        else:
-                            _copia_fut.append(f"IA NIVEL RIVAL {_nom_x} {_cond_x}: columnas=" + ",".join(str(_c) for _c in _niv_x.keys()))
+                        _copia_fut.append(f"IA NIVEL RIVAL {_nom_x} {_cond_x}: SIN DATOS, archivo no cargado" if not _nivel_fut else f"IA NIVEL RIVAL {_nom_x} {_cond_x}: sin fila vs {_cat_niv}")
                     _gol_x = _goleadores_fut.get(_alias.get(str(_nom_x).upper().strip(), str(_nom_x).upper().strip()), "")
                     if _gol_x:
                         _copia_fut.append(f"IA GOLEADOR {_nom_x}: {_gol_x}")
