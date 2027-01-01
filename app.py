@@ -6357,6 +6357,36 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _partes_todo.append("COINCIDENCIAS CRUCE - A Local + B Visitante (los 2 > 50%)\n" + _limpio_cruce("<br>".join(_coins)))
                 if "_murales_txt" in locals() and _murales_txt:
                     _partes_todo.append(_limpio_cruce("\n\n".join(_murales_txt)))
+                try:
+                    _nivel_txt = []
+                    for _nom_niv in ["Estadisticas-Etiquetas-Nivel.parquet", "Estadisticas-Etiquetas-Nivel.csv"]:
+                        _df_niv = None
+                        for _b_niv in [pathlib.Path(_nom_niv), pathlib.Path(__file__).parent.resolve() / _nom_niv]:
+                            if _b_niv.exists():
+                                _df_niv = pd.read_parquet(_b_niv) if _nom_niv.endswith(".parquet") else pd.read_csv(_b_niv)
+                                break
+                        if _df_niv is not None and "Equipo" in _df_niv.columns:
+                            _df_niv["Equipo_UP"] = _df_niv["Equipo"].astype(str).str.upper().str.strip()
+                            _map_niv = _df_niv.set_index("Equipo_UP").to_dict("index")
+                            for _eq_niv, _cond_niv in [(eqA_cruce, "Local"), (eqB_cruce, "Visitante")]:
+                                _fila_niv = _map_niv.get(_eq_niv.upper().strip(), {})
+                                _lineas_niv = []
+                                for _k_niv, _v_niv in _fila_niv.items():
+                                    _kl_niv = str(_k_niv).lower()
+                                    if not any(_x in _kl_niv for _x in ("etiqueta", "nivel", "texto")):
+                                        continue
+                                    if _cond_niv.lower() not in _kl_niv and "total" not in _kl_niv:
+                                        continue
+                                    _txt_niv = str(_v_niv or "").strip()
+                                    if _txt_niv and _txt_niv.lower() != "nan" and _txt_niv not in _lineas_niv:
+                                        _lineas_niv.append(_txt_niv)
+                                if _lineas_niv:
+                                    _nivel_txt.append("🏷 NIVEL RIVAL " + _eq_niv + " " + _cond_niv + "\n" + "\n".join(_lineas_niv))
+                            break
+                    if _nivel_txt:
+                        _partes_todo.append("\n\n".join(_nivel_txt))
+                except:
+                    pass
                 _partes_todo.append(_limpio_cruce(_bloque_minutos()))
                 _partes_todo.append(_limpio_cruce(_bloque_ult6(eqA_cruce)))
                 _partes_todo.append(_limpio_cruce(_bloque_ult6(eqB_cruce)))
