@@ -6371,8 +6371,35 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _partes_todo.append(f"CRUCE REAL: {eqA_cruce} (Local {len(dfA_loc)}) + {eqB_cruce} (Visitante {len(dfB_vis)})\nMedia goles/partido cruce: {cruce_tot_avg} | BTTS SI cruce: {cruce_btts}% | Over 1.5 cruce: {cruce_over15}% | Over 2.5 cruce: {cruce_over25}% | HT Over 0.5 cruce: {cruce_ht05}%")
                 if "_coins" in locals() and _coins:
                     _partes_todo.append("COINCIDENCIAS CRUCE - A Local + B Visitante (los 2 > 50%)\n" + _limpio_cruce("<br>".join(_coins)))
+                def _sin_ruido_copia(_txt):
+                    _out = []
+                    _en_etiqueta = False
+                    _en_franjas = False
+                    for _l in str(_txt).split("\n"):
+                        if _l.startswith("🏷 ETIQUETA") or _l.startswith("etiqueta "):
+                            _en_etiqueta = True
+                            _out.append(_l)
+                            continue
+                        if _en_etiqueta and _l.strip() in ("Local:", "Visitante:"):
+                            _en_etiqueta = False
+                            _out.append(_l)
+                            continue
+                        if _en_etiqueta and (_l.startswith("MURAL ") or _l.startswith("mural ")):
+                            _en_etiqueta = False
+                        elif _en_etiqueta:
+                            continue
+                        if _l.startswith("FRANJAS GOLES"):
+                            _en_franjas = True
+                            continue
+                        if _en_franjas and _re_cruce.match(r"^\d\d-\d\d\+?: Favor", _l):
+                            continue
+                        _en_franjas = False
+                        if _re_cruce.search(r"\bJ\d+\(", _l) and _re_cruce.match(r"^(🏠Local|✈Visitante|Local|Visitante)( G| E| P)?:", _l):
+                            continue
+                        _out.append(_l)
+                    return "\n".join(_out)
                 if "_murales_txt" in locals() and _murales_txt:
-                    _partes_todo.append(_limpio_cruce("\n\n".join(_murales_txt)))
+                    _partes_todo.append(_sin_ruido_copia(_limpio_cruce("\n\n".join(_murales_txt))))
                 try:
                     _nivel_txt = []
                     for _nom_niv in ["Estadisticas-Etiquetas-Nivel.parquet", "Estadisticas-Etiquetas-Nivel.csv"]:
@@ -6397,6 +6424,94 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         _partes_todo.append("\n\n".join(_nivel_txt))
                 except Exception as _e_niv:
                     _partes_todo.append(f"NIVEL RIVAL error: {_e_niv!r}")
+                try:
+                    _ia = ["🧠 IA EXTRA"]
+                    def _df_cond(_eq, _cond):
+                        _up = _eq.upper().strip()
+                        _d = df_lc[df_lc['HomeNorm'] == _up] if _cond == "Local" else df_lc[df_lc['AwayNorm'] == _up]
+                        return _d.sort_values('Date')
+                    def _gf_gc(_d, _eq):
+                        _up = _eq.upper().strip()
+                        _loc = _d['HomeNorm'] == _up
+                        return (np.where(_loc, _d['FTHG'], _d['FTAG']), np.where(_loc, _d['FTAG'], _d['FTHG']),
+                                np.where(_loc, _d['HTHG'], _d['HTAG']), np.where(_loc, _d['HTAG'], _d['HTHG']))
+                    for _eq, _cond, _v in [(eqA_cruce, "Local", _vA), (eqB_cruce, "Visitante", _vB)]:
+                        _up = _eq.upper().strip()
+                        _dtot = df_cruce[(df_cruce['HomeNorm'] == _up) | (df_cruce['AwayNorm'] == _up)].sort_values('Date')
+                        _dcond = _df_cond(_eq, _cond)
+                        if len(_dtot):
+                            _ult = _dtot['Date'].max()
+                            _dias = max(0, (pd.Timestamp.now().normalize() - _ult.normalize()).days)
+                            _carga = int(((_ult - _dtot['Date']).dt.days <= 14).sum())
+                            _ia.append(f"{_eq}: ultimo {_ult.strftime('%d-%m')} hace {_dias} dias | {_carga} pj en 14 dias hasta ese | {_cond} {len(_dcond)} pj")
+                        if _v and int(float(_v.get('Partidos_Total', 0) or 0)) != len(_dtot):
+                            _ia.append(f"⚠ DATOS {_eq}: ventanas {int(float(_v.get('Partidos_Total', 0) or 0))} pj vs base {len(_dtot)} pj, falta ejecutar el 20")
+                    if '_expA' in locals() and _expA > 0 and _expB > 0:
+                        def _pois(_l, _k):
+                            return _math_live.exp(-_l) * _l ** _k / _math_live.factorial(_k)
+                        _p1 = sum(_pois(_expA, _i) * _pois(_expB, _j) for _i in range(10) for _j in range(10) if _i > _j)
+                        _px = sum(_pois(_expA, _i) * _pois(_expB, _i) for _i in range(10))
+                        _esc = sorted([(_pois(_expA, _i) * _pois(_expB, _j), _i, _j) for _i in range(6) for _j in range(6)], reverse=True)[:6]
+                        _m1 = sum(_pois(_expA, _i) * _pois(_expB, _j) for _i in range(10) for _j in range(10) if abs(_i - _j) == 1)
+                        _ia.append(f"1X2 Poisson: 1 {_p1*100:.0f}% X {_px*100:.0f}% 2 {(1-_p1-_px)*100:.0f}% | margen 1 gol {_m1*100:.0f}% | 2+ {(1-_px-_m1)*100:.0f}%")
+                        _ia.append("Marcadores: " + ", ".join([f"{_i}-{_j} {_p*100:.0f}%" for _p, _i, _j in _esc]))
+                        _lam2 = max(_lam - _lam_ht, 0)
+                        _ia.append(f"2ª parte esperados {_lam2:.2f} | gol 2ª {(1-_math_live.exp(-_lam2))*100:.0f}% | 2+ goles 2ª {(1-_math_live.exp(-_lam2)*(1+_lam2))*100:.0f}%")
+                    _marca2 = []
+                    for _eq, _cond in [(eqA_cruce, "Local"), (eqB_cruce, "Visitante")]:
+                        _d = _df_cond(_eq, _cond)
+                        _gf, _gc, _gh, _ch = _gf_gc(_d, _eq)
+                        if len(_d):
+                            _marca2.append(f"{_eq} marca2ª {np.mean((_gf-_gh) > 0)*100:.0f}% encaja2ª {np.mean((_gc-_ch) > 0)*100:.0f}% ambas {np.mean(((_gf-_gh) > 0) & (_gh > 0))*100:.0f}%")
+                    if _marca2:
+                        _ia.append(" | ".join(_marca2))
+                    if _vA or _vB:
+                        _ia.append("Ventanas cruce 2ª: " + " | ".join([f"{_lab} {(_pct_mural(_vA, f'{_tag}_Totales_Local_%') + _pct_mural(_vB, f'{_tag}_Totales_Visitante_%'))/2:.0f}%" for _tag, _lab in [("V4660", "46-60"), ("V6175", "61-75"), ("V7690", "76-90+")]]))
+                    def _med_cond(_eq, _cond, _col_l, _col_v):
+                        _d = _df_cond(_eq, _cond)
+                        if not len(_d):
+                            return 0.0, 0.0
+                        _f = pd.to_numeric(_d[_col_l if _cond == "Local" else _col_v], errors='coerce').fillna(0).mean()
+                        _c = pd.to_numeric(_d[_col_v if _cond == "Local" else _col_l], errors='coerce').fillna(0).mean()
+                        return float(_f), float(_c)
+                    for _lab, _cl, _cv in [("TP", "HST", "AST"), ("Tiros", "HS", "AS"), ("Faltas", "HF", "AF"), ("Amarillas", "HY", "AY")]:
+                        _af, _ac = _med_cond(eqA_cruce, "Local", _cl, _cv)
+                        _bf, _bc = _med_cond(eqB_cruce, "Visitante", _cl, _cv)
+                        if _af or _bf:
+                            _ia.append(f"{_lab} esperados cruce: {eqA_cruce} {(_af+_bc)/2:.1f} | {eqB_cruce} {(_bf+_ac)/2:.1f}")
+                    for _eq, _cond in [(eqA_cruce, "Local"), (eqB_cruce, "Visitante")]:
+                        _d = _df_cond(_eq, _cond)
+                        _est = []
+                        for _lab, _col in [("posesion", "HomePos" if _cond == "Local" else "AwayPos"), ("pases", "HomePasses" if _cond == "Local" else "AwayPasses"), ("paradas", "HomeSaves" if _cond == "Local" else "AwaySaves")]:
+                            if _col in _d.columns and len(_d):
+                                _val = pd.to_numeric(_d[_col], errors='coerce').mean()
+                                if pd.notna(_val) and _val > 0:
+                                    _est.append(f"{_lab} {_val:.0f}" + ("%" if _lab == "posesion" else ""))
+                        if _est:
+                            _ia.append(f"Estilo {_eq} {_cond}: " + " | ".join(_est))
+                        _up = _eq.upper().strip()
+                        _dtot = df_lc[(df_lc['HomeNorm'] == _up) | (df_lc['AwayNorm'] == _up)].sort_values('Date')
+                        _tend = []
+                        for _n in (3, 6):
+                            _sub = _dtot.tail(_n)
+                            _gf, _gc, _gh, _ch = _gf_gc(_sub, _eq)
+                            _tp = np.where(_sub['HomeNorm'] == _up, _sub['HST'], _sub['AST'])
+                            _cn = np.where(_sub['HomeNorm'] == _up, _sub['HC'], _sub['AC'])
+                            _tend.append(f"ult{_n} GF {np.mean(_gf):.1f} GC {np.mean(_gc):.1f} TP {np.mean(_tp):.1f} corn {np.mean(_cn):.1f}")
+                        _ia.append(f"Tendencia {_eq} Total: " + " | ".join(_tend))
+                        _gf, _gc, _gh, _ch = _gf_gc(_d, _eq)
+                        _combos = {}
+                        for _a, _b, _c, _e in zip(_gh, _ch, _gf, _gc):
+                            _k = ("G" if _a > _b else "E" if _a == _b else "P") + "->" + ("G" if _c > _e else "E" if _c == _e else "P")
+                            _combos[_k] = _combos.get(_k, 0) + 1
+                        _top = sorted(_combos.items(), key=lambda _x: -_x[1])[:3]
+                        _ia.append(f"HT/FT {_eq} {_cond}: " + ", ".join([f"{_k} {_v}/{len(_d)}" for _k, _v in _top]))
+                    _h2h = df_cruce[((df_cruce['HomeNorm'] == eqA_cruce.upper().strip()) & (df_cruce['AwayNorm'] == eqB_cruce.upper().strip())) | ((df_cruce['HomeNorm'] == eqB_cruce.upper().strip()) & (df_cruce['AwayNorm'] == eqA_cruce.upper().strip()))].sort_values('Date').tail(3)
+                    for _, _r in _h2h.iterrows():
+                        _ia.append(f"H2H {_r['Date'].strftime('%d-%m-%y')} {_r['HomeTeam']} {int(_r['FTHG'])}-{int(_r['FTAG'])} {_r['AwayTeam']} (HT {int(_r['HTHG'])}-{int(_r['HTAG'])})")
+                    _partes_todo.append("\n".join(_ia))
+                except Exception as _e_ia:
+                    _partes_todo.append(f"IA EXTRA error: {_e_ia!r}")
                 _partes_todo.append(_limpio_cruce(_bloque_minutos()))
                 _partes_todo.append(_limpio_cruce(_bloque_ventanas(eqA_cruce, _vA, "Local")))
                 _partes_todo.append(_limpio_cruce(_bloque_ventanas(eqB_cruce, _vB, "Visitante")))
@@ -6434,8 +6549,8 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _partes_todo.append(f"ROMPE PATRON error: {_e_rp!r}")
                 _partes_todo.append(_limpio_cruce(_bloque_ult6(eqA_cruce)))
                 _partes_todo.append(_limpio_cruce(_bloque_ult6(eqB_cruce)))
-                _partes_todo.append(_limpio_cruce(bloque_f2(eqA_cruce, sA_f2, sB_f2)))
-                _partes_todo.append(_limpio_cruce(bloque_f2(eqB_cruce, sB_f2, sA_f2)))
+                _partes_todo.append(_sin_ruido_copia(_limpio_cruce(bloque_f2(eqA_cruce, sA_f2, sB_f2))))
+                _partes_todo.append(_sin_ruido_copia(_limpio_cruce(bloque_f2(eqB_cruce, sB_f2, sA_f2))))
                 if "_p_live" in locals():
                     _partes_todo.append(f"2º GOL HT: {_p_live*100:.0f}% {_verd_live}\n{_hist_txt_live}Equipos gf/gc {_p_eq_live*100:.0f}% | Marca/encaja {_p_marca_live*100:.0f}% | Exp HT {_exp_live:.2f} (1er gol min {_min1_live}, actual min {_actual_live}, marcó {_quien_live})")
                 try:
