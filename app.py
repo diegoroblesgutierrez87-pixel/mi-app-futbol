@@ -6506,7 +6506,51 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             _combos[_k] = _combos.get(_k, 0) + 1
                         _top = sorted(_combos.items(), key=lambda _x: -_x[1])[:3]
                         _ia.append(f"HT/FT {_eq} {_cond}: " + ", ".join([f"{_k} {_v}/{len(_d)}" for _k, _v in _top]))
-                    _h2h = df_cruce[((df_cruce['HomeNorm'] == eqA_cruce.upper().strip()) & (df_cruce['AwayNorm'] == eqB_cruce.upper().strip())) | ((df_cruce['HomeNorm'] == eqB_cruce.upper().strip()) & (df_cruce['AwayNorm'] == eqA_cruce.upper().strip()))].sort_values('Date').tail(3)
+                    for _eq, _cond in [(eqA_cruce, "Local"), (eqB_cruce, "Visitante")]:
+                        _up = _eq.upper().strip()
+                        _d = _df_cond(_eq, _cond)
+                        _est_min = {"ganando": 0, "empatando": 0, "perdiendo": 0}
+                        _est_gf = {"ganando": 0, "empatando": 0, "perdiendo": 0}
+                        _est_gc = {"ganando": 0, "empatando": 0, "perdiendo": 0}
+                        _tipos = {}
+                        for _, _r in _d.iterrows():
+                            _fid = str(_r.get('fixture_id', '')).split('.')[0]
+                            _goles = []
+                            for _e in ev_cruce.get(_fid, []):
+                                _tp = str(_e.get('tipo', '')).lower()
+                                if 'missed' in _tp:
+                                    continue
+                                _fav = str(_e.get('team', '')).upper().strip() == _up
+                                _goles.append((int(_e.get('m', 0)), _fav))
+                                _clave = ("F " if _fav else "C ") + ("penalti" if 'penalty' in _tp else "propia" if 'own' in _tp else "cabeza" if 'head' in _tp else "falta" if 'free' in _tp else "jugada")
+                                _tipos[_clave] = _tipos.get(_clave, 0) + 1
+                            _goles.sort()
+                            _dif, _prev = 0, 0
+                            for _min, _fav in _goles:
+                                _est = "ganando" if _dif > 0 else "empatando" if _dif == 0 else "perdiendo"
+                                _est_min[_est] += max(0, min(_min, 90) - _prev)
+                                if _fav:
+                                    _est_gf[_est] += 1
+                                    _dif += 1
+                                else:
+                                    _est_gc[_est] += 1
+                                    _dif -= 1
+                                _prev = min(_min, 90)
+                            _est = "ganando" if _dif > 0 else "empatando" if _dif == 0 else "perdiendo"
+                            _est_min[_est] += max(0, 90 - _prev)
+                        _tot_min = sum(_est_min.values()) or 1
+                        _ia.append(f"Estado {_eq} {_cond}: " + " | ".join([f"{_k} {_est_min[_k]/_tot_min*100:.0f}% tiempo GF{_est_gf[_k]} GC{_est_gc[_k]}" for _k in ("ganando", "empatando", "perdiendo")]))
+                        if _tipos:
+                            _ia.append(f"Tipo gol {_eq} {_cond}: " + ", ".join([f"{_k} {_v}" for _k, _v in sorted(_tipos.items(), key=lambda _x: -_x[1])]))
+                        _d6 = _d.tail(6)
+                        if len(_d6):
+                            _gf6, _gc6, _gh6, _ch6 = _gf_gc(_d6, _eq)
+                            _tp6 = np.where(_d6['HomeNorm'] == _up, _d6['HST'], _d6['AST'])
+                            _cn6 = np.where(_d6['HomeNorm'] == _up, _d6['HC'], _d6['AC'])
+                            _cnc6 = np.where(_d6['HomeNorm'] == _up, _d6['AC'], _d6['HC'])
+                            _am6 = np.where(_d6['HomeNorm'] == _up, _d6['HY'], _d6['AY'])
+                            _pos6 = pd.to_numeric(np.where(_d6['HomeNorm'] == _up, _d6['AwayClasPos'], _d6['HomeClasPos']), errors='coerce')
+                            _ia.append(f"Ult6 {_eq} {_cond}: GF {np.mean(_gf6):.1f} GC {np.mean(_gc6):.1f} TP {np.mean(_tp6):.1f} corn F{np.mean(_cn6):.1f} C{np.mean(_cnc6):.1f} amar {np.mean(_am6):.1f} | rival medio {np.nanmean(_pos6):.0f}º | sin marcar {int(np.sum(_gf6 == 0))}/6 portería0 {int(np.sum(_gc6 == 0))}/6") & (df_cruce['AwayNorm'] == eqB_cruce.upper().strip())) | ((df_cruce['HomeNorm'] == eqB_cruce.upper().strip()) & (df_cruce['AwayNorm'] == eqA_cruce.upper().strip()))].sort_values('Date').tail(3)
                     for _, _r in _h2h.iterrows():
                         _ia.append(f"H2H {_r['Date'].strftime('%d-%m-%y')} {_r['HomeTeam']} {int(_r['FTHG'])}-{int(_r['FTAG'])} {_r['AwayTeam']} (HT {int(_r['HTHG'])}-{int(_r['HTAG'])})")
                     _partes_todo.append("\n".join(_ia))
