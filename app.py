@@ -6385,10 +6385,10 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                 if _lineas_niv:
                                     _nivel_txt.append("🏷 NIVEL RIVAL " + _eq_niv + " " + _cond_niv + "\n" + "\n".join(_lineas_niv))
                             break
-                    if _nivel_txt:
-                        _partes_todo.append("\n\n".join(_nivel_txt))
-                except:
-                    pass
+                    _dbg_niv = [str(_p.name) for _r in [pathlib.Path.cwd(), pathlib.Path(__file__).parent.resolve()] for _p in _r.glob("*[Nn]ivel*")]
+                    _partes_todo.append("NIVEL DEBUG archivos: " + (", ".join(sorted(set(_dbg_niv))) or "ninguno") + ("\n" + "\n\n".join(_nivel_txt) if _nivel_txt else " | sin lineas"))
+                except Exception as _e_niv:
+                    _partes_todo.append(f"NIVEL DEBUG error: {_e_niv!r}")
                 _partes_todo.append(_limpio_cruce(_bloque_minutos()))
                 _partes_todo.append(_limpio_cruce(_bloque_ult6(eqA_cruce)))
                 _partes_todo.append(_limpio_cruce(_bloque_ult6(eqB_cruce)))
