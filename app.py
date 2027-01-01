@@ -5109,20 +5109,6 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 # --- CRUCE COMBINADO: A en casa + B fuera (el escenario real del partido) ---
                 # Si cond = Todos, el cruce usa A Local + B Visitante. Si cond = Local/Visitante, usa esa condicion para ambos.
                 if cond_cruce == "Todos":
-                    sA_cruce, _ = stats_equipo(df_lc[df_lc['HomeNorm'] == eqA_cruce.upper().strip()] if False else df_lc, eqA_cruce)  # placeholder, se recalcula abajo
-                    # Recalculo limpio para cruce
-                    def stats_cond(equipo, cond):
-                        up = equipo.upper().strip()
-                        if cond == "Local":
-                            dd = df_lc[df_lc['HomeNorm'] == up]
-                        else:
-                            dd = df_lc[df_lc['AwayNorm'] == up]
-                        # Reutiliza stats_equipo con df ya filtrado por condicion: truco -> pasa df filtrado y cond Todos
-                        # Para no tocar stats_equipo, calculamos aqui con cond forzado
-                        orig = cond_cruce
-                        return None
-                    # Version simple: A Local y B Visitante con stats_equipo pero filtrando df antes
-                    # stats_equipo con cond=Todos sobre df ya filtrado = mismo resultado
                     dfA_loc = df_lc[df_lc['HomeNorm'] == eqA_cruce.upper().strip()]
                     dfB_vis = df_lc[df_lc['AwayNorm'] == eqB_cruce.upper().strip()]
                     # Calculo manual rapido para el cruce: media de goles totales del partido en esos contextos
@@ -5242,25 +5228,6 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             bA = bB = ""
                         _out += f"<tr style='border-bottom:1px solid #D9D9D9'><td style='padding:3px 6px;font-weight:900'>{fuego}{label}{_lab}</td><td style='padding:3px 6px;text-align:center'><span style='{bA}'>{fuego}{va}{suf}</span></td><td style='padding:3px 6px;text-align:center'><span style='{bB}'>{fuego}{vb}{suf}</span></td></tr>"
                     return _out
-                    # Verde = los 2 >50. Gris flojito = solo uno >50. Fuego = los 2 >=75
-                    bA = ""
-                    bB = ""
-                    fuego = ""
-                    try:
-                        fa = float(va)
-                        fb = float(vb)
-                        if suf == "%" and fa >= 75 and fb >= 75:
-                            fuego = "🔥 "
-                        if suf == "%" and fa > 50 and fb > 50:
-                            bA = "background:#00c853;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
-                            bB = "background:#00c853;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
-                        elif suf == "%" and fa > 50:
-                            bA = "background:#D9D9D9;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
-                        elif suf == "%" and fb > 50:
-                            bB = "background:#D9D9D9;color:#000;font-weight:900;padding:1px 6px;border-radius:3px"
-                    except:
-                        bA = bB = ""
-                    return f"<tr style='border-bottom:1px solid #D9D9D9'><td style='padding:3px 6px;font-weight:900'>{fuego}{label}</td><td style='padding:3px 6px;text-align:center'><span style='{bA}'>{fuego}{va}{suf}</span></td><td style='padding:3px 6px;text-align:center'><span style='{bB}'>{fuego}{vb}{suf}</span></td></tr>"
 
                 html_cruce = f"""
                 <div style='font-family:monospace;font-size:11px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:6px;overflow-x:auto'>
@@ -6550,7 +6517,8 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             _cnc6 = np.where(_d6['HomeNorm'] == _up, _d6['AC'], _d6['HC'])
                             _am6 = np.where(_d6['HomeNorm'] == _up, _d6['HY'], _d6['AY'])
                             _pos6 = pd.to_numeric(np.where(_d6['HomeNorm'] == _up, _d6['AwayClasPos'], _d6['HomeClasPos']), errors='coerce')
-                            _ia.append(f"Ult6 {_eq} {_cond}: GF {np.mean(_gf6):.1f} GC {np.mean(_gc6):.1f} TP {np.mean(_tp6):.1f} corn F{np.mean(_cn6):.1f} C{np.mean(_cnc6):.1f} amar {np.mean(_am6):.1f} | rival medio {np.nanmean(_pos6):.0f}º | sin marcar {int(np.sum(_gf6 == 0))}/6 portería0 {int(np.sum(_gc6 == 0))}/6") & (df_cruce['AwayNorm'] == eqB_cruce.upper().strip())) | ((df_cruce['HomeNorm'] == eqB_cruce.upper().strip()) & (df_cruce['AwayNorm'] == eqA_cruce.upper().strip()))].sort_values('Date').tail(3)
+                            _ia.append(f"Ult6 {_eq} {_cond}: GF {np.mean(_gf6):.1f} GC {np.mean(_gc6):.1f} TP {np.mean(_tp6):.1f} corn F{np.mean(_cn6):.1f} C{np.mean(_cnc6):.1f} amar {np.mean(_am6):.1f} | rival medio {np.nanmean(_pos6):.0f}º | sin marcar {int(np.sum(_gf6 == 0))}/6 portería0 {int(np.sum(_gc6 == 0))}/6")
+                    _h2h = df_cruce[((df_cruce['HomeNorm'] == eqA_cruce.upper().strip()) & (df_cruce['AwayNorm'] == eqB_cruce.upper().strip())) | ((df_cruce['HomeNorm'] == eqB_cruce.upper().strip()) & (df_cruce['AwayNorm'] == eqA_cruce.upper().strip()))].sort_values('Date').tail(3)
                     for _, _r in _h2h.iterrows():
                         _ia.append(f"H2H {_r['Date'].strftime('%d-%m-%y')} {_r['HomeTeam']} {int(_r['FTHG'])}-{int(_r['FTAG'])} {_r['AwayTeam']} (HT {int(_r['HTHG'])}-{int(_r['HTAG'])})")
                     _partes_todo.append("\n".join(_ia))
