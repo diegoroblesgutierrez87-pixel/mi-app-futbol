@@ -6559,10 +6559,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             _partes_todo.append("\n\n".join(_rp_txt))
                 except Exception as _e_rp:
                     _partes_todo.append(f"ROMPE PATRON error: {_e_rp!r}")
-                _partes_todo.append(_limpio_cruce(_bloque_ult6(eqA_cruce)))
-                _partes_todo.append(_limpio_cruce(_bloque_ult6(eqB_cruce)))
-                _partes_todo.append(_sin_ruido_copia(_limpio_cruce(bloque_f2(eqA_cruce, sA_f2, sB_f2))))
-                _partes_todo.append(_sin_ruido_copia(_limpio_cruce(bloque_f2(eqB_cruce, sB_f2, sA_f2))))
+                # Ult6 y FIX2 fuera de la copia: ya van en MINUTOS GOLES y en el MURAL
                 if "_p_live" in locals():
                     _partes_todo.append(f"2º GOL HT: {_p_live*100:.0f}% {_verd_live}\n{_hist_txt_live}Equipos gf/gc {_p_eq_live*100:.0f}% | Marca/encaja {_p_marca_live*100:.0f}% | Exp HT {_exp_live:.2f} (1er gol min {_min1_live}, actual min {_actual_live}, marcó {_quien_live})")
                 try:
