@@ -3693,6 +3693,43 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
         </button>
         """, height=55, scrolling=False)
 
+        def _gep_detalle_fix2(eq):
+            try:
+                _up = str(eq).upper().strip()
+                _df = df_fix2[(df_fix2['HomeNorm'] == _up) | (df_fix2['AwayNorm'] == _up)].copy()
+                _df = _df.sort_values('Jornada', ascending=False)
+                _html = [f"<div style='background:#fff;color:#000;font-weight:900;padding:2px 6px;margin:6px 0 2px 0;font-size:10px;border:1px solid #000'>{_up} G/E/P</div>"]
+                for _es_loc, _tit in [(True, "🏠 Local"), (False, "✈ Visitante")]:
+                    _grupos = {"G": [], "E": [], "P": []}
+                    for _, _rr in _df.iterrows():
+                        if (str(_rr.get('HomeTeam','')).upper().strip() == _up) != _es_loc: continue
+                        _hg = int(float(_rr.get('FTHG',0) or 0)); _ag = int(float(_rr.get('FTAG',0) or 0))
+                        _hthg = int(float(_rr.get('HTHG',0) or 0)); _htag = int(float(_rr.get('HTAG',0) or 0))
+                        _gf, _ga = (_hg, _ag) if _es_loc else (_ag, _hg)
+                        _letra = "G" if _gf > _ga else "E" if _gf == _ga else "P"
+                        _pos_riv = _rr.get('AwayClasPos') if _es_loc else _rr.get('HomeClasPos')
+                        _pos_propia = _rr.get('HomeClasPos') if _es_loc else _rr.get('AwayClasPos')
+                        try:
+                            _pr = int(float(_pos_riv)); _pp = int(float(_pos_propia))
+                            _flecha = "↑" if _pr < _pp else "↓" if _pr > _pp else ""
+                            _pos_txt = f"{_pr}º{_flecha}"
+                        except: _pos_txt = "?º"
+                        _j = "".join(c for c in str(_rr.get('Jornada','')) if c.isdigit()) or "?"
+                        _grupos[_letra].append(f"&nbsp;&nbsp;J{_j} vs {_pos_txt} {_hg}-{_ag} [{_hthg}-{_htag}]")
+                    _tot = sum(len(_v) for _v in _grupos.values())
+                    _html.append(f"<div style='background:#0A2342;color:#fff;font-weight:900;text-align:center;padding:2px;margin:6px 0 3px 0;border-radius:4px'>{_tit}: G{len(_grupos['G'])} E{len(_grupos['E'])} P{len(_grupos['P'])} /{_tot}</div>")
+                    for _letra, _lab, _col in [("G","GANA","#00c800"),("E","EMPATA","#ffcc00"),("P","PIERDE","#ff2a2a")]:
+                        if _grupos[_letra]:
+                            _html.append(f"<div style='border-left:4px solid {_col};padding:2px 0 2px 5px;margin:4px 0;line-height:1.35'><b style='color:{_col}'>{_lab}:</b><br>" + "<br>".join(_grupos[_letra]) + "</div>")
+                return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>" + "".join(_html) + "</div>")
+            except:
+                return ""
+        _gep_htmls_fix2 = [_gep_detalle_fix2(_eq) for _eq in locals().get("equipos_a_mostrar_fix2", [])]
+        for _i_gep in range(0, len(_gep_htmls_fix2), 2):
+            _izq_gep = _gep_htmls_fix2[_i_gep]
+            _der_gep = _gep_htmls_fix2[_i_gep + 1] if _i_gep + 1 < len(_gep_htmls_fix2) else ""
+            st.markdown("<div style='display:flex;gap:6px;align-items:flex-start;width:100%'>" + f"<div style='flex:1;min-width:0'>{_izq_gep}</div>" + f"<div style='flex:1;min-width:0'>{_der_gep}</div>" + "</div>", unsafe_allow_html=True)
+
 ##################
 ################################################################### CLONADO
 ##################
