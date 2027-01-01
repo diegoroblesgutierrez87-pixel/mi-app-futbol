@@ -3095,18 +3095,26 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             _html.append(f"<div style='border-left:4px solid {_col};padding:2px 0 2px 5px;margin:4px 0;line-height:1.35'><span style='background:{_col};color:#000;font-weight:900;padding:0 5px;border-radius:3px'>{_lab}</span> <span style='color:#00c800;font-weight:900'>F:{_f}</span> <span style='color:#ff2a2a;font-weight:900'>C:{_c}</span>")
                             for _es_loc, _tit in [(True,"Local"),(False,"Visitante")]:
                                 _lineas = []
+                                _hay_favor = False
+                                _hay_contra = False
                                 for _loc,_j,_pos,_g in _partidos:
                                     if _loc != _es_loc: continue
                                     _mins = []
                                     for _m,_mio in _g:
                                         if _ini <= _m <= _fin:
+                                            if _mio: _hay_favor = True
+                                            else: _hay_contra = True
                                             _col_m = "#00c800" if _mio else "#ff2a2a"
                                             _mins.append(f"<span style='color:{_col_m};font-weight:900'>{_m}'</span>")
                                     if _mins:
                                         _lineas.append(f"&nbsp;&nbsp;J{_j}vs{_pos}: " + " ".join(_mins))
                                 if _lineas:
                                     _subrayado = "text-decoration:underline;text-decoration-color:#ffcc00;text-decoration-thickness:3px;text-underline-offset:3px;" if lado == _tit else ""
-                                    _html.append(f"<br><span style='{_subrayado}'><b>{_tit}:</b><br>" + "<br>".join(_lineas) + "</span>")
+                                    _flechas = ""
+                                    if lado == _tit:
+                                        if _hay_favor: _flechas += " <span style='color:#00c800;font-weight:900;font-size:13px'>←</span>"
+                                        if _hay_contra: _flechas += " <span style='color:#ff2a2a;font-weight:900;font-size:13px'>←</span>"
+                                    _html.append(f"<br><span style='{_subrayado}'><b>{_tit}:{_flechas}</b><br>" + "<br>".join(_lineas) + "</span>")
                             _html.append("</div>")
                         return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>" + "".join(_html) + "</div>")
                     except:
