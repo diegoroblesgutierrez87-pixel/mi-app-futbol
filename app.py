@@ -6398,6 +6398,40 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 except Exception as _e_niv:
                     _partes_todo.append(f"NIVEL RIVAL error: {_e_niv!r}")
                 _partes_todo.append(_limpio_cruce(_bloque_minutos()))
+                _partes_todo.append(_limpio_cruce(_bloque_ventanas(eqA_cruce, _vA, "Local")))
+                _partes_todo.append(_limpio_cruce(_bloque_ventanas(eqB_cruce, _vB, "Visitante")))
+                try:
+                    _eq_rp = _rompe_g.get("Rompe-Patron-Equipo", pd.DataFrame())
+                    if not _eq_rp.empty and "Equipo" in _eq_rp.columns:
+                        _eq_rp = _eq_rp.copy()
+                        _eq_rp["Equipo_UP"] = _eq_rp["Equipo"].astype(str).str.upper().str.strip()
+                        def _zona_rival(_eq_rival):
+                            try:
+                                _pos = int(str(_clas_equipo(_eq_rival)).split("º")[0])
+                            except:
+                                return "MEDIO"
+                            return "ARRIBA" if _pos <= 6 else "ABAJO" if _pos >= 13 else "MEDIO"
+                        _rp_txt = []
+                        for _eq_rp_nom, _rival_rp in [(eqA_cruce, eqB_cruce), (eqB_cruce, eqA_cruce)]:
+                            _zona = _zona_rival(_rival_rp)
+                            _sub = _eq_rp[_eq_rp["Equipo_UP"] == _eq_rp_nom.upper().strip()].copy()
+                            if _sub.empty:
+                                continue
+                            _sub["Veces"] = pd.to_numeric(_sub["Veces"], errors="coerce").fillna(0)
+                            _sub = _sub[_sub["Veces"] >= 5].sort_values("Veces", ascending=False).head(8)
+                            if _sub.empty:
+                                continue
+                            _lineas_rp = [f"⚠ ROMPE PATRÓN {_eq_rp_nom} (rival hoy zona {_zona})"]
+                            for _, _r in _sub.iterrows():
+                                _vz = _r.get(f"Veces_{_zona}", None)
+                                _pz = _r.get(f"PctRotura_{_zona}", None)
+                                _zona_txt = f" | vs {_zona} roto {_pz:.0f}% en {int(_vz)}" if pd.notna(_vz) and pd.notna(_pz) and float(_vz) >= 3 else ""
+                                _lineas_rp.append(f"{_r['Patron']} suele {_r['Suele']} {_r['PatronPctMedio']:.0f}% | roto {int(_r['Roturas'])}/{int(_r['Veces'])} ({_r['PctRotura']:.0f}%){_zona_txt}")
+                            _rp_txt.append("\n".join(_lineas_rp))
+                        if _rp_txt:
+                            _partes_todo.append("\n\n".join(_rp_txt))
+                except Exception as _e_rp:
+                    _partes_todo.append(f"ROMPE PATRON error: {_e_rp!r}")
                 _partes_todo.append(_limpio_cruce(_bloque_ult6(eqA_cruce)))
                 _partes_todo.append(_limpio_cruce(_bloque_ult6(eqB_cruce)))
                 _partes_todo.append(_limpio_cruce(bloque_f2(eqA_cruce, sA_f2, sB_f2)))
