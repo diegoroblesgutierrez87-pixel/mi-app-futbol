@@ -6776,6 +6776,41 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     pass
         return {}
     _etq_fut = _cargar_etiquetas_fut()
+    @st.cache_data(show_spinner=False)
+    def _cargar_nivel_fut():
+        for _nom in ["Estadisticas-Etiquetas-Nivel.parquet", "Estadisticas-Etiquetas-Nivel.csv"]:
+            for _b in [pathlib.Path(_nom), pathlib.Path(__file__).parent.resolve() / _nom]:
+                if _b.exists():
+                    try:
+                        _d = pd.read_parquet(_b) if _nom.endswith(".parquet") else pd.read_csv(_b)
+                        _col_eq = [c for c in _d.columns if "equipo" in str(c).lower()][0]
+                        _d["Equipo_UP"] = _d[_col_eq].astype(str).str.upper().str.strip()
+                        return _d.set_index("Equipo_UP").to_dict("index")
+                    except:
+                        pass
+        return {}
+    _nivel_fut = _cargar_nivel_fut()
+    @st.cache_data(show_spinner=False)
+    def _cargar_goleadores_fut():
+        for _nom in ["base_goles.parquet", "base_goles.csv"]:
+            for _b in [pathlib.Path(_nom), pathlib.Path(__file__).parent.resolve() / _nom]:
+                if _b.exists():
+                    try:
+                        _d = pd.read_parquet(_b) if _nom.endswith(".parquet") else pd.read_csv(_b, on_bad_lines="skip")
+                        _col_eq = [c for c in _d.columns if any(_t in str(c).lower() for _t in ("equipo", "team"))][0]
+                        _col_jug = [c for c in _d.columns if any(_t in str(c).lower() for _t in ("jugador", "player", "goleador", "autor"))][0]
+                        _d["_eq"] = _d[_col_eq].astype(str).str.upper().str.strip()
+                        _d["_jug"] = _d[_col_jug].astype(str).str.strip()
+                        _sal = {}
+                        for _eq, _g in _d.groupby("_eq"):
+                            _top = _g["_jug"].value_counts()
+                            _tot = len(_g)
+                            _sal[_eq] = ", ".join(f"{_j} {_n} ({_n / _tot * 100:.0f}%)" for _j, _n in _top.head(3).items()) + f" de {_tot} goles"
+                        return _sal
+                    except:
+                        pass
+        return {}
+    _goleadores_fut = _cargar_goleadores_fut()
     if _fut.empty or not _stats_fut:
         st.caption("Sin partidos_futuros.csv o sin base de partidos")
     else:
@@ -7072,7 +7107,15 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     def _top_marc_x(_d):
                         return ", ".join(f"{_k} {_v}/{_n_x}" for _k, _v in sorted(_d.items(), key=lambda x: -x[1])[:4])
                     if _s_x.get("_marc_ft"):
-                        _copia_fut.append(f"IA MARCADORES REALES {_nom_x} {_cond_x}: HT {_top_marc_x(_s_x.get('_marc_ht', {}))} | FT {_top_marc_x(_s_x['_marc_ft'])}")
+                        _copia_fut.append(f"IA MARCADORES REALES {_nom_x} {_cond_x} (GF-GC): HT {_top_marc_x(_s_x.get('_marc_ht', {}))} | FT {_top_marc_x(_s_x['_marc_ft'])}")
+                    _niv_x = _nivel_fut.get(_alias.get(str(_nom_x).upper().strip(), str(_nom_x).upper().strip()), {})
+                    for _col_niv, _val_niv in _niv_x.items():
+                        _txt_niv = str(_val_niv or "").strip()
+                        if _cond_x.lower() in str(_col_niv).lower() and ("apretado" in _txt_niv or "vs " in _txt_niv):
+                            _copia_fut.append(f"IA NIVEL RIVAL {_nom_x} {_cond_x}: " + _txt_niv.replace(chr(10), " | "))
+                    _gol_x = _goleadores_fut.get(_alias.get(str(_nom_x).upper().strip(), str(_nom_x).upper().strip()), "")
+                    if _gol_x:
+                        _copia_fut.append(f"IA GOLEADOR {_nom_x}: {_gol_x}")
                 _copia_fut.append("")
                 _eq_a = _stats_fut.get(_alias.get(str(r['HomeTeam']).upper().strip(), str(r['HomeTeam']).upper().strip()), {})
                 _eq_b = _stats_fut.get(_alias.get(str(r['AwayTeam']).upper().strip(), str(r['AwayTeam']).upper().strip()), {})
