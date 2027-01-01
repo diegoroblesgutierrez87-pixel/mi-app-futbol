@@ -7132,6 +7132,12 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                         return ", ".join(f"{_k} {_v}/{_n_x}" for _k, _v in sorted(_d.items(), key=lambda x: -x[1])[:4])
                     if _s_x.get("_marc_ft"):
                         _copia_fut.append(f"IA MARCADORES REALES {_nom_x} {_cond_x} (GF-GC): HT {_top_marc_x(_s_x.get('_marc_ht', {}))} | FT {_top_marc_x(_s_x['_marc_ft'])}")
+                    _f5_x = _stats_fut.get(_alias.get(str(_nom_x).upper().strip(), str(_nom_x).upper().strip()), {}).get("_ult_res_total", [])[-5:]
+                    if _f5_x:
+                        _dist_x = _s_x.get("_ult_res", [])
+                        def _d_x(_idx):
+                            return f"0:{sum(1 for _x in _dist_x if _x[_idx] == 0)} 1:{sum(1 for _x in _dist_x if _x[_idx] == 1)} 2:{sum(1 for _x in _dist_x if _x[_idx] == 2)} 3+:{sum(1 for _x in _dist_x if _x[_idx] >= 3)}"
+                        _copia_fut.append(f"IA FORMA5 {_nom_x}: G{sum(1 for _x in _f5_x if _x[1] > _x[2])} E{sum(1 for _x in _f5_x if _x[1] == _x[2])} P{sum(1 for _x in _f5_x if _x[1] < _x[2])} GF{sum(_x[1] for _x in _f5_x)} GC{sum(_x[2] for _x in _f5_x)} | BTTS {sum(1 for _x in _f5_x if _x[1] > 0 and _x[2] > 0)}/{len(_f5_x)} Over2,5 {sum(1 for _x in _f5_x if _x[1] + _x[2] > 2)}/{len(_f5_x)} | GF {_cond_x} {_d_x(1)} | GC {_cond_x} {_d_x(2)}")
                     _eq_niv = _alias.get(str(_nom_x).upper().strip(), str(_nom_x).upper().strip())
                     _n_eq_niv = _equipos_liga_fut.get(_liga, 24) or 24
                     _cat_niv = "ARRIBA" if _pos_rival_x and _pos_rival_x <= (_n_eq_niv + 2) // 3 else "MEDIA" if _pos_rival_x and _pos_rival_x <= (2 * _n_eq_niv + 2) // 3 else "ABAJO"
