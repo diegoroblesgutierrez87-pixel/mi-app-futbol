@@ -3111,7 +3111,8 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                 if _lineas:
                                     _subrayado = "text-decoration:underline;text-decoration-color:#ffcc00;text-decoration-thickness:3px;text-underline-offset:3px;" if lado == _tit else ""
                                     _flechas = ""
-                                    if lado == _tit:
+                                    if lado == _tit and (_hay_favor or _hay_contra):
+                                        _flechas = " ⚠️"
                                         if _hay_favor: _flechas += " <span style='color:#00c800;font-weight:900;font-size:13px'>←</span>"
                                         if _hay_contra: _flechas += " <span style='color:#ff2a2a;font-weight:900;font-size:13px'>←</span>"
                                     _html.append(f"<br><span style='{_subrayado}'><b>{_tit}:{_flechas}</b><br>" + "<br>".join(_lineas) + "</span>")
