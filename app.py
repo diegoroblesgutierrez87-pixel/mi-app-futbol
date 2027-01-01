@@ -3067,7 +3067,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 _mural_html_fix2 = _mural_fix2(nombre_eq_fix2, _cruce_mercados_fix2())
                 _cab_html_fix2 = f"<div style='font-family:monospace;font-weight:900;background:#FFFFFF;color:#000;padding:2px 6px;margin:6px 0 2px 0;font-size:10px;border:1px solid #000'>{cabecera_txt}</div>"
                 _lado_et_fix2 = "Local" if len(_murales_pares_fix2) % 2 == 0 else "Visitante"
-                def _ventanas_detalle_fix2(eq):
+                def _ventanas_detalle_fix2(eq, lado=None):
                     try:
                         _up = str(eq).upper().strip()
                         _df = df_fix2[(df_fix2['HomeNorm'] == _up) | (df_fix2['AwayNorm'] == _up)].copy()
@@ -3105,12 +3105,13 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                     if _mins:
                                         _lineas.append(f"&nbsp;&nbsp;J{_j}vs{_pos}: " + " ".join(_mins))
                                 if _lineas:
-                                    _html.append(f"<br><b>{_tit}:</b><br>" + "<br>".join(_lineas))
+                                    _subrayado = "text-decoration:underline;text-decoration-color:#ffcc00;text-decoration-thickness:3px;text-underline-offset:3px;" if lado == _tit else ""
+                                    _html.append(f"<br><span style='{_subrayado}'><b>{_tit}:</b><br>" + "<br>".join(_lineas) + "</span>")
                             _html.append("</div>")
                         return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>" + "".join(_html) + "</div>")
                     except:
                         return ""
-                _murales_pares_fix2.append(_cab_html_fix2 + (_mural_html_fix2 or "") + _ventanas_detalle_fix2(nombre_eq_fix2) + _etiquetas_html_fix2(nombre_eq_fix2, _lado_et_fix2))
+                _murales_pares_fix2.append(_cab_html_fix2 + (_mural_html_fix2 or "") + _ventanas_detalle_fix2(nombre_eq_fix2, _lado_et_fix2) + _etiquetas_html_fix2(nombre_eq_fix2, _lado_et_fix2))
                 if st.session_state.get("_mural_viejo_fix2", False):
                     _tg_fix2 = int(_st_fix2.get('Local_Gana', 0) or 0) + int(_st_fix2.get('Visitante_Gana', 0) or 0)
                     _te_fix2 = int(_st_fix2.get('Local_Empata', 0) or 0) + int(_st_fix2.get('Visitante_Empata', 0) or 0)
