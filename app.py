@@ -6539,6 +6539,45 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                     _partes_todo.append("\n".join(_ia))
                 except Exception as _e_ia:
                     _partes_todo.append(f"IA EXTRA error: {_e_ia!r}")
+                try:
+                    _gep_txt = ["🎯 G/E/P MARCADORES (condición del cruce, marcador Local-Visitante)"]
+                    for _eq_g, _cond_g in [(eqA_cruce, "Local"), (eqB_cruce, "Visitante")]:
+                        _up_g = _eq_g.upper().strip()
+                        _d_g = df_lc[df_lc['HomeNorm'] == _up_g] if _cond_g == "Local" else df_lc[df_lc['AwayNorm'] == _up_g]
+                        _grupos_g = {"G": {}, "E": {}, "P": {}}
+                        for _, _r_g in _d_g.iterrows():
+                            _gf_g = int(_r_g['FTHG']) if _cond_g == "Local" else int(_r_g['FTAG'])
+                            _gc_g = int(_r_g['FTAG']) if _cond_g == "Local" else int(_r_g['FTHG'])
+                            _k_g = "G" if _gf_g > _gc_g else "E" if _gf_g == _gc_g else "P"
+                            _m_g = f"{int(_r_g['FTHG'])}-{int(_r_g['FTAG'])}"
+                            _grupos_g[_k_g][_m_g] = _grupos_g[_k_g].get(_m_g, 0) + 1
+                        _partes_g = []
+                        for _k_g in ("G", "E", "P"):
+                            _tot_g = sum(_grupos_g[_k_g].values())
+                            _det_g = ", ".join([f"{_m} x{_c}" for _m, _c in sorted(_grupos_g[_k_g].items(), key=lambda _x: (-_x[1], _x[0]))]) or "-"
+                            _partes_g.append(f"{_k_g}{_tot_g} [{_det_g}]")
+                        _gep_txt.append(f"{_eq_g} {_cond_g} ({len(_d_g)} pj): " + " | ".join(_partes_g))
+                    _partes_todo.append("\n".join(_gep_txt))
+                except Exception as _e_gep:
+                    _partes_todo.append(f"G/E/P MARCADORES error: {_e_gep!r}")
+                try:
+                    if _vA or _vB:
+                        _dir_txt = ["🧭 VENTANAS DIRECCIÓN (🟢⬆ marca más que encaja | 🔴⬇ encaja más que marca | ⚠ los 2 empujan igual)"]
+                        for _tag_d, _lab_d in [("V0115", "01-15"), ("V1630", "16-30"), ("V3145", "31-45+"), ("V4660", "46-60"), ("V6175", "61-75"), ("V7690", "76-90+")]:
+                            _lados_d = []
+                            _signos_d = []
+                            for _eq_d, _v_d, _cond_d in [(eqA_cruce, _vA, "Local"), (eqB_cruce, _vB, "Visitante")]:
+                                _f_d = _pct_mural(_v_d, f"{_tag_d}_Favor_{_cond_d}_%")
+                                _c_d = _pct_mural(_v_d, f"{_tag_d}_Contra_{_cond_d}_%")
+                                _t_d = _pct_mural(_v_d, f"{_tag_d}_Totales_{_cond_d}_%")
+                                _flecha_d = "🟢⬆" if _f_d > _c_d else "🔴⬇" if _c_d > _f_d else "⚪➡"
+                                _signos_d.append(1 if _f_d > _c_d else -1 if _c_d > _f_d else 0)
+                                _lados_d.append(f"{_eq_d} {_flecha_d} F{_f_d:.0f}% C{_c_d:.0f}% gol{_t_d:.0f}%")
+                            _aviso_d = " ⚠" if _signos_d[0] != 0 and _signos_d[0] == _signos_d[1] else ""
+                            _dir_txt.append(f"{_lab_d}{_aviso_d}: " + " | ".join(_lados_d))
+                        _partes_todo.append("\n".join(_dir_txt))
+                except Exception as _e_dir:
+                    _partes_todo.append(f"VENTANAS DIRECCIÓN error: {_e_dir!r}")
                 _partes_todo.append(_limpio_cruce(_bloque_minutos()))
                 _partes_todo.append(_limpio_cruce(_bloque_ventanas(eqA_cruce, _vA, "Local")))
                 _partes_todo.append(_limpio_cruce(_bloque_ventanas(eqB_cruce, _vB, "Visitante")))
