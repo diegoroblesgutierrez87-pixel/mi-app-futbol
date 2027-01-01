@@ -6394,7 +6394,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         if _en_franjas and _re_cruce.match(r"^\d\d-\d\d\+?: Favor", _l):
                             continue
                         _en_franjas = False
-                        if _re_cruce.search(r"\bJ\d+\(", _l) and _re_cruce.match(r"^(🏠Local|✈Visitante|Local|Visitante)( G| E| P)?:", _l):
+                        if _re_cruce.search(r"\bJ\d+\(", _l) and _re_cruce.match(r"^[^A-Za-z]*(Local|Visitante)( G| E| P)?:", _l):
                             continue
                         _out.append(_l)
                     return "\n".join(_out)
