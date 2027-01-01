@@ -5855,7 +5855,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         _mural_ia.append(f"{_eq_m} {_cond_m} IA LIVE BASE: esperado " + " | ".join(_tramos_b))
                         _conv_b = f"{_gf_med / _tp_f_b * 100:.0f}%" if _tp_f_b else "-"
                         _leconv_b = f"{_gc_med / _tp_c_b * 100:.0f}%" if _tp_c_b else "-"
-                        _mural_ia.append(f"{_eq_m} {_cond_m} IA LIVE PESO: gol esperado hoy = TP hoy x convierte {_conv_b} ; rival = TP rival hoy x le convierten {_leconv_b} ; si TP hoy >= esperado al minuto y goles hoy < gol esperado hoy, subir gol ; si TP hoy < 60% del esperado, bajar aunque el historial sea bueno ; corners igual contra corn tot esperado")
+                        _mural_ia.append(f"{_eq_m} {_cond_m} IA LIVE PESO: gol esperado hoy = TP hoy x convierte {_conv_b} ; rival = TP rival hoy x le convierten {_leconv_b} ; si TP hoy igual o mayor que esperado al minuto y goles hoy menor que gol esperado hoy, subir gol ; si TP hoy menor que 60% del esperado, bajar aunque el historial sea bueno ; corners igual contra corn tot esperado")
                         _suyo_m = sum(1 for _g in _partidos_m if [(_min, _f) for _min, _f in _g if _min <= 45] and [(_min, _f) for _min, _f in _g if _min <= 45][0][1])
                         _primer_suyo.append(f"{_eq_m} {_cond_m} {_suyo_m}/{_n_m}")
                         for _corte in (45, 60, 75):
