@@ -7252,7 +7252,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                    f"{len(_por_liga)} ligas")
         _copia_fut = [f"futuros cruce {_desde} a {_hasta} | {_min_coin}+ coincidencias > {_umbral}% | {len(_salida)} partidos",
                       "IA LIVE PESO (vale para todos): gol esperado hoy = TP hoy x convierte de su linea IA TIROS ; rival = TP rival hoy x le convierten ; si TP hoy igual o mayor que esperado al minuto y goles hoy menor que gol esperado hoy, subir gol ; si TP hoy menor que 60% del esperado, bajar aunque el historial sea bueno ; corners igual contra corn tot esperado",
-                      "IA ALARMA REGLA (vale para todos): comparar marcador y minuto de hoy contra IA ALARMA BASE de cada equipo en su condicion ; 0 veces con muestra 8+ = 🔴 JAMAS, 1 vez = 🟡 SOLO 1 VEZ, 2+ = normal y no se dice ; maximo 1 alarma por familia (Estado al corte / Marcador exacto solo HT y FT / Gol sin marcar-marca2a-encaja2a / Resultado FT) para no contar el mismo hecho varias veces ; 🔴 tiene prioridad sobre 🟡 ; solo en FT, si hay 3 familias en 🔴 o 2 familias en 🔴 + prob Poisson del marcador final menor 10%, titular 🔴🔴🔴 PARTIDO QUE DESTROZA TODAS LAS ESTADISTICAS con las familias rotas y la prob"]
+                      "IA ALARMA REGLA (vale para todos): comparar marcador y minuto de hoy contra IA ALARMA BASE de cada equipo en su condicion ; 0 veces con muestra 8+ = 🔴 JAMAS, 1 vez = 🟡 SOLO 1 VEZ, 2+ = normal y no se dice ; si el total del corte es menor que los pj de la muestra, ese corte esta incompleto y un 0 ahi baja a 🟡 provisional, nunca 🔴, porque el partido que falta podria ser justo ese estado ; el al45 y el FT si estan completos ; maximo 1 alarma por familia (Estado al corte / Marcador exacto solo HT y FT / Gol sin marcar-marca2a-encaja2a / Resultado FT) para no contar el mismo hecho varias veces ; 🔴 tiene prioridad sobre 🟡 ; solo en FT, si hay 3 familias en 🔴 o 2 familias en 🔴 + prob Poisson del marcador final menor 10%, titular 🔴🔴🔴 PARTIDO QUE DESTROZA TODAS LAS ESTADISTICAS con las familias rotas y la prob"]
         for _liga in sorted(_por_liga):
             _items = sorted(_por_liga[_liga],
                             key=lambda x: (-x[1], -x[0], str(x[2]["Date"])))
@@ -7600,7 +7600,12 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                         _copia_fut.append(f"IA ESTADO {_nom_x} {_cond_x} (GF-GC suyo): " + " || ".join(_est_lineas))
                     elif not _estado_fut:
                         _copia_fut.append(f"IA ESTADO {_nom_x} {_cond_x}: SIN DATOS, archivo no cargado")
-                    _alm_x = _alarma_fut.get((_eq_est, _cond_x), {})
+                    _alm_x = dict(_alarma_fut.get((_eq_est, _cond_x), {}))
+                    _ht_g = sum(_v for _k, _v in _s_x.get("_marc_ht", {}).items() if int(_k.split("-")[0]) > int(_k.split("-")[1]))
+                    _ht_e = sum(_v for _k, _v in _s_x.get("_marc_ht", {}).items() if int(_k.split("-")[0]) == int(_k.split("-")[1]))
+                    _ht_p = sum(_v for _k, _v in _s_x.get("_marc_ht", {}).items() if int(_k.split("-")[0]) < int(_k.split("-")[1]))
+                    if _ht_g + _ht_e + _ht_p:
+                        _alm_x[45] = (_ht_g, _ht_e, _ht_p, _ht_g + _ht_e + _ht_p)
                     _alm_partes = []
                     for _corte_x in (15, 30, 45, 60, 75):
                         if _corte_x in _alm_x:
