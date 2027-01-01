@@ -3101,7 +3101,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                     if _mins:
                                         _lineas.append(f"&nbsp;&nbsp;J{_j}vs{_pos}: " + " ".join(_mins))
                                 if _lineas:
-                                    _html.append(f"<b>{_tit}:</b><br>" + "<br>".join(_lineas))
+                                    _html.append(f"<br><b>{_tit}:</b><br>" + "<br>".join(_lineas))
                             _html.append("</div>")
                         return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>" + "".join(_html) + "</div>")
                     except:
