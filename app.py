@@ -6387,8 +6387,9 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                 if _lineas_niv:
                                     _nivel_txt.append("🏷 NIVEL RIVAL " + _eq_niv + " " + _cond_niv + "\n" + "\n".join(_lineas_niv))
                             break
-                    _dbg_niv = [str(_p.name) for _r in [pathlib.Path.cwd(), pathlib.Path(__file__).parent.resolve()] for _p in _r.glob("*[Nn]ivel*")]
-                    _partes_todo.append("NIVEL DEBUG archivos: " + (", ".join(sorted(set(_dbg_niv))) or "ninguno") + ("\n" + "\n\n".join(_nivel_txt) if _nivel_txt else " | sin lineas"))
+                    _cols_niv = list(_df_niv.columns) if "_df_niv" in locals() and _df_niv is not None else []
+                    _filas_niv = _df_niv[_df_niv["Equipo_UP"] == eqA_cruce.upper().strip()].astype(str).values.tolist() if _cols_niv else []
+                    _partes_todo.append("NIVEL DEBUG columnas: " + " | ".join(_cols_niv) + "\nNIVEL DEBUG filas " + eqA_cruce + ": " + " || ".join([", ".join(_f) for _f in _filas_niv]) + ("\n" + "\n\n".join(_nivel_txt) if _nivel_txt else ""))
                 except Exception as _e_niv:
                     _partes_todo.append(f"NIVEL DEBUG error: {_e_niv!r}")
                 _partes_todo.append(_limpio_cruce(_bloque_minutos()))
