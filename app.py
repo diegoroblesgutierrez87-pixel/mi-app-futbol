@@ -3080,7 +3080,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             _pos_propia = _rr.get('HomeClasPos') if _es_loc else _rr.get('AwayClasPos')
                             try:
                                 _pr = int(float(_pos_riv)); _pp = int(float(_pos_propia))
-                                _flecha = "<span style='color:#ff2a2a;font-weight:900'>↑</span>" if _pr < _pp else "<span style='color:#00c800;font-weight:900'>↓</span>" if _pr > _pp else ""
+                                _flecha = "<span style='color:#fff;font-weight:900'>↑</span>" if _pr < _pp else "<span style='color:#fff;font-weight:900'>↓</span>" if _pr > _pp else ""
                                 _pos_riv = f"{_pr}º{_flecha}"
                             except: _pos_riv = "?º"
                             _j = "".join(c for c in str(_rr.get('Jornada','')) if c.isdigit()) or "?"
