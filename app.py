@@ -3739,10 +3739,10 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                         _grupos[_letra].append(f"&nbsp;&nbsp;J{_j} vs {_pos_txt} {_hg}-{_ag} [{_hthg}-{_htag}]")
                     _tot = sum(len(_v) for _v in _grupos.values())
                     _subrayado = "border:3px solid #FFFFFF;border-radius:6px;padding:3px 5px;margin:4px 0;" if lado and lado in _tit else "padding:3px 5px;margin:4px 0;"
-                    _html.append(f"<div style='background:#0A2342;color:#fff;font-weight:900;text-align:center;padding:2px;margin:6px 0 3px 0;border-radius:4px;{_subrayado}'>{_tit}: SI {len(_grupos['SI'])}/{_tot} NO {len(_grupos['NO'])}/{_tot}</div>")
+                    _html.append(f"{'</div>' if len(_html) > 1 else ''}<div style='{_subrayado}'><div style='background:#0A2342;color:#fff;font-weight:900;text-align:center;padding:2px;margin:6px 0 3px 0;border-radius:4px'>{_tit}: G{len(_grupos['G'])} E{len(_grupos['E'])} P{len(_grupos['P'])} /{_tot}</div>")
                     for _letra, _lab, _col in [("G","GANA","#00c800"),("E","EMPATA","#ffcc00"),("P","PIERDE","#ff2a2a")]:
                         if _grupos[_letra]:
-                            _html.append(f"<div style='border-left:4px solid {_col};padding:2px 0 2px 5px;margin:4px 0;line-height:1.35;{_subrayado}'><b style='color:{_col}'>{_lab}:</b><br>" + "<br>".join(_grupos[_letra]) + "</div>")
+                            _html.append(f"<div style='border-left:4px solid {_col};padding:2px 0 2px 5px;margin:4px 0;line-height:1.35'><b style='color:{_col}'>{_lab}:</b><br>" + "<br>".join(_grupos[_letra]) + "</div>")
                 return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>" + "".join(_html) + "</div>")
             except:
                 return ""
@@ -3774,12 +3774,12 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                         _j = "".join(c for c in str(_rr.get('Jornada','')) if c.isdigit()) or "?"
                         _grupos["SI" if cumple(_hg, _ag) else "NO"].append(f"&nbsp;&nbsp;J{_j} vs {_pos_txt} {_hg}-{_ag} [{_hthg}-{_htag}]")
                     _tot = len(_grupos["SI"]) + len(_grupos["NO"])
-                    _subrayado = "text-decoration:underline;text-decoration-color:#ffcc00;text-decoration-thickness:3px;text-underline-offset:3px;" if lado and lado in _tit else ""
-                    _html.append(f"<div style='background:#0A2342;color:#fff;font-weight:900;text-align:center;padding:2px;margin:6px 0 3px 0;border-radius:4px;{_subrayado}'>{_tit}: SI {len(_grupos['SI'])}/{_tot} NO {len(_grupos['NO'])}/{_tot}</div>")
+                    _subrayado = "border:3px solid #FFFFFF;border-radius:6px;padding:3px 5px;margin:4px 0;" if lado and lado in _tit else "padding:3px 5px;margin:4px 0;"
+                    _html.append(f"{'</div>' if len(_html) > 1 else ''}<div style='{_subrayado}'><div style='background:#0A2342;color:#fff;font-weight:900;text-align:center;padding:2px;margin:6px 0 3px 0;border-radius:4px'>{_tit}: SI {len(_grupos['SI'])}/{_tot} NO {len(_grupos['NO'])}/{_tot}</div>")
                     for _lab, _col in [("SI", "#00c800"), ("NO", "#ff2a2a")]:
                         if _grupos[_lab]:
                             _html.append(f"<div style='border-left:4px solid {_col};padding:2px 0 2px 5px;margin:4px 0;line-height:1.35'><b style='color:{_col}'>{_lab}:</b><br>" + "<br>".join(_grupos[_lab]) + "</div>")
-                return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>" + "".join(_html) + "</div>")
+                return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>" + "".join(_html) + "</div></div>")
             except:
                 return ""
         for _tit_m, _cumple_m in [("AMBOS MARCAN", lambda _hg, _ag: _hg > 0 and _ag > 0),
