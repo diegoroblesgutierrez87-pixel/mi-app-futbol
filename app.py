@@ -6045,7 +6045,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 ]:
                     _pa = _pct_mural(_mA, _kA)
                     _pb = _pct_mural(_mB, _kB)
-                    if _pa > 50 and _pb > 50:
+                    if (_pa > 50 and _pb > 50) or _et == "HT 0,5":
                         def _sub_coin(_p, _d, _kp):
                             _ku = _kp.replace("_%", "_Ult4")
                             _base = {"BTTS SI": 55, "HT 0,5": 72, "Over 1,5": 78, "Over 2,5": 56, "Over 2,5 + BTTS SI": 38, "HT 0,5 + Over 2,5": 42, "Over 3,5": 35, "Goles 2ª parte 2+": 45, "BTTS NO": 45, "HT Under 0,5": 28, "Under 1,5": 22, "Under 2,5": 44, "Under 3,5": 65, "Under 1,5 2ª parte": 55}.get(_et)
@@ -6071,7 +6071,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         _ha, _adja = _sub_coin(_pa, _mA, _kA)
                         _hb, _adjb = _sub_coin(_pb, _mB, _kB)
                         _glob = f" => <span style='color:#9c27b0;font-weight:900'>{round((_adja + _adjb) / 2, 1):.1f}%</span>" if _adja is not None and _adjb is not None else ""
-                        _coins.append(f"🔥 <b>{_et}:</b><div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;min-width:0'>&nbsp;&nbsp;{eqA_cruce} Local:<br>&nbsp;&nbsp;{_ha}{'<br>&nbsp;&nbsp;' + _ht15_dentro(eqA_cruce, 'Local') if _et == 'HT 0,5' else ''}<br>&nbsp;&nbsp;Total:<br>{_ult6_coin(eqA_cruce, 'Total', _et)}<br>&nbsp;&nbsp;Local:<br>{_ult6_coin(eqA_cruce, 'Local', _et)}</div><div style='flex:1;min-width:0'>&nbsp;&nbsp;{eqB_cruce} Visitante:<br>&nbsp;&nbsp;{_hb}{_glob}{'<br>&nbsp;&nbsp;' + _ht15_dentro(eqB_cruce, 'Visitante') if _et == 'HT 0,5' else ''}<br>&nbsp;&nbsp;Total:<br>{_ult6_coin(eqB_cruce, 'Total', _et)}<br>&nbsp;&nbsp;Visitante:<br>{_ult6_coin(eqB_cruce, 'Visitante', _et)}</div></div>")
+                        _coins.append(f"{'🔥' if _pa > 50 and _pb > 50 else '⚠ NO COINCIDE'} <b>{_et}:</b><div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;min-width:0'>&nbsp;&nbsp;{eqA_cruce} Local:<br>&nbsp;&nbsp;{_ha}{'<br>&nbsp;&nbsp;' + _ht15_dentro(eqA_cruce, 'Local') if _et == 'HT 0,5' else ''}<br>&nbsp;&nbsp;Total:<br>{_ult6_coin(eqA_cruce, 'Total', _et)}<br>&nbsp;&nbsp;Local:<br>{_ult6_coin(eqA_cruce, 'Local', _et)}</div><div style='flex:1;min-width:0'>&nbsp;&nbsp;{eqB_cruce} Visitante:<br>&nbsp;&nbsp;{_hb}{_glob}{'<br>&nbsp;&nbsp;' + _ht15_dentro(eqB_cruce, 'Visitante') if _et == 'HT 0,5' else ''}<br>&nbsp;&nbsp;Total:<br>{_ult6_coin(eqB_cruce, 'Total', _et)}<br>&nbsp;&nbsp;Visitante:<br>{_ult6_coin(eqB_cruce, 'Visitante', _et)}</div></div>")
                     if _et == "HT 0,5" and (_vA or _vB):
                         _vh = "⏱ <b>VENTANAS 1ª PARTE:</b>"
                         for _nom_v, _d_v, _cond_v in [(eqA_cruce, _vA, "Local"), (eqB_cruce, _vB, "Visitante")]:
@@ -6089,7 +6089,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             _vh += f"<br><b>Liga {_liga_v} gol en franja:</b> " + " | ".join(_base_v)
                         _coins.append(_vh)
                 if _coins:
-                    _hueco_coins.markdown("<div style='font-family:monospace;font-size:11px;background:#e3efe0;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.7'><b>COINCIDENCIAS CRUCE - A Local + B Visitante (los 2 > 50%)</b><br>" + "<br>".join(_coins) + "</div>", unsafe_allow_html=True)
+                    _hueco_coins.markdown("<div style='font-family:monospace;font-size:11px;background:#e3efe0;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0;line-height:1.7'><b>COINCIDENCIAS CRUCE - A Local + B Visitante (los 2 > 50%)</b><br>" + "<br>".join([_c for _c in _coins if not _c.startswith("⏱ <b>VENTANAS")]) + "</div>", unsafe_allow_html=True)
                 else:
                     _hueco_coins.markdown("<div style='font-family:monospace;font-size:11px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0'>COINCIDENCIAS CRUCE: ninguna con los 2 > 50% en A Local + B Visitante</div>", unsafe_allow_html=True)
                 # --- BOTON COPIAR COINCIDENCIAS + LIGA ---
