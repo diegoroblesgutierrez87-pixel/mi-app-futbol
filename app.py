@@ -6880,7 +6880,8 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
         st.caption(f"{len(_sel)} partidos futuros entre {_desde} y {_hasta} | "
                    f"{len(_salida)} cumplen {_min_coin}+ coincidencias > {_umbral}% | "
                    f"{len(_por_liga)} ligas")
-        _copia_fut = [f"futuros cruce {_desde} a {_hasta} | {_min_coin}+ coincidencias > {_umbral}% | {len(_salida)} partidos"]
+        _copia_fut = [f"futuros cruce {_desde} a {_hasta} | {_min_coin}+ coincidencias > {_umbral}% | {len(_salida)} partidos",
+                      "IA LIVE PESO (vale para todos): gol esperado hoy = TP hoy x convierte de su linea IA TIROS ; rival = TP rival hoy x le convierten ; si TP hoy igual o mayor que esperado al minuto y goles hoy menor que gol esperado hoy, subir gol ; si TP hoy menor que 60% del esperado, bajar aunque el historial sea bueno ; corners igual contra corn tot esperado"]
         for _liga in sorted(_por_liga):
             _items = sorted(_por_liga[_liga],
                             key=lambda x: (-x[1], -x[0], str(x[2]["Date"])))
@@ -7115,7 +7116,7 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     for _min_x in (30, 45, 60, 75):
                         _tramos_x.append(f"al{_min_x} TP F{_esp_x(_tp_f_x, _min_x)} C{_esp_x(_tp_c_x, _min_x)} TT F{_esp_x(_tt_f_x, _min_x)} C{_esp_x(_tt_c_x, _min_x)} corn F{_esp_x(_corn_f_x, _min_x)} C{_esp_x(_corn_c_x, _min_x)} tot{_esp_x(_corn_f_x + _corn_c_x, _min_x)}")
                     _copia_fut.append(f"IA LIVE BASE {_nom_x} {_cond_x}: esperado " + " | ".join(_tramos_x))
-                    _copia_fut.append(f"IA LIVE PESO {_nom_x} {_cond_x}: gol esperado hoy = TP hoy x convierte {_conv_x} ; rival = TP rival hoy x le convierten {_leconv_x} ; si TP hoy igual o mayor que esperado al minuto y goles hoy menor que gol esperado hoy, subir gol ; si TP hoy menor que 60% del esperado, bajar aunque el historial sea bueno ; corners igual contra corn tot esperado")
+#
                     def _top_marc_x(_d):
                         return ", ".join(f"{_k} {_v}/{_n_x}" for _k, _v in sorted(_d.items(), key=lambda x: -x[1])[:4])
                     if _s_x.get("_marc_ft"):
