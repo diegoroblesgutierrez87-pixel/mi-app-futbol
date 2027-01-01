@@ -3083,6 +3083,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             _goles = [(int(_ev.get('m',0)), str(_ev.get('team','')).upper().strip() == _up)
                                       for _ev in eventos_fix2.get(_fid, []) if 'Missed' not in str(_ev.get('tipo',''))]
                             _partidos.append((_es_loc, _j, _pos_riv, _goles))
+                        _partidos.sort(key=lambda _p: int(_p[1]) if str(_p[1]).isdigit() else 0, reverse=True)
                         _html = ["<div style='background:#0A2342;color:#fff;font-weight:900;text-align:center;padding:2px;margin:6px 0 3px 0;border-radius:4px'>━━ VENTANAS DETALLE ━━</div>"]
                         for _ini, _fin, _lab, _col in [(1,15,"01-15","#00BFFF"),(16,30,"16-30","#00c800"),(31,45,"31-45+","#ffcc00"),(46,60,"46-60","#ff8c00"),(61,75,"61-75","#ff2a2a"),(76,999,"76-90+","#A020F0")]:
                             _f = sum(1 for _,_,_,_g in _partidos for _m,_mio in _g if _ini <= _m <= _fin and _mio)
