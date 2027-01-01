@@ -3750,7 +3750,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
         for _i_gep in range(0, len(_gep_htmls_fix2), 2):
             _izq_gep = _gep_htmls_fix2[_i_gep]
             _der_gep = _gep_htmls_fix2[_i_gep + 1] if _i_gep + 1 < len(_gep_htmls_fix2) else ""
-            st.markdown("<div style='display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;align-items:flex-start;width:100%'>" + f"<div style='flex:0 0 calc(50% - 3px);width:calc(50% - 3px);min-width:0;box-sizing:border-box'>{_izq_gep}</div>" + f"<div style='flex:0 0 calc(50% - 3px);width:calc(50% - 3px);min-width:0;box-sizing:border-box'>{_der_gep}</div>" + "</div>", unsafe_allow_html=True)
+            st.markdown("<div style='display:flex;gap:6px;align-items:flex-start;width:100%'>" + f"<div style='flex:1;min-width:0'>{_izq_gep}</div>" + f"<div style='flex:1;min-width:0'>{_der_gep}</div>" + "</div>", unsafe_allow_html=True)
 
         def _mercado_detalle_fix2(eq, titulo, cumple, lado=None):
             try:
@@ -3791,7 +3791,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
             for _i_m in range(0, len(_m_htmls), 2):
                 _izq_m = _m_htmls[_i_m]
                 _der_m = _m_htmls[_i_m + 1] if _i_m + 1 < len(_m_htmls) else ""
-                st.markdown("<div style='display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;align-items:flex-start;width:100%'>" + f"<div style='flex:0 0 calc(50% - 3px);width:calc(50% - 3px);min-width:0;box-sizing:border-box'>{_izq_m}</div>" + f"<div style='flex:0 0 calc(50% - 3px);width:calc(50% - 3px);min-width:0;box-sizing:border-box'>{_der_m}</div>" + "</div>", unsafe_allow_html=True)
+                st.markdown("<div style='display:flex;gap:6px;align-items:flex-start;width:100%'>" + f"<div style='flex:1;min-width:0'>{_izq_m}</div>" + f"<div style='flex:1;min-width:0'>{_der_m}</div>" + "</div>", unsafe_allow_html=True)
 
 ##################
 ################################################################### CLONADO
