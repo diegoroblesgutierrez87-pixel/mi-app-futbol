@@ -7151,6 +7151,9 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                         def _tg_x(_lst):
                             return f"0-1:{sum(1 for _x in _lst if _x[1] + _x[2] <= 1)} 2:{sum(1 for _x in _lst if _x[1] + _x[2] == 2)} 3:{sum(1 for _x in _lst if _x[1] + _x[2] == 3)} 4+:{sum(1 for _x in _lst if _x[1] + _x[2] >= 4)}"
                         _copia_fut.append(f"IA TOTALES {_nom_x}: {_cond_x} {_tg_x(_dist_x)} | ult5 total {_tg_x(_rach_x[-5:])}")
+                        def _mg_x(_lst):
+                            return f"gana2+ {sum(1 for _x in _lst if _x[1] - _x[2] >= 2)} gana1 {sum(1 for _x in _lst if _x[1] - _x[2] == 1)} empate {sum(1 for _x in _lst if _x[1] == _x[2])} pierde1 {sum(1 for _x in _lst if _x[2] - _x[1] == 1)} pierde2+ {sum(1 for _x in _lst if _x[2] - _x[1] >= 2)}"
+                        _copia_fut.append(f"IA MARGEN {_nom_x}: {_cond_x} {_mg_x(_dist_x)} | ult5 total {_mg_x(_rach_x[-5:])}")
                         _copia_fut.append(f"IA RACHA {_nom_x}: marcando {_r_x(lambda _x: _x[1] > 0)} | sin marcar {_r_x(lambda _x: _x[1] == 0)} | encajando {_r_x(lambda _x: _x[2] > 0)} | porteria0 {_r_x(lambda _x: _x[2] == 0)} | invicto {_r_x(lambda _x: _x[1] >= _x[2])} | sin ganar {_r_x(lambda _x: _x[1] <= _x[2])} | ULT5 {_cond_x} G{sum(1 for _x in _u5c_x if _x[1] > _x[2])} E{sum(1 for _x in _u5c_x if _x[1] == _x[2])} P{sum(1 for _x in _u5c_x if _x[1] < _x[2])} GF{sum(_x[1] for _x in _u5c_x)} GC{sum(_x[2] for _x in _u5c_x)} BTTS {sum(1 for _x in _u5c_x if _x[1] > 0 and _x[2] > 0)}/{len(_u5c_x)} Over2,5 {sum(1 for _x in _u5c_x if _x[1] + _x[2] > 2)}/{len(_u5c_x)}")
                     _eq_niv = _alias.get(str(_nom_x).upper().strip(), str(_nom_x).upper().strip())
                     _n_eq_niv = _equipos_liga_fut.get(_liga, 24) or 24
