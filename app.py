@@ -6389,7 +6389,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             break
                     _cols_niv = [str(_c) for _c in _df_niv.columns] if "_df_niv" in locals() and _df_niv is not None else []
                     _filas_niv = _df_niv[_df_niv["Equipo_UP"] == eqA_cruce.upper().strip()].astype(str).values.tolist() if _cols_niv else []
-                    _partes_todo.append("NIVEL DEBUG columnas: " + " | ".join(_cols_niv) + "\nNIVEL DEBUG filas " + eqA_cruce + ": " + " || ".join([", ".join(_f) for _f in _filas_niv]) + ("\n" + "\n\n".join(_nivel_txt) if _nivel_txt else ""))
+                    _partes_todo.append("NIVEL DEBUG columnas: " + repr(_cols_niv) + "\nNIVEL DEBUG filas " + eqA_cruce + ": " + repr(_filas_niv) + ("\n" + "\n\n".join(_nivel_txt) if _nivel_txt else ""))
                 except Exception as _e_niv:
                     _partes_todo.append(f"NIVEL DEBUG error: {_e_niv!r}")
                 _partes_todo.append(_limpio_cruce(_bloque_minutos()))
