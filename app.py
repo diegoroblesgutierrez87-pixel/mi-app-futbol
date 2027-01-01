@@ -5840,6 +5840,22 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                 else:
                                     _pen_c += 1
                         _mural_ia.append(f"{_eq_m} {_cond_m}: penaltis F {_pen_f} (total {_pen_f_tot}) C {_pen_c} en {_n_m} pj")
+                        _tp_f_b = _media_col(_buscar_col(["tiro", "puerta"], _lado_f) or _buscar_col(["hst"] if _lado_f == "Local" else ["ast"], _lado_f), _d_m)
+                        _tp_c_b = _media_col(_buscar_col(["tiro", "puerta"], _lado_c) or _buscar_col(["hst"] if _lado_c == "Local" else ["ast"], _lado_c), _d_m)
+                        _tt_f_b = _media_col(_buscar_col(["tiro", "total"], _lado_f) or _buscar_col(["hs"] if _lado_f == "Local" else ["as"], _lado_f), _d_m)
+                        _tt_c_b = _media_col(_buscar_col(["tiro", "total"], _lado_c) or _buscar_col(["hs"] if _lado_c == "Local" else ["as"], _lado_c), _d_m)
+                        _cn_f_b = _media_col(_buscar_col(["corner"], _lado_f) or _buscar_col(["hc"] if _lado_f == "Local" else ["ac"], _lado_f), _d_m)
+                        _cn_c_b = _media_col(_buscar_col(["corner"], _lado_c) or _buscar_col(["hc"] if _lado_c == "Local" else ["ac"], _lado_c), _d_m)
+                        def _esp_b(_v, _min):
+                            return f"{_v * _min / 90:.1f}" if _v is not None else "-"
+                        _tramos_b = []
+                        for _min_b in (30, 45, 60, 75):
+                            _corn_tot_b = (_cn_f_b + _cn_c_b) * _min_b / 90 if _cn_f_b is not None and _cn_c_b is not None else None
+                            _tramos_b.append(f"al{_min_b} TP F{_esp_b(_tp_f_b, _min_b)} C{_esp_b(_tp_c_b, _min_b)} TT F{_esp_b(_tt_f_b, _min_b)} C{_esp_b(_tt_c_b, _min_b)} corn F{_esp_b(_cn_f_b, _min_b)} C{_esp_b(_cn_c_b, _min_b)} tot{f'{_corn_tot_b:.1f}' if _corn_tot_b is not None else '-'}")
+                        _mural_ia.append(f"{_eq_m} {_cond_m} IA LIVE BASE: esperado " + " | ".join(_tramos_b))
+                        _conv_b = f"{_gf_med / _tp_f_b * 100:.0f}%" if _tp_f_b else "-"
+                        _leconv_b = f"{_gc_med / _tp_c_b * 100:.0f}%" if _tp_c_b else "-"
+                        _mural_ia.append(f"{_eq_m} {_cond_m} IA LIVE PESO: gol esperado hoy = TP hoy x convierte {_conv_b} ; rival = TP rival hoy x le convierten {_leconv_b} ; si TP hoy >= esperado al minuto y goles hoy < gol esperado hoy, subir gol ; si TP hoy < 60% del esperado, bajar aunque el historial sea bueno ; corners igual contra corn tot esperado")
                         _suyo_m = sum(1 for _g in _partidos_m if [(_min, _f) for _min, _f in _g if _min <= 45] and [(_min, _f) for _min, _f in _g if _min <= 45][0][1])
                         _primer_suyo.append(f"{_eq_m} {_cond_m} {_suyo_m}/{_n_m}")
                         for _corte in (45, 60, 75):
