@@ -7130,6 +7130,39 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
         return {}
     _estado_fut = _cargar_estado_fut()
     @st.cache_data(show_spinner=False)
+    def _cargar_alarma_fut():
+        for _nom in ["Estadisticas-Estado-Marcador.parquet", "Estadisticas-Estado-Marcador.csv"]:
+            for _b in [pathlib.Path(_nom), pathlib.Path(__file__).parent.resolve() / _nom]:
+                if _b.exists():
+                    try:
+                        _d = pd.read_parquet(_b) if _nom.endswith(".parquet") else pd.read_csv(_b)
+                        _sal = {}
+                        for _, _f in _d.iterrows():
+                            if str(_f["Ambito"]).strip() != "Equipo":
+                                continue
+                            try:
+                                _gf_a, _gc_a = [int(float(_x)) for _x in str(_f["Marcador"]).strip().split("-")]
+                                _n_a = int(float(_f["N"]))
+                                _corte_a = int(float(_f["Corte"]))
+                            except:
+                                continue
+                            _clave_a = (str(_f["Equipo"]).upper().strip(), str(_f["Lado"]).strip())
+                            _por_corte = _sal.setdefault(_clave_a, {})
+                            _g_a, _e_a, _p_a, _t_a = _por_corte.get(_corte_a, (0, 0, 0, 0))
+                            if _gf_a > _gc_a:
+                                _g_a += _n_a
+                            elif _gf_a == _gc_a:
+                                _e_a += _n_a
+                            else:
+                                _p_a += _n_a
+                            _por_corte[_corte_a] = (_g_a, _e_a, _p_a, _t_a + _n_a)
+                        if _sal:
+                            return _sal
+                    except:
+                        pass
+        return {}
+    _alarma_fut = _cargar_alarma_fut()
+    @st.cache_data(show_spinner=False)
     def _cargar_goleadores_fut():
         for _nom in ["base_goles.parquet", "base_goles.csv"]:
             for _b in [pathlib.Path(_nom), pathlib.Path(__file__).parent.resolve() / _nom]:
@@ -7218,7 +7251,8 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                    f"{len(_salida)} cumplen {_min_coin}+ coincidencias > {_umbral}% | "
                    f"{len(_por_liga)} ligas")
         _copia_fut = [f"futuros cruce {_desde} a {_hasta} | {_min_coin}+ coincidencias > {_umbral}% | {len(_salida)} partidos",
-                      "IA LIVE PESO (vale para todos): gol esperado hoy = TP hoy x convierte de su linea IA TIROS ; rival = TP rival hoy x le convierten ; si TP hoy igual o mayor que esperado al minuto y goles hoy menor que gol esperado hoy, subir gol ; si TP hoy menor que 60% del esperado, bajar aunque el historial sea bueno ; corners igual contra corn tot esperado"]
+                      "IA LIVE PESO (vale para todos): gol esperado hoy = TP hoy x convierte de su linea IA TIROS ; rival = TP rival hoy x le convierten ; si TP hoy igual o mayor que esperado al minuto y goles hoy menor que gol esperado hoy, subir gol ; si TP hoy menor que 60% del esperado, bajar aunque el historial sea bueno ; corners igual contra corn tot esperado",
+                      "IA ALARMA REGLA (vale para todos): comparar marcador y minuto de hoy contra IA ALARMA BASE de cada equipo en su condicion ; 0 veces con muestra 8+ = 🔴 JAMAS, 1 vez = 🟡 SOLO 1 VEZ, 2+ = normal y no se dice ; maximo 1 alarma por familia (Estado al corte / Marcador exacto solo HT y FT / Gol sin marcar-marca2a-encaja2a / Resultado FT) para no contar el mismo hecho varias veces ; 🔴 tiene prioridad sobre 🟡 ; solo en FT, si hay 3 familias en 🔴 o 2 familias en 🔴 + prob Poisson del marcador final menor 10%, titular 🔴🔴🔴 PARTIDO QUE DESTROZA TODAS LAS ESTADISTICAS con las familias rotas y la prob"]
         for _liga in sorted(_por_liga):
             _items = sorted(_por_liga[_liga],
                             key=lambda x: (-x[1], -x[0], str(x[2]["Date"])))
@@ -7566,6 +7600,17 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                         _copia_fut.append(f"IA ESTADO {_nom_x} {_cond_x} (GF-GC suyo): " + " || ".join(_est_lineas))
                     elif not _estado_fut:
                         _copia_fut.append(f"IA ESTADO {_nom_x} {_cond_x}: SIN DATOS, archivo no cargado")
+                    _alm_x = _alarma_fut.get((_eq_est, _cond_x), {})
+                    _alm_partes = []
+                    for _corte_x in (15, 30, 45, 60, 75):
+                        if _corte_x in _alm_x:
+                            _ga, _ea, _pa, _ta = _alm_x[_corte_x]
+                            _alm_partes.append(f"al{_corte_x} G{_ga} E{_ea} P{_pa}/{_ta}")
+                    _dist_alm = _s_x.get("_ult_res", [])
+                    _encaja2a_x = sum(1 for _x in _dist_alm if _x[2] - _x[4] > 0)
+                    _exacto_ht_x = ", ".join(f"{_k} {_v}" for _k, _v in sorted(_s_x.get("_marc_ht", {}).items(), key=lambda x: -x[1]))
+                    _exacto_ft_x = ", ".join(f"{_k} {_v}" for _k, _v in sorted(_s_x.get("_marc_ft", {}).items(), key=lambda x: -x[1]))
+                    _copia_fut.append(f"IA ALARMA BASE {_nom_x} {_cond_x} ({_n_x} pj): " + (" | ".join(_alm_partes) if _alm_partes else "sin cortes en archivo estado") + f" | FT G{_s_x.get('_g', 0)} E{_s_x.get('_e', 0)} P{_s_x.get('_p', 0)}/{_n_x} | sin marcar {_s_x.get('_sinmarcar', 0)} | marca2a {_s_x.get('_marca2p', 0)} | encaja2a {_encaja2a_x} | exacto HT (GF-GC) {_exacto_ht_x} | exacto FT {_exacto_ft_x}")
                 _copia_fut.append("")
                 _eq_a = _stats_fut.get(_alias.get(str(r['HomeTeam']).upper().strip(), str(r['HomeTeam']).upper().strip()), {})
                 _eq_b = _stats_fut.get(_alias.get(str(r['AwayTeam']).upper().strip(), str(r['AwayTeam']).upper().strip()), {})
