@@ -2238,7 +2238,35 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 "border:1px solid #ffcc00;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>"
                 "<b>🏷 ETIQUETAS NIVEL RIVAL</b>" + "".join(_lin) + "</div>")
 
-    def _mural_fix2(eq):
+    def _cruce_mercados_fix2():
+        try:
+            _eqs = list(st.session_state.get("eq_manual_1_fix2", []))
+            if len(_eqs) < 2:
+                return set()
+            _loc = STATS_EQUIPO_FIX2.get(str(_eqs[0]).upper().strip(), {})
+            _vis = STATS_EQUIPO_FIX2.get(str(_eqs[1]).upper().strip(), {})
+            _cruce = set()
+            for _lab, _cands in [("BTTS SI", ["BTTS_SI"]), ("BTTS NO", ["BTTS_NO"]),
+                                 ("HT 0,5", ["HT_Over05"]), ("HT Under 0,5", ["HT_Under05", "HT_Under_05"]),
+                                 ("Over 1,5", ["Over15"]), ("Under 1,5", ["Under15"]),
+                                 ("Over 2,5", ["Over25"]), ("Under 2,5", ["Under25"]),
+                                 ("Over 2,5 + BTTS SI", ["Over25_BTTS"]),
+                                 ("HT 0,5 + Over 2,5", ["HT05_Over25"]),
+                                 ("Over 3,5", ["Over35"]), ("Under 3,5", ["Under35"]),
+                                 ("Goles 2ª parte 2+", ["Over15_2P"]),
+                                 ("Under 1,5 2ª parte", ["Under15_2P", "Under_15_2P"]),
+                                 ("HT 0-0 -> Over 1,5 2ª", ["HT00_Over15_2P"])]:
+                for _p in _cands:
+                    try:
+                        if float(_loc.get(_p + '_Local_%') or 0) >= 60 and float(_vis.get(_p + '_Visitante_%') or 0) >= 60:
+                            _cruce.add(_lab)
+                    except:
+                        pass
+            return _cruce
+        except:
+            return set()
+
+    def _mural_fix2(eq, _cruce=None):
         _st = STATS_EQUIPO_FIX2.get(str(eq).upper().strip(), {})
         if not _st:
             return ""
@@ -2267,7 +2295,10 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 if _pct > 50:
                     _sub.append(f"&nbsp;&nbsp;{_cond} {_v(_p+'_'+_cond)} ({_v(_p+'_'+_cond+'_%')}%)")
             if _sub:
-                _lin.append(f"🔥 <b>{_lab}:</b><br>" + " |<br>".join(_sub))
+                if _cruce and _lab in _cruce:
+                    _lin.append(f"🔥 <b style='text-decoration:underline;text-decoration-color:#ffcc00;text-decoration-thickness:3px;text-underline-offset:3px'>{_lab} CRUCE:</b><br>" + " |<br>".join(_sub))
+                else:
+                    _lin.append(f"🔥 <b>{_lab}:</b><br>" + " |<br>".join(_sub))
         _sub = []
         for _cond in ["Total", "Local", "Visitante"]:
             _ent = []
@@ -3033,7 +3064,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 cabecera_txt = f"{nombre_eq_fix2.upper()} {filt_fix2}/{total_fix2} FIX2{desglose}"
                 partidos_pred_copy_fix2.append(cabecera_txt)
                 _st_fix2 = STATS_EQUIPO_FIX2.get(nombre_eq_fix2.upper().strip(), {})
-                _mural_html_fix2 = _mural_fix2(nombre_eq_fix2)
+                _mural_html_fix2 = _mural_fix2(nombre_eq_fix2, _cruce_mercados_fix2())
                 _cab_html_fix2 = f"<div style='font-family:monospace;font-weight:900;background:#FFFFFF;color:#000;padding:2px 6px;margin:6px 0 2px 0;font-size:10px;border:1px solid #000'>{cabecera_txt}</div>"
                 _lado_et_fix2 = "Local" if len(_murales_pares_fix2) % 2 == 0 else "Visitante"
                 _murales_pares_fix2.append(_cab_html_fix2 + (_mural_html_fix2 or "") + _etiquetas_html_fix2(nombre_eq_fix2, _lado_et_fix2))
