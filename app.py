@@ -2339,7 +2339,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 _sub.append(f"&nbsp;&nbsp;{_cond}: " + " / ".join(_ent))
         if _sub:
             _lin.append("🔥 <b>G/E/P:</b><br>" + "<br>".join(_sub))
-        if "V0115_Totales_Total_%" in _st:
+        if False:
             def _pf(k):
                 try: return float(_st.get(k, 0) or 0)
                 except: return 0.0
@@ -3067,7 +3067,45 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 _mural_html_fix2 = _mural_fix2(nombre_eq_fix2, _cruce_mercados_fix2())
                 _cab_html_fix2 = f"<div style='font-family:monospace;font-weight:900;background:#FFFFFF;color:#000;padding:2px 6px;margin:6px 0 2px 0;font-size:10px;border:1px solid #000'>{cabecera_txt}</div>"
                 _lado_et_fix2 = "Local" if len(_murales_pares_fix2) % 2 == 0 else "Visitante"
-                _murales_pares_fix2.append(_cab_html_fix2 + (_mural_html_fix2 or "") + _etiquetas_html_fix2(nombre_eq_fix2, _lado_et_fix2))
+                def _ventanas_detalle_fix2(eq):
+                    try:
+                        _up = str(eq).upper().strip()
+                        _df = df_fix2[(df_fix2['HomeNorm'] == _up) | (df_fix2['AwayNorm'] == _up)].copy()
+                        _df = _df.sort_values('Date', ascending=False)
+                        _partidos = []
+                        for _, _rr in _df.iterrows():
+                            _es_loc = str(_rr.get('HomeTeam','')).upper().strip() == _up
+                            _fid = str(_rr.get('fixture_id','')).split('.')[0]
+                            _pos_riv = _rr.get('AwayClasPos') if _es_loc else _rr.get('HomeClasPos')
+                            try: _pos_riv = f"{int(float(_pos_riv))}º"
+                            except: _pos_riv = "?º"
+                            _j = "".join(c for c in str(_rr.get('Jornada','')) if c.isdigit()) or "?"
+                            _goles = [(int(_ev.get('m',0)), str(_ev.get('team','')).upper().strip() == _up)
+                                      for _ev in eventos_fix2.get(_fid, []) if 'Missed' not in str(_ev.get('tipo',''))]
+                            _partidos.append((_es_loc, _j, _pos_riv, _goles))
+                        _html = ["<div style='background:#0A2342;color:#fff;font-weight:900;text-align:center;padding:2px;margin:6px 0 3px 0;border-radius:4px'>━━ VENTANAS DETALLE ━━</div>"]
+                        for _ini, _fin, _lab, _col in [(1,15,"01-15","#00BFFF"),(16,30,"16-30","#00c800"),(31,45,"31-45+","#ffcc00"),(46,60,"46-60","#ff8c00"),(61,75,"61-75","#ff2a2a"),(76,999,"76-90+","#A020F0")]:
+                            _f = sum(1 for _,_,_,_g in _partidos for _m,_mio in _g if _ini <= _m <= _fin and _mio)
+                            _c = sum(1 for _,_,_,_g in _partidos for _m,_mio in _g if _ini <= _m <= _fin and not _mio)
+                            _html.append(f"<div style='border-left:4px solid {_col};padding:2px 0 2px 5px;margin:4px 0;line-height:1.35'><span style='background:{_col};color:#000;font-weight:900;padding:0 5px;border-radius:3px'>{_lab}</span> <span style='color:#00c800;font-weight:900'>F:{_f}</span> <span style='color:#ff2a2a;font-weight:900'>C:{_c}</span>")
+                            for _es_loc, _tit in [(True,"Local"),(False,"Visitante")]:
+                                _lineas = []
+                                for _loc,_j,_pos,_g in _partidos:
+                                    if _loc != _es_loc: continue
+                                    _mins = []
+                                    for _m,_mio in _g:
+                                        if _ini <= _m <= _fin:
+                                            _col_m = "#00c800" if _mio else "#ff2a2a"
+                                            _mins.append(f"<span style='color:{_col_m};font-weight:900'>{_m}'</span>")
+                                    if _mins:
+                                        _lineas.append(f"&nbsp;&nbsp;J{_j}vs{_pos}: " + " ".join(_mins))
+                                if _lineas:
+                                    _html.append(f"<b>{_tit}:</b><br>" + "<br>".join(_lineas))
+                            _html.append("</div>")
+                        return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>" + "".join(_html) + "</div>")
+                    except:
+                        return ""
+                _murales_pares_fix2.append(_cab_html_fix2 + (_mural_html_fix2 or "") + _ventanas_detalle_fix2(nombre_eq_fix2) + _etiquetas_html_fix2(nombre_eq_fix2, _lado_et_fix2))
                 if st.session_state.get("_mural_viejo_fix2", False):
                     _tg_fix2 = int(_st_fix2.get('Local_Gana', 0) or 0) + int(_st_fix2.get('Visitante_Gana', 0) or 0)
                     _te_fix2 = int(_st_fix2.get('Local_Empata', 0) or 0) + int(_st_fix2.get('Visitante_Empata', 0) or 0)
