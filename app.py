@@ -6559,6 +6559,36 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             _partes_todo.append("\n\n".join(_rp_txt))
                 except Exception as _e_rp:
                     _partes_todo.append(f"ROMPE PATRON error: {_e_rp!r}")
+                try:
+                    _em_txt = []
+                    for _nom_em in ["Estadisticas-Estado-Marcador.parquet", "Estadisticas-Estado-Marcador.csv"]:
+                        _df_em = None
+                        for _b_em in [pathlib.Path(_nom_em), pathlib.Path(__file__).parent.resolve() / _nom_em]:
+                            if _b_em.exists():
+                                _df_em = pd.read_parquet(_b_em) if _nom_em.endswith(".parquet") else pd.read_csv(_b_em)
+                                break
+                        if _df_em is not None and "Linea" in _df_em.columns:
+                            _df_em["Equipo_UP"] = _df_em["Equipo"].astype(str).str.upper().str.strip()
+                            _df_em["N"] = pd.to_numeric(_df_em["N"], errors="coerce").fillna(0)
+                            for _eq_em, _cond_em in [(eqA_cruce, "Local"), (eqB_cruce, "Visitante")]:
+                                _sub_em = _df_em[(_df_em["Ambito"].astype(str) == "Equipo") & (_df_em["Equipo_UP"] == _eq_em.upper().strip()) & (_df_em["Lado"].astype(str) == _cond_em) & (_df_em["N"] >= 3)].sort_values(["Corte", "Marcador"])
+                                _lineas_em = [str(_t).strip() for _t in _sub_em["Linea"].tolist() if str(_t).strip() and str(_t).strip().lower() != "nan"]
+                                if _lineas_em:
+                                    _em_txt.append("🎯 ESTADO MARCADOR " + _eq_em + " " + _cond_em + " (marcador desde su punto de vista GF-GC)\n" + "\n".join(_lineas_em))
+                            _ligas_em = []
+                            for _lg_em in [_lgA_cab, _lgB_cab]:
+                                if _lg_em not in _ligas_em:
+                                    _ligas_em.append(_lg_em)
+                            for _lg_em in _ligas_em:
+                                _sub_em = _df_em[(_df_em["Ambito"].astype(str) == "Liga") & (_df_em["Equipo"].astype(str) == str(_lg_em))].sort_values(["Corte", "Marcador"])
+                                _lineas_em = [str(_t).strip() for _t in _sub_em["Linea"].tolist() if str(_t).strip() and str(_t).strip().lower() != "nan"]
+                                if _lineas_em:
+                                    _em_txt.append("🎯 ESTADO MARCADOR LIGA " + str(_lg_em) + " (GF-GC del equipo que se mire)\n" + "\n".join(_lineas_em))
+                            break
+                    if _em_txt:
+                        _partes_todo.append("\n\n".join(_em_txt))
+                except Exception as _e_em:
+                    _partes_todo.append(f"ESTADO MARCADOR error: {_e_em!r}")
                 # Ult6 y FIX2 fuera de la copia: ya van en MINUTOS GOLES y en el MURAL
                 if "_p_live" in locals():
                     _partes_todo.append(f"2º GOL HT: {_p_live*100:.0f}% {_verd_live}\n{_hist_txt_live}Equipos gf/gc {_p_eq_live*100:.0f}% | Marca/encaja {_p_marca_live*100:.0f}% | Exp HT {_exp_live:.2f} (1er gol min {_min1_live}, actual min {_actual_live}, marcó {_quien_live})")
