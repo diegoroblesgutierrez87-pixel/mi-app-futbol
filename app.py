@@ -6670,7 +6670,17 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                                     _ligas_em.append(_lg_em)
                             for _lg_em in _ligas_em:
                                 _sub_em = _df_em[(_df_em["Ambito"].astype(str) == "Liga") & (_df_em["Equipo"].astype(str) == str(_lg_em))].sort_values(["Corte", "Marcador"])
+                                def _sin_espejo_em(_m):
+                                    try:
+                                        _a_em, _b_em = [int(_x) for _x in str(_m).strip().split("-")[:2]]
+                                        return _a_em >= _b_em
+                                    except:
+                                        return True
+                                if "Marcador" in _sub_em.columns:
+                                    _sub_em = _sub_em[_sub_em["Marcador"].apply(_sin_espejo_em)]
                                 _lineas_em = [str(_t).strip() for _t in _sub_em["Linea"].tolist() if str(_t).strip() and str(_t).strip().lower() != "nan"]
+                                if _lineas_em:
+                                    _lineas_em = ["(solo GF>=GC, el espejo 0-1/1-2/etc es el mismo invertido F/C y G/P)"] + _lineas_em
                                 if _lineas_em:
                                     _em_txt.append("🎯 ESTADO MARCADOR LIGA " + str(_lg_em) + " (GF-GC del equipo que se mire)\n" + "\n".join(_lineas_em))
                             break
