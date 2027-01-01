@@ -6365,33 +6365,22 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             if _b_niv.exists():
                                 _df_niv = pd.read_parquet(_b_niv) if _nom_niv.endswith(".parquet") else pd.read_csv(_b_niv)
                                 break
-                        if _df_niv is not None and "Equipo" in _df_niv.columns:
+                        if _df_niv is not None and "Equipo" in _df_niv.columns and "Linea" in _df_niv.columns:
                             _df_niv["Equipo_UP"] = _df_niv["Equipo"].astype(str).str.upper().str.strip()
+                            _orden_vs = {"ARRIBA": 0, "MEDIA": 1, "ABAJO": 2, "MEDIA+ABAJO": 3}
                             for _eq_niv, _cond_niv in [(eqA_cruce, "Local"), (eqB_cruce, "Visitante")]:
-                                _fila_niv = {}
-                                for _i_niv, _f_niv in enumerate(_df_niv[_df_niv["Equipo_UP"] == _eq_niv.upper().strip()].to_dict("records")):
-                                    for _k2_niv, _v2_niv in _f_niv.items():
-                                        _fila_niv[f"{_k2_niv}_{_i_niv}"] = _v2_niv
-                                _lineas_niv = []
-                                for _k_niv, _v_niv in _fila_niv.items():
-                                    _kl_niv = str(_k_niv).lower()
-                                    if _kl_niv in ("equipo", "liga", "equipo_up"):
-                                        continue
-                                    if _cond_niv.lower() not in _kl_niv and "total" not in _kl_niv:
-                                        continue
-                                    if not isinstance(_v_niv, str) or len(_v_niv.strip()) < 15:
-                                        continue
-                                    _txt_niv = str(_v_niv or "").strip()
-                                    if _txt_niv and _txt_niv.lower() != "nan" and _txt_niv not in _lineas_niv:
-                                        _lineas_niv.append(_txt_niv)
+                                _sub_niv = _df_niv[(_df_niv["Equipo_UP"] == _eq_niv.upper().strip()) & (_df_niv["Lado"].astype(str).isin([_cond_niv, "Total"]))].copy()
+                                _sub_niv["_ord_lado"] = _sub_niv["Lado"].astype(str).apply(lambda _x: 0 if _x == _cond_niv else 1)
+                                _sub_niv["_ord_vs"] = _sub_niv["Vs"].astype(str).map(_orden_vs).fillna(9)
+                                _sub_niv = _sub_niv.sort_values(["_ord_lado", "_ord_vs"])
+                                _lineas_niv = [str(_t).strip() for _t in _sub_niv["Linea"].tolist() if str(_t).strip() and str(_t).strip().lower() != "nan"]
                                 if _lineas_niv:
                                     _nivel_txt.append("🏷 NIVEL RIVAL " + _eq_niv + " " + _cond_niv + "\n" + "\n".join(_lineas_niv))
                             break
-                    _cols_niv = [str(_c) for _c in _df_niv.columns] if "_df_niv" in locals() and _df_niv is not None else []
-                    _filas_niv = _df_niv[_df_niv["Equipo_UP"] == eqA_cruce.upper().strip()].astype(str).values.tolist() if _cols_niv else []
-                    _partes_todo.append("NIVEL DEBUG columnas: " + repr(_cols_niv) + "\nNIVEL DEBUG filas " + eqA_cruce + ": " + repr(_filas_niv) + ("\n" + "\n\n".join(_nivel_txt) if _nivel_txt else ""))
+                    if _nivel_txt:
+                        _partes_todo.append("\n\n".join(_nivel_txt))
                 except Exception as _e_niv:
-                    _partes_todo.append(f"NIVEL DEBUG error: {_e_niv!r}")
+                    _partes_todo.append(f"NIVEL RIVAL error: {_e_niv!r}")
                 _partes_todo.append(_limpio_cruce(_bloque_minutos()))
                 _partes_todo.append(_limpio_cruce(_bloque_ult6(eqA_cruce)))
                 _partes_todo.append(_limpio_cruce(_bloque_ult6(eqB_cruce)))
