@@ -6540,6 +6540,41 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                 except Exception as _e_ia:
                     _partes_todo.append(f"IA EXTRA error: {_e_ia!r}")
                 try:
+                    _der = ["🧭 CRUCE VENTANA (marca cada uno: su Favor cruzado con el Contra del rival)"]
+                    if _vA or _vB:
+                        for _tag_x, _lab_x in [("V0115", "01-15"), ("V1630", "16-30"), ("V3145", "31-45+"), ("V4660", "46-60"), ("V6175", "61-75"), ("V7690", "76-90+")]:
+                            _ma_x = (_pct_mural(_vA, f"{_tag_x}_Favor_Local_%") + _pct_mural(_vB, f"{_tag_x}_Contra_Visitante_%")) / 2
+                            _mb_x = (_pct_mural(_vB, f"{_tag_x}_Favor_Visitante_%") + _pct_mural(_vA, f"{_tag_x}_Contra_Local_%")) / 2
+                            _gol_x = min(99.0, _ma_x + _mb_x - _ma_x * _mb_x / 100)
+                            _der.append(f"{_lab_x}: gol {_gol_x:.0f}% | marca {eqA_cruce} {_ma_x:.0f}% | marca {eqB_cruce} {_mb_x:.0f}%")
+                    if '_expA' in locals() and _expA > 0 and _expB > 0:
+                        _lam_x = _expA + _expB
+                        _lam_ht_x = _expA_ht + _expB_ht
+                        _lam_2p_x = max(_lam_x - _lam_ht_x, 0)
+                        _p_o35_x = 1 - _math_live.exp(-_lam_x) * (1 + _lam_x + _lam_x ** 2 / 2 + _lam_x ** 3 / 6)
+                        _p_btts_o25_x = sum(_math_live.exp(-_expA) * _expA ** _i / _math_live.factorial(_i) * _math_live.exp(-_expB) * _expB ** _j / _math_live.factorial(_j) for _i in range(1, 8) for _j in range(1, 8) if _i + _j > 2.5)
+                        _p_btts_ht_x = (1 - _math_live.exp(-_expA_ht)) * (1 - _math_live.exp(-_expB_ht))
+                        _p_ambas_x = (1 - _math_live.exp(-_lam_ht_x)) * (1 - _math_live.exp(-_lam_2p_x))
+                        _der.append(f"📐 MERCADOS DERIVADOS: Over 3,5 {_p_o35_x*100:.0f}% | Under 2,5 {(1 - (1 - _math_live.exp(-_lam_x) * (1 + _lam_x + _lam_x ** 2 / 2)))*100:.0f}% | BTTS+Over2,5 {_p_btts_o25_x*100:.0f}% | BTTS 1ª parte {_p_btts_ht_x*100:.0f}% | gol en ambas mitades {_p_ambas_x*100:.0f}%")
+                        for _eq_x, _e_x, _e_ht_x in [(eqA_cruce, _expA, _expA_ht), (eqB_cruce, _expB, _expB_ht)]:
+                            _p_amb_eq_x = (1 - _math_live.exp(-_e_ht_x)) * (1 - _math_live.exp(-max(_e_x - _e_ht_x, 0)))
+                            _der.append(f"{_eq_x} marca en ambas mitades {_p_amb_eq_x*100:.0f}% | marca 1ª {(1 - _math_live.exp(-_e_ht_x))*100:.0f}% | marca 2ª {(1 - _math_live.exp(-max(_e_x - _e_ht_x, 0)))*100:.0f}%")
+                    for _eq_x, _cond_x in [(eqA_cruce, "Local"), (eqB_cruce, "Visitante")]:
+                        _up_x = _eq_x.upper().strip()
+                        _d_x = df_lc[df_lc['HomeNorm'] == _up_x] if _cond_x == "Local" else df_lc[df_lc['AwayNorm'] == _up_x]
+                        _d_x = _d_x.sort_values('Date').tail(6)
+                        _seq_x = []
+                        for _, _r_x in _d_x.iterrows():
+                            _gf_x = int(_r_x['FTHG']) if _cond_x == "Local" else int(_r_x['FTAG'])
+                            _gc_x = int(_r_x['FTAG']) if _cond_x == "Local" else int(_r_x['FTHG'])
+                            _seq_x.append(("G" if _gf_x > _gc_x else "E" if _gf_x == _gc_x else "P") + f"{_gf_x}-{_gc_x}")
+                        if _seq_x:
+                            _der.append(f"📈 FORMA {_eq_x} {_cond_x} ult{len(_seq_x)} (viejo->nuevo): " + " ".join(_seq_x))
+                    if len(_der) > 1:
+                        _partes_todo.append("\n".join(_der))
+                except Exception as _e_der:
+                    _partes_todo.append(f"CRUCE VENTANA / DERIVADOS error: {_e_der!r}")
+                try:
                     _gep_txt = ["🎯 G/E/P MARCADORES (condición del cruce, marcador Local-Visitante)"]
                     for _eq_g, _cond_g in [(eqA_cruce, "Local"), (eqB_cruce, "Visitante")]:
                         _up_g = _eq_g.upper().strip()
