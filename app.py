@@ -6801,11 +6801,19 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                         _col_jug = [c for c in _d.columns if any(_t in str(c).lower() for _t in ("jugador", "player", "goleador", "autor"))][0]
                         _d["_eq"] = _d[_col_eq].astype(str).str.upper().str.strip()
                         _d["_jug"] = _d[_col_jug].astype(str).str.strip()
+                        def _clave_jug(_j):
+                            _p = [x.strip(".") for x in str(_j).lower().split() if x.strip(".")]
+                            return (_p[-1] + " " + _p[0][0]) if len(_p) >= 2 else str(_j).lower()
+                        _d["_clave"] = _d["_jug"].map(_clave_jug)
                         _sal = {}
                         for _eq, _g in _d.groupby("_eq"):
-                            _top = _g["_jug"].value_counts()
+                            _top = _g["_clave"].value_counts()
                             _tot = len(_g)
-                            _sal[_eq] = ", ".join(f"{_j} {_n} ({_n / _tot * 100:.0f}%)" for _j, _n in _top.head(3).items()) + f" de {_tot} goles"
+                            _partes = []
+                            for _c, _n in _top.head(3).items():
+                                _nom_j = max(_g.loc[_g["_clave"] == _c, "_jug"], key=len)
+                                _partes.append(f"{_nom_j} {_n} ({_n / _tot * 100:.0f}%)")
+                            _sal[_eq] = ", ".join(_partes) + f" de {_tot} goles"
                         return _sal
                     except:
                         pass
@@ -7109,10 +7117,21 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     if _s_x.get("_marc_ft"):
                         _copia_fut.append(f"IA MARCADORES REALES {_nom_x} {_cond_x} (GF-GC): HT {_top_marc_x(_s_x.get('_marc_ht', {}))} | FT {_top_marc_x(_s_x['_marc_ft'])}")
                     _niv_x = _nivel_fut.get(_alias.get(str(_nom_x).upper().strip(), str(_nom_x).upper().strip()), {})
+                    _niv_salio = False
                     for _col_niv, _val_niv in _niv_x.items():
                         _txt_niv = str(_val_niv or "").strip()
-                        if _cond_x.lower() in str(_col_niv).lower() and ("apretado" in _txt_niv or "vs " in _txt_niv):
+                        if _txt_niv.lower() in ("", "nan", "none"):
+                            continue
+                        if _cond_x.lower() in str(_col_niv).lower() and ("nivel" in str(_col_niv).lower() or "etiqueta" in str(_col_niv).lower()):
                             _copia_fut.append(f"IA NIVEL RIVAL {_nom_x} {_cond_x}: " + _txt_niv.replace(chr(10), " | "))
+                            _niv_salio = True
+                    if not _niv_salio:
+                        if not _nivel_fut:
+                            _copia_fut.append(f"IA NIVEL RIVAL {_nom_x} {_cond_x}: SIN DATOS, archivo no cargado")
+                        elif not _niv_x:
+                            _copia_fut.append(f"IA NIVEL RIVAL {_nom_x} {_cond_x}: equipo no encontrado en el archivo")
+                        else:
+                            _copia_fut.append(f"IA NIVEL RIVAL {_nom_x} {_cond_x}: columnas=" + ",".join(str(_c) for _c in _niv_x.keys()))
                     _gol_x = _goleadores_fut.get(_alias.get(str(_nom_x).upper().strip(), str(_nom_x).upper().strip()), "")
                     if _gol_x:
                         _copia_fut.append(f"IA GOLEADOR {_nom_x}: {_gol_x}")
