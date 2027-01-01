@@ -5475,9 +5475,12 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                             if _col:
                                 _txt = f"<span style='text-decoration:underline;text-decoration-color:{_col};text-decoration-thickness:3px;text-underline-offset:3px'>{_txt}</span>"
                     return _txt
-                def _linea_mural(_d, _etiqueta, _kT, _kTp, _kL, _kLp, _kV, _kVp):
-                    if max(_pct_mural(_d, _kTp), _pct_mural(_d, _kLp), _pct_mural(_d, _kVp)) <= 50:
+                def _linea_mural(_d, _etiqueta, _kT, _kTp, _kL, _kLp, _kV, _kVp, _forzar=False):
+                    _max_pct = max(_pct_mural(_d, _kTp), _pct_mural(_d, _kLp), _pct_mural(_d, _kVp))
+                    if not _forzar and _max_pct <= 50:
                         return ""
+                    if _forzar and _max_pct <= 50:
+                        _etiqueta = "⚠ " + _etiqueta + " NO CUMPLE"
                     return f"<b>{_etiqueta}:</b><div style='padding-left:14px'>Total {_txt_mural(_d, _kT, _kTp, _kT + '_Ult5')}</div><div style='padding-left:14px'>Local {_txt_mural(_d, _kL, _kLp, _kL + '_Ult4')}</div><div style='padding-left:14px'>Visitante {_txt_mural(_d, _kV, _kVp, _kV + '_Ult4')}</div>"
                 _murales_txt = []
                 def _bloque_mural(_nombre, _d):
@@ -5485,7 +5488,7 @@ with st.expander("CRUCE ESTATS EQUIPOS", expanded=False):
                         return f"<div style='font-family:monospace;font-size:11px;background:#fff;color:#000;border:1px solid #000;border-radius:8px;padding:8px;margin:10px 0'>MURAL { _nombre}: sin datos en Estadisticas-Por-Equipo.csv</div>"
                     _lineas = []
                     _lineas.append(_linea_mural(_d, "BTTS SI", "BTTS_SI_Total", "BTTS_SI_Total_%", "BTTS_SI_Local", "BTTS_SI_Local_%", "BTTS_SI_Visitante", "BTTS_SI_Visitante_%"))
-                    _lineas.append(_linea_mural(_d, "HT 0,5", "HT_Over05_Total", "HT_Over05_Total_%", "HT_Over05_Local", "HT_Over05_Local_%", "HT_Over05_Visitante", "HT_Over05_Visitante_%"))
+                    _lineas.append(_linea_mural(_d, "HT 0,5", "HT_Over05_Total", "HT_Over05_Total_%", "HT_Over05_Local", "HT_Over05_Local_%", "HT_Over05_Visitante", "HT_Over05_Visitante_%", True))
                     _lineas.append(_linea_mural(_d, "Over 1,5", "Over15_Total", "Over15_Total_%", "Over15_Local", "Over15_Local_%", "Over15_Visitante", "Over15_Visitante_%"))
                     _lineas.append(_linea_mural(_d, "Over 2,5", "Over25_Total", "Over25_Total_%", "Over25_Local", "Over25_Local_%", "Over25_Visitante", "Over25_Visitante_%"))
                     _lineas.append(_linea_mural(_d, "Over 2,5 + BTTS SI", "Over25_BTTS_Total", "Over25_BTTS_Total_%", "Over25_BTTS_Local", "Over25_BTTS_Local_%", "Over25_BTTS_Visitante", "Over25_BTTS_Visitante_%"))
