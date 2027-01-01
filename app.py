@@ -3743,7 +3743,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                     for _letra, _lab, _col in [("G","GANA","#00c800"),("E","EMPATA","#ffcc00"),("P","PIERDE","#ff2a2a")]:
                         if _grupos[_letra]:
                             _html.append(f"<div style='border-left:4px solid {_col};padding:2px 0 2px 5px;margin:4px 0;line-height:1.35'><b style='color:{_col}'>{_lab}:</b><br>" + "<br>".join(_grupos[_letra]) + "</div>")
-                return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>" + "".join(_html) + "</div>")
+                return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>" + "".join(_html) + "</div></div>")
             except:
                 return ""
         _gep_htmls_fix2 = [_gep_detalle_fix2(_eq, "Local" if _i_eq % 2 == 0 else "Visitante") for _i_eq, _eq in enumerate(locals().get("equipos_a_mostrar_fix2", []))]
