@@ -6981,6 +6981,29 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
         return {}
     _nivel_fut = _cargar_nivel_fut()
     @st.cache_data(show_spinner=False)
+    def _cargar_estado_fut():
+        for _nom in ["Estadisticas-Estado-Marcador.parquet", "Estadisticas-Estado-Marcador.csv"]:
+            for _b in [pathlib.Path(_nom), pathlib.Path(__file__).parent.resolve() / _nom]:
+                if _b.exists():
+                    try:
+                        _d = pd.read_parquet(_b) if _nom.endswith(".parquet") else pd.read_csv(_b)
+                        _sal = {}
+                        for _, _f in _d.iterrows():
+                            if str(_f["Ambito"]).strip() != "Equipo":
+                                continue
+                            try:
+                                if float(_f["N"]) < 3:
+                                    continue
+                            except:
+                                continue
+                            _sal[(str(_f["Equipo"]).upper().strip(), str(_f["Lado"]).strip(), str(_f["Marcador"]).strip(), int(float(_f["Corte"])))] = str(_f["Linea"]).strip()
+                        if _sal:
+                            return _sal
+                    except:
+                        pass
+        return {}
+    _estado_fut = _cargar_estado_fut()
+    @st.cache_data(show_spinner=False)
     def _cargar_goleadores_fut():
         for _nom in ["base_goles.parquet", "base_goles.csv"]:
             for _b in [pathlib.Path(_nom), pathlib.Path(__file__).parent.resolve() / _nom]:
@@ -7368,6 +7391,12 @@ with st.expander("FUTUROS CRUCE - COINCIDENCIAS POR FECHAS", expanded=False):
                     _gol_x = _goleadores_fut.get(_alias.get(str(_nom_x).upper().strip(), str(_nom_x).upper().strip()), "")
                     if _gol_x:
                         _copia_fut.append(f"IA GOLEADOR {_nom_x}: {_gol_x}")
+                    _eq_est = _alias.get(str(_nom_x).upper().strip(), str(_nom_x).upper().strip())
+                    _est_lineas = [_estado_fut[(_eq_est, _cond_x, _m_est, _c_est)] for _m_est, _c_est in [("0-0", 30), ("0-0", 45), ("1-0", 45), ("0-1", 45), ("1-0", 60), ("0-1", 60), ("1-1", 60), ("1-1", 75), ("2-0", 60), ("0-2", 60)] if (_eq_est, _cond_x, _m_est, _c_est) in _estado_fut]
+                    if _est_lineas:
+                        _copia_fut.append(f"IA ESTADO {_nom_x} {_cond_x} (GF-GC suyo): " + " || ".join(_est_lineas))
+                    elif not _estado_fut:
+                        _copia_fut.append(f"IA ESTADO {_nom_x} {_cond_x}: SIN DATOS, archivo no cargado")
                 _copia_fut.append("")
                 _eq_a = _stats_fut.get(_alias.get(str(r['HomeTeam']).upper().strip(), str(r['HomeTeam']).upper().strip()), {})
                 _eq_b = _stats_fut.get(_alias.get(str(r['AwayTeam']).upper().strip(), str(r['AwayTeam']).upper().strip()), {})
