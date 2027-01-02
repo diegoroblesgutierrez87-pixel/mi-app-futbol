@@ -3853,16 +3853,34 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4;overflow:hidden;word-break:break-word'>" + "".join(_html) + "</div>" + ("</div>" if len(_html) > 1 else ""))
             except:
                 return ""
+        _mercados_htmls_fix2 = []
         for _tit_m, _cumple_m in [("AMBOS MARCAN", lambda _hg, _ag: _hg > 0 and _ag > 0),
                                   ("OVER 2,5", lambda _hg, _ag: _hg + _ag > 2.5),
                                   ("OVER 3,5", lambda _hg, _ag: _hg + _ag > 3.5),
                                   ("UNDER 1,5", lambda _hg, _ag: _hg + _ag < 1.5),
                                   ("UNDER 2,5", lambda _hg, _ag: _hg + _ag < 2.5)]:
             _m_htmls = [_mercado_detalle_fix2(_eq, _tit_m, _cumple_m, "Local" if _i_eq % 2 == 0 else "Visitante") for _i_eq, _eq in enumerate(locals().get("equipos_a_mostrar_fix2", []))]
+            _mercados_htmls_fix2.extend(_m_htmls)
             for _i_m in range(0, len(_m_htmls), 2):
                 _izq_m = _m_htmls[_i_m]
                 _der_m = _m_htmls[_i_m + 1] if _i_m + 1 < len(_m_htmls) else ""
                 st.markdown("<div style='display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;align-items:flex-start;width:100%'>" + f"<div style='flex:0 0 calc(50% - 3px);width:calc(50% - 3px);min-width:0;box-sizing:border-box'>{_izq_m}</div>" + f"<div style='flex:0 0 calc(50% - 3px);width:calc(50% - 3px);min-width:0;box-sizing:border-box'>{_der_m}</div>" + "</div>", unsafe_allow_html=True)
+
+        # --- BOTON MORADO: COPIA TODOS LOS MURALES PARA LA IA ---
+        try:
+            _todo_html_fix2 = "\n".join(list(locals().get("_pares_fix2", [])) + list(locals().get("lista_resumen_fix2", [])) + list(locals().get("_gep_htmls_fix2", [])) + _mercados_htmls_fix2)
+            _texto_murales_fix2 = "FIX2 MURALES PARA IA\n" + filtros_txt_fix2 + "\n\n" + _strip_html_fix2(_todo_html_fix2)
+        except:
+            _texto_murales_fix2 = filtros_txt_fix2
+        _safe_murales_fix2 = _html.escape(_texto_murales_fix2)
+        components.html(f"""
+        <textarea id="txt_murales_fix2" style="position:absolute;left:-9999px;top:-9999px;">{_safe_murales_fix2}</textarea>
+        <button onclick="navigator.clipboard.writeText(document.getElementById('txt_murales_fix2').value).then(()=>{{let b=document.getElementById('btn_murales_copy_fix2'); b.innerText='✓ MURALES COPIADOS'; b.style.background='#0f8105'; setTimeout(()=>{{b.innerText='🟣 COPIAR MURALES FIX2 PARA IA'; b.style.background='#A020F0'}},1200)}})"
+        id="btn_murales_copy_fix2"
+        style="width:100%;background:#A020F0;color:white;border:none;border-radius:6px;padding:14px;font-weight:900;cursor:pointer;font-size:14px;">
+        🟣 COPIAR MURALES FIX2 PARA IA
+        </button>
+        """, height=60, scrolling=False)
 
 ##################
 ################################################################### CLONADO
