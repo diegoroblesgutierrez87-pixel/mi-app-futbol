@@ -3200,7 +3200,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                             _col_m = "#00c800" if _mio else "#ff2a2a"
                                             _mins.append(f"<span style='color:{_col_m};font-weight:900'>{_m}'</span>")
                                     if _mins:
-                                        _lineas.append(f"&nbsp;&nbsp;J{_j}vs{_pos}: " + " ".join(_mins))
+                                        _lineas.append(f"&nbsp;&nbsp;J{_j} vs {_pos}: " + " ".join(_mins))
                                 if _lineas:
                                     _subrayado = "display:block;border:3px solid #FFFFFF;border-radius:6px;padding:3px 5px;margin:4px 0;" if lado == _tit else "display:block;padding:3px 5px;margin:4px 0;"
                                     _flechas = ""
