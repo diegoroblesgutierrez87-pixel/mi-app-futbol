@@ -2322,11 +2322,11 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 _ok6 = _cumple6(_r6)
                 _marca6 = "<span style='color:#00c800;font-weight:900'>✓</span>" if _ok6 else "<span style='color:#ff2a2a;font-weight:900'>✗</span>"
                 if _lab6 == "HT 0-0 -> Over 1,5 2ª":
-                    _res6 = f"[{_r6['hthg']}-{_r6['htag']}]{_r6['hg']}-{_r6['ag']}"
+                    _res6 = f"[{_r6['hthg']}-{_r6['htag']}] {_r6['hg']}-{_r6['ag']}"
                 else:
                     _res6 = f"{_r6['hthg']}-{_r6['htag']}" if _es_ht6 else f"{_r6['hg']}-{_r6['ag']}"
                 _extra6 = "➜1,5" if (_lab6 == "HT 0,5" and _r6['hthg'] + _r6['htag'] > 1.5) else ""
-                _out6.append(f"&nbsp;&nbsp;&nbsp;&nbsp;J{_r6['j']}:{_res6}vs{_r6['pos']}{_marca6}{_extra6}")
+                _out6.append(f"&nbsp;&nbsp;&nbsp;&nbsp;J{_r6['j']}: {_res6} vs {_r6['pos']} {_marca6}{(' ' + _extra6) if _extra6 else ''}")
             return "<br>" + "<br>".join(_out6)
         # UNDER 1,5 / UNDER 2,5: si el parquet no los trae, se sacan del Over contrario
         import re as _re_under
