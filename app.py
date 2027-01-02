@@ -2290,7 +2290,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 _pos6 = _rr6.get('AwayClasPos') if _es_loc6 else _rr6.get('HomeClasPos')
                 try: _pos6 = f"{int(float(_pos6))}º"
                 except: _pos6 = "?º"
-                _j6 = "".join(c for c in str(_rr6.get('Jornada', '')) if c.isdigit()) or "?"
+                _j6 = str(int(_rr6.get('JornadaHome' if _es_loc6 else 'JornadaAway', 0) or 0))
                 _ult6_rows.append({'j': _j6, 'pos': _pos6, 'hg': _hg6, 'ag': _ag6,
                                    'hthg': _hthg6, 'htag': _htag6, 'loc': _es_loc6})
             _ult6_rows = _ult6_rows[-6:]
@@ -2567,6 +2567,12 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
             # USA TU jornada_num DEL CSV/PARQUET - NO RECALCULA
             if 'jornada_num' in df_e.columns:
                 df_e['Jornada'] = df_e['jornada_num'].astype(str).str.extract(r'(\d+)').astype(float).fillna(0).astype(int)
+            # ORDEN JUGADO POR EQUIPO: local jornada_home, visitante jornada_away
+            for _col_j, _col_nueva in [('jornada_home', 'JornadaHome'), ('jornada_away', 'JornadaAway')]:
+                if _col_j in df_e.columns:
+                    df_e[_col_nueva] = df_e[_col_j].astype(str).str.extract(r'(\d+)').astype(float).fillna(0).astype(int)
+                else:
+                    df_e[_col_nueva] = df_e['Jornada']
             else:
                 df_e['Jornada'] = 0
                 for (l_name, s_name), g_s in df_e.groupby(['League','Season'], sort=False):
@@ -3084,6 +3090,8 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             if not _df_try.empty:
                                 _df_try = _df_try.copy()
                                 _df_try['Jornada'] = _df_try.get('jornada_num','').astype(str).str.extract(r'(\d+)').astype(float).fillna(0).astype(int)
+                                for _cj, _cn in [('jornada_home', 'JornadaHome'), ('jornada_away', 'JornadaAway')]:
+                                    _df_try[_cn] = _df_try[_cj].astype(str).str.extract(r'(\d+)').astype(float).fillna(0).astype(int) if _cj in _df_try.columns else _df_try['Jornada']
                                 _df_try['fixture_id'] = _df_try.get('fixture_id', _df_try.index)
                                 df_team_fix2 = _df_try
                                 df_team_base_total_fix2 = _df_try.copy()
@@ -3165,7 +3173,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                 _flecha = "<span style='color:#fff;font-weight:900'>↑</span>" if _pr < _pp else "<span style='color:#fff;font-weight:900'>↓</span>" if _pr > _pp else ""
                                 _pos_riv = f"{_pr}º{_flecha}"
                             except: _pos_riv = "?º"
-                            _j = "".join(c for c in str(_rr.get('Jornada','')) if c.isdigit()) or "?"
+                            _j = str(int(_rr.get('JornadaHome' if _es_loc else 'JornadaAway', 0) or 0))
                             _goles = [(int(_ev.get('m',0)), str(_ev.get('team','')).upper().strip() == _up)
                                       for _ev in eventos_fix2.get(_fid, []) if 'Missed' not in str(_ev.get('tipo',''))]
                             _partidos.append((_es_loc, _j, _pos_riv, _goles))
@@ -3636,7 +3644,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                     j_loc_plain_txt = "".join(lista_loc_plain) if lista_loc_plain else "-"
                     j_vis_plain_txt = "".join(lista_vis_plain) if lista_vis_plain else "-"
                     try:
-                        last_j_fix2 = int(pd.to_numeric(df_team_base_total_fix2['Jornada'], errors='coerce').max())
+                        last_j_fix2 = int(pd.to_numeric(df_team_base_total_fix2['J_EQ'], errors='coerce').max())
                     except:
                         last_j_fix2 = 0
                     # --- CLASIFICACION PROPIA desde parquet ---
@@ -3789,7 +3797,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
             try:
                 _up = str(eq).upper().strip()
                 _df = df_fix2[(df_fix2['HomeNorm'] == _up) | (df_fix2['AwayNorm'] == _up)].copy()
-                _df = _df.sort_values('Jornada', ascending=False)
+                _df = _df.sort_values('Date', ascending=False)
                 _html = [f"<div style='background:#fff;color:#000;font-weight:900;padding:2px 6px;margin:6px 0 2px 0;font-size:10px;border:1px solid #000'>{_up} G/E/P{_pos_pts_fix2(eq)}</div>"]
                 for _es_loc, _tit in [(True, "🏠 Local"), (False, "✈ Visitante")]:
                     _grupos = {"G": [], "E": [], "P": []}
@@ -3806,7 +3814,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             _flecha = "↑" if _pr < _pp else "↓" if _pr > _pp else ""
                             _pos_txt = f"{_pr}º{_flecha}"
                         except: _pos_txt = "?º"
-                        _j = "".join(c for c in str(_rr.get('Jornada','')) if c.isdigit()) or "?"
+                        _j = str(int(_rr.get('JornadaHome' if _es_loc else 'JornadaAway', 0) or 0))
                         _grupos[_letra].append(f"&nbsp;&nbsp;J{_j} vs {_pos_txt} {_hg}-{_ag} [{_hthg}-{_htag}]")
                     _tot = sum(len(_v) for _v in _grupos.values())
                     _subrayado = "border:3px solid #FFFFFF;border-radius:6px;padding:3px 5px;margin:4px 0;" if lado and lado in _tit else "padding:3px 5px;margin:4px 0;"
@@ -3827,7 +3835,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
             try:
                 _up = str(eq).upper().strip()
                 _df = df_fix2[(df_fix2['HomeNorm'] == _up) | (df_fix2['AwayNorm'] == _up)].copy()
-                _df = _df.sort_values('Jornada', ascending=False)
+                _df = _df.sort_values('Date', ascending=False)
                 _html = [f"<div style='background:#fff;color:#000;font-weight:900;padding:2px 6px;margin:6px 0 2px 0;font-size:10px;border:1px solid #000'>{_up} {titulo}{_pos_pts_fix2(eq)}</div>"]
                 for _es_loc, _tit in [(True, "🏠 Local"), (False, "✈ Visitante")]:
                     _grupos = {"SI": [], "NO": []}
@@ -3842,7 +3850,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                             _flecha = "↑" if _pr < _pp else "↓" if _pr > _pp else ""
                             _pos_txt = f"{_pr}º{_flecha}"
                         except: _pos_txt = "?º"
-                        _j = "".join(c for c in str(_rr.get('Jornada','')) if c.isdigit()) or "?"
+                        _j = str(int(_rr.get('JornadaHome' if _es_loc else 'JornadaAway', 0) or 0))
                         _grupos["SI" if cumple(_hg, _ag) else "NO"].append(f"&nbsp;&nbsp;J{_j} vs {_pos_txt} {_hg}-{_ag} [{_hthg}-{_htag}]")
                     _tot = len(_grupos["SI"]) + len(_grupos["NO"])
                     _subrayado = "border:3px solid #FFFFFF;border-radius:6px;padding:3px 5px;margin:4px 0;" if lado and lado in _tit else "padding:3px 5px;margin:4px 0;"
