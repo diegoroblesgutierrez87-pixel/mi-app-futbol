@@ -3128,7 +3128,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                         if _hay_contra: _flechas += " <span style='color:#ff2a2a;font-weight:900;font-size:13px'>←</span>"
                                     _html.append(f"<br><span style='{_subrayado}'><b>{_tit}:{_flechas}</b><br>" + "<br>".join(_lineas) + "</span>")
                             _html.append("</div>")
-                        return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>" + "".join(_html) + "</div></div>")
+                        return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4;overflow:hidden;word-break:break-word'>" + "".join(_html) + "</div>")
                     except:
                         return ""
                 _murales_pares_fix2.append(_cab_html_fix2 + (_mural_html_fix2 or "") + _ventanas_detalle_fix2(nombre_eq_fix2, _lado_et_fix2) + _etiquetas_html_fix2(nombre_eq_fix2, _lado_et_fix2))
@@ -3634,9 +3634,9 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
         _izq_fix2 = _pares_fix2[_i_par_fix2]
         _der_fix2 = _pares_fix2[_i_par_fix2 + 1] if _i_par_fix2 + 1 < len(_pares_fix2) else ""
         st.markdown(
-            "<div style='display:flex;gap:6px;align-items:flex-start;width:100%'>"
-            f"<div style='flex:1;min-width:0'>{_izq_fix2}</div>"
-            f"<div style='flex:1;min-width:0'>{_der_fix2}</div>"
+            "<div style='display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;align-items:flex-start;width:100%'>"
+            f"<div style='flex:0 0 calc(50% - 3px);width:calc(50% - 3px);min-width:0;box-sizing:border-box;overflow:hidden'>{_izq_fix2}</div>"
+            f"<div style='flex:0 0 calc(50% - 3px);width:calc(50% - 3px);min-width:0;box-sizing:border-box;overflow:hidden'>{_der_fix2}</div>"
             "</div>",
             unsafe_allow_html=True,
         )
@@ -3680,9 +3680,9 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                     _izq_res_fix2 = lista_resumen_fix2[_i_res_fix2]
                     _der_res_fix2 = lista_resumen_fix2[_i_res_fix2 + 1] if _i_res_fix2 + 1 < len(lista_resumen_fix2) else ""
                     _filas_res_fix2.append(
-                        "<div style='display:flex;gap:6px;align-items:flex-start;width:100%'>"
-                        f"<div style='flex:1;min-width:0;border-radius:10px;padding:4px;margin:2px 0;background:#000'>{_izq_res_fix2}</div>"
-                        f"<div style='flex:1;min-width:0;border-radius:10px;padding:4px;margin:2px 0;background:#000'>{_der_res_fix2}</div>"
+                        "<div style='display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;align-items:flex-start;width:100%'>"
+                        f"<div style='flex:0 0 calc(50% - 3px);width:calc(50% - 3px);min-width:0;box-sizing:border-box;overflow:hidden;border-radius:10px;padding:4px;margin:2px 0;background:#000'>{_izq_res_fix2}</div>"
+                        f"<div style='flex:0 0 calc(50% - 3px);width:calc(50% - 3px);min-width:0;box-sizing:border-box;overflow:hidden;border-radius:10px;padding:4px;margin:2px 0;background:#000'>{_der_res_fix2}</div>"
                         "</div>"
                     )
                 resumen_html = "".join(_filas_res_fix2)
@@ -3743,7 +3743,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                     for _letra, _lab, _col in [("G","GANA","#00c800"),("E","EMPATA","#ffcc00"),("P","PIERDE","#ff2a2a")]:
                         if _grupos[_letra]:
                             _html.append(f"<div style='border-left:4px solid {_col};padding:2px 0 2px 5px;margin:4px 0;line-height:1.35'><b style='color:{_col}'>{_lab}:</b><br>" + "<br>".join(_grupos[_letra]) + "</div>")
-                return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>" + "".join(_html) + "</div></div>")
+                return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4;overflow:hidden;word-break:break-word'>" + "".join(_html) + "</div>" + ("</div>" if len(_html) > 1 else ""))
             except:
                 return ""
         _gep_htmls_fix2 = [_gep_detalle_fix2(_eq, "Local" if _i_eq % 2 == 0 else "Visitante") for _i_eq, _eq in enumerate(locals().get("equipos_a_mostrar_fix2", []))]
@@ -3779,7 +3779,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                     for _lab, _col in [("SI", "#00c800"), ("NO", "#ff2a2a")]:
                         if _grupos[_lab]:
                             _html.append(f"<div style='border-left:4px solid {_col};padding:2px 0 2px 5px;margin:4px 0;line-height:1.35'><b style='color:{_col}'>{_lab}:</b><br>" + "<br>".join(_grupos[_lab]) + "</div>")
-                return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>" + "".join(_html) + "</div></div>")
+                return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4;overflow:hidden;word-break:break-word'>" + "".join(_html) + "</div>" + ("</div>" if len(_html) > 1 else ""))
             except:
                 return ""
         for _tit_m, _cumple_m in [("AMBOS MARCAN", lambda _hg, _ag: _hg > 0 and _ag > 0),
