@@ -3131,7 +3131,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                         return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#000;border:1px solid #333;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4;overflow:hidden;word-break:break-word'>" + "".join(_html) + "</div>")
                     except:
                         return ""
-                _murales_pares_fix2.append(_cab_html_fix2 + (_mural_html_fix2 or "") + _ventanas_detalle_fix2(nombre_eq_fix2, _lado_et_fix2) + _etiquetas_html_fix2(nombre_eq_fix2, _lado_et_fix2))
+                _murales_pares_fix2.append(_cab_html_fix2 + _ventanas_detalle_fix2(nombre_eq_fix2, _lado_et_fix2) + _etiquetas_html_fix2(nombre_eq_fix2, _lado_et_fix2))
                 if st.session_state.get("_mural_viejo_fix2", False):
                     _tg_fix2 = int(_st_fix2.get('Local_Gana', 0) or 0) + int(_st_fix2.get('Visitante_Gana', 0) or 0)
                     _te_fix2 = int(_st_fix2.get('Local_Empata', 0) or 0) + int(_st_fix2.get('Visitante_Empata', 0) or 0)
