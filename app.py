@@ -2236,7 +2236,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
             return ""
         return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#111;"
                 "border:1px solid #ffcc00;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>"
-                "<b>🏷 ETIQUETAS NIVEL RIVAL</b>" + "".join(_lin) + "</div>")
+                f"<b>🏷 ETIQUETAS NIVEL RIVAL {str(eq).upper().strip()}{_pos_pts_fix2(eq)}</b>" + "".join(_lin) + "</div>")
 
     def _cruce_mercados_fix2():
         try:
@@ -2606,6 +2606,22 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
 
     df_fix2 = df_europa_fix2
     eventos_fix2 = eventos_europa_fix2
+
+    def _pos_pts_fix2(eq):
+        try:
+            _up = str(eq).upper().strip()
+            _df = df_fix2[(df_fix2['HomeNorm'] == _up) | (df_fix2['AwayNorm'] == _up)].sort_values('Date', ascending=False)
+            for _, _rr in _df.iterrows():
+                _es_loc = str(_rr.get('HomeTeam','')).upper().strip() == _up
+                try:
+                    _pos = int(float(_rr.get('HomeClasPos') if _es_loc else _rr.get('AwayClasPos')))
+                    _pts = int(float(_rr.get('HomeClasPts') if _es_loc else _rr.get('AwayClasPts')))
+                    return f" {_pos}º {_pts}pts"
+                except:
+                    continue
+        except:
+            pass
+        return ""
 
     # CSV YA VIENE LIMPIO DEL 11 - sin normaliza, compara directo
 
@@ -3127,7 +3143,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 except:
                     desglose = ""
 
-                cabecera_txt = f"{nombre_eq_fix2.upper()} {filt_fix2}/{total_fix2} FIX2{desglose}"
+                cabecera_txt = f"{nombre_eq_fix2.upper()}{_pos_pts_fix2(nombre_eq_fix2)} {filt_fix2}/{total_fix2} FIX2{desglose}"
                 partidos_pred_copy_fix2.append(cabecera_txt)
                 _st_fix2 = STATS_EQUIPO_FIX2.get(nombre_eq_fix2.upper().strip(), {})
                 _lado_et_fix2 = "Local" if len(_murales_pares_fix2) % 2 == 0 else "Visitante"
@@ -3154,7 +3170,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                                       for _ev in eventos_fix2.get(_fid, []) if 'Missed' not in str(_ev.get('tipo',''))]
                             _partidos.append((_es_loc, _j, _pos_riv, _goles))
                         _partidos.sort(key=lambda _p: int(_p[1]) if str(_p[1]).isdigit() else 0, reverse=True)
-                        _html = ["<div style='background:#0A2342;color:#fff;font-weight:900;text-align:center;padding:2px;margin:6px 0 3px 0;border-radius:4px'>━━ VENTANAS DETALLE ━━</div>"]
+                        _html = [f"<div style='background:#0A2342;color:#fff;font-weight:900;text-align:center;padding:2px;margin:6px 0 3px 0;border-radius:4px'>━━ VENTANAS DETALLE {_up}{_pos_pts_fix2(eq)} ━━</div>"]
                         for _ini, _fin, _lab, _col in [(1,15,"01-15","#00BFFF"),(16,30,"16-30","#00c800"),(31,45,"31-45+","#ffcc00"),(46,60,"46-60","#ff8c00"),(61,75,"61-75","#ff2a2a"),(76,999,"76-90+","#A020F0")]:
                             _f = sum(1 for _,_,_,_g in _partidos for _m,_mio in _g if _ini <= _m <= _fin and _mio)
                             _c = sum(1 for _,_,_,_g in _partidos for _m,_mio in _g if _ini <= _m <= _fin and not _mio)
@@ -3660,7 +3676,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                     _sec_loc_fix2 = f"🏠 Local:{local_filt}/{local_total} ({(local_filt/local_total*100 if local_total else 0):.1f}%)<br>{j_loc_plain_txt}"
                     _sec_vis_fix2 = f"✈ Visitante:{visitante_filt}/{visitante_total} ({(visitante_filt/visitante_total*100 if visitante_total else 0):.1f}%)<br>{j_vis_plain_txt}"
                     _seccion_cruce_fix2 = (_sec_loc_fix2 + "<br>" + _sec_vis_fix2) if st.session_state.get("ver_reves_fix2", False) else (_sec_loc_fix2 if _par_es_local_fix2 else _sec_vis_fix2)
-                    linea_res = f"<span style='color:#fff;font-weight:900;background:#808080;padding:0 4px;border-radius:2px'>{nombre_eq_fix2.upper()}</span>: {filt_fix2}/{total_fix2} <span style='color:#A020F0;font-weight:900'>_Jornada {last_j_fix2}</span>{_clas_txt}<br>0-0: {_00_txt}<br>{_gep_txt}<br><br>{_seccion_cruce_fix2}"
+                    linea_res = f"<span style='color:#fff;font-weight:900;background:#808080;padding:0 4px;border-radius:2px'>{nombre_eq_fix2.upper()}{_pos_pts_fix2(nombre_eq_fix2)}</span>: {filt_fix2}/{total_fix2} <span style='color:#A020F0;font-weight:900'>_Jornada {last_j_fix2}</span><br>0-0: {_00_txt}<br>{_gep_txt}<br><br>{_seccion_cruce_fix2}"
                     linea_res = linea_res.replace(" vs ", " <span style='color:#888'>vs</span> ")
                     lista_resumen_fix2.append(linea_res)
                 except Exception as e:
@@ -3774,7 +3790,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 _up = str(eq).upper().strip()
                 _df = df_fix2[(df_fix2['HomeNorm'] == _up) | (df_fix2['AwayNorm'] == _up)].copy()
                 _df = _df.sort_values('Jornada', ascending=False)
-                _html = [f"<div style='background:#fff;color:#000;font-weight:900;padding:2px 6px;margin:6px 0 2px 0;font-size:10px;border:1px solid #000'>{_up} G/E/P</div>"]
+                _html = [f"<div style='background:#fff;color:#000;font-weight:900;padding:2px 6px;margin:6px 0 2px 0;font-size:10px;border:1px solid #000'>{_up} G/E/P{_pos_pts_fix2(eq)}</div>"]
                 for _es_loc, _tit in [(True, "🏠 Local"), (False, "✈ Visitante")]:
                     _grupos = {"G": [], "E": [], "P": []}
                     for _, _rr in _df.iterrows():
@@ -3812,7 +3828,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 _up = str(eq).upper().strip()
                 _df = df_fix2[(df_fix2['HomeNorm'] == _up) | (df_fix2['AwayNorm'] == _up)].copy()
                 _df = _df.sort_values('Jornada', ascending=False)
-                _html = [f"<div style='background:#fff;color:#000;font-weight:900;padding:2px 6px;margin:6px 0 2px 0;font-size:10px;border:1px solid #000'>{_up} {titulo}</div>"]
+                _html = [f"<div style='background:#fff;color:#000;font-weight:900;padding:2px 6px;margin:6px 0 2px 0;font-size:10px;border:1px solid #000'>{_up} {titulo}{_pos_pts_fix2(eq)}</div>"]
                 for _es_loc, _tit in [(True, "🏠 Local"), (False, "✈ Visitante")]:
                     _grupos = {"SI": [], "NO": []}
                     for _, _rr in _df.iterrows():
