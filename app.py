@@ -2236,7 +2236,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
             return ""
         return ("<div style='font-family:monospace;font-size:10px;color:#e8e8e8;background:#111;"
                 "border:1px solid #ffcc00;border-radius:6px;padding:5px 6px;margin:0 0 4px 0;line-height:1.4'>"
-                f"<b>🏷 ETIQUETAS NIVEL RIVAL {str(eq).upper().strip()}{_pos_pts_fix2(eq)}</b>" + "".join(_lin) + "</div>")
+                f"<b>🏷 ETIQUETAS NIVEL RIVAL {str(eq).upper().strip()}{_pos_pts_fix2(eq)}</b><br>" + "".join(_lin) + "</div>")
 
     def _cruce_mercados_fix2():
         try:
@@ -3764,7 +3764,7 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
             import re as _re_fix2
             def _strip_html_fix2(s):
                 s = s.replace('</div>', '\n').replace('<br>', '\n').replace('<br/>','\n').replace('<br />','\n')
-                return _re_fix2.sub(r'<[^>]+>', '', s).replace('&nbsp;',' ').strip()
+                return _re_fix2.sub(r'<[^>]+>', '', s).replace('&nbsp;',' ').replace('&gt;','>').strip()
             resumen_copy_html = "\n".join(lista_resumen_fix2) if lista_resumen_fix2 else ""
             resumen_copy_clean = _strip_html_fix2(resumen_copy_html)
             partidos_clean = [_strip_html_fix2(x) for x in (partidos_pred_copy_fix2 or ["SIN DATOS FIX2 - filtros no coinciden"])[:300]]
