@@ -2266,10 +2266,65 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
         except:
             return set()
 
-    def _mural_fix2(eq, _cruce=None):
+    def _mural_fix2(eq, _cruce=None, lado=None):
         _st = dict(STATS_EQUIPO_FIX2.get(str(eq).upper().strip(), {}))
         if not _st:
             return ""
+        # ULT6 DE SU LADO: local del equipo 1, visitante del equipo 2
+        _ult6_rows = []
+        try:
+            _up6 = str(eq).upper().strip()
+            _df6 = df_fix2[(df_fix2['HomeNorm'] == _up6) | (df_fix2['AwayNorm'] == _up6)].copy()
+            _df6 = _df6.sort_values('Date')
+            for _rr6 in _df6.to_dict('records'):
+                _es_loc6 = str(_rr6.get('HomeTeam', '')).upper().strip() == _up6
+                if lado == "Local" and not _es_loc6:
+                    continue
+                if lado == "Visitante" and _es_loc6:
+                    continue
+                try:
+                    _hg6 = int(float(_rr6.get('FTHG', 0) or 0)); _ag6 = int(float(_rr6.get('FTAG', 0) or 0))
+                    _hthg6 = int(float(_rr6.get('HTHG', 0) or 0)); _htag6 = int(float(_rr6.get('HTAG', 0) or 0))
+                except:
+                    continue
+                _pos6 = _rr6.get('AwayClasPos') if _es_loc6 else _rr6.get('HomeClasPos')
+                try: _pos6 = f"{int(float(_pos6))}º"
+                except: _pos6 = "?º"
+                _j6 = "".join(c for c in str(_rr6.get('Jornada', '')) if c.isdigit()) or "?"
+                _ult6_rows.append({'j': _j6, 'pos': _pos6, 'hg': _hg6, 'ag': _ag6,
+                                   'hthg': _hthg6, 'htag': _htag6, 'loc': _es_loc6})
+            _ult6_rows = _ult6_rows[-6:]
+        except:
+            _ult6_rows = []
+        _cond6 = {
+            "BTTS SI": (lambda r: r['hg'] > 0 and r['ag'] > 0, False),
+            "BTTS NO": (lambda r: not (r['hg'] > 0 and r['ag'] > 0), False),
+            "HT 0,5": (lambda r: r['hthg'] + r['htag'] > 0.5, True),
+            "HT Under 0,5": (lambda r: r['hthg'] + r['htag'] < 0.5, True),
+            "Over 1,5": (lambda r: r['hg'] + r['ag'] > 1.5, False),
+            "Under 1,5": (lambda r: r['hg'] + r['ag'] < 1.5, False),
+            "Over 2,5": (lambda r: r['hg'] + r['ag'] > 2.5, False),
+            "Under 2,5": (lambda r: r['hg'] + r['ag'] < 2.5, False),
+            "Over 2,5 + BTTS SI": (lambda r: r['hg'] + r['ag'] > 2.5 and r['hg'] > 0 and r['ag'] > 0, False),
+            "HT 0,5 + Over 2,5": (lambda r: r['hthg'] + r['htag'] > 0.5 and r['hg'] + r['ag'] > 2.5, False),
+            "Over 3,5": (lambda r: r['hg'] + r['ag'] > 3.5, False),
+            "Under 3,5": (lambda r: r['hg'] + r['ag'] < 3.5, False),
+            "Goles 2ª parte 2+": (lambda r: (r['hg'] + r['ag']) - (r['hthg'] + r['htag']) > 1.5, False),
+            "Under 1,5 2ª parte": (lambda r: (r['hg'] + r['ag']) - (r['hthg'] + r['htag']) < 1.5, False),
+            "HT 0-0 -> Over 1,5 2ª": (lambda r: r['hthg'] + r['htag'] == 0 and (r['hg'] + r['ag']) > 1.5, False),
+        }
+        def _ult6_html(_lab6):
+            if not _ult6_rows or _lab6 not in _cond6:
+                return ""
+            _cumple6, _es_ht6 = _cond6[_lab6]
+            _out6 = [f"&nbsp;&nbsp;<span style='color:#888'>ult6 {lado or ''}:</span>"]
+            for _r6 in reversed(_ult6_rows):
+                _ok6 = _cumple6(_r6)
+                _marca6 = "<span style='color:#00c800;font-weight:900'>✓</span>" if _ok6 else "<span style='color:#ff2a2a;font-weight:900'>✗</span>"
+                _res6 = f"{_r6['hthg']}-{_r6['htag']}" if _es_ht6 else f"{_r6['hg']}-{_r6['ag']}"
+                _extra6 = "➜1,5" if (_lab6 == "HT 0,5" and _r6['hthg'] + _r6['htag'] > 1.5) else ""
+                _out6.append(f"&nbsp;&nbsp;&nbsp;&nbsp;J{_r6['j']}:{_res6}vs{_r6['pos']}{_marca6}{_extra6}")
+            return "<br>" + "<br>".join(_out6)
         # UNDER 1,5 / UNDER 2,5: si el parquet no los trae, se sacan del Over contrario
         import re as _re_under
         for _u, _o in [("Under15", "Over15"), ("Under25", "Over25")]:
@@ -2307,9 +2362,9 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                     _sub.append(f"&nbsp;&nbsp;{_cond} {_v(_p+'_'+_cond)} ({_v(_p+'_'+_cond+'_%')}%)")
             if _sub:
                 if _cruce and _lab in _cruce:
-                    _lin.append(f"🔥 <b style='text-decoration:underline;text-decoration-color:#ffcc00;text-decoration-thickness:3px;text-underline-offset:3px'>{_lab} CRUCE:</b><br>" + " |<br>".join(_sub))
+                    _lin.append(f"🔥 <b style='text-decoration:underline;text-decoration-color:#ffcc00;text-decoration-thickness:3px;text-underline-offset:3px'>{_lab} CRUCE:</b><br>" + " |<br>".join(_sub) + _ult6_html(_lab))
                 else:
-                    _lin.append(f"🔥 <b>{_lab}:</b><br>" + " |<br>".join(_sub))
+                    _lin.append(f"🔥 <b>{_lab}:</b><br>" + " |<br>".join(_sub) + _ult6_html(_lab))
         _sub = []
         for _cond in ["Total", "Local", "Visitante"]:
             _ent = []
@@ -3075,9 +3130,9 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
                 cabecera_txt = f"{nombre_eq_fix2.upper()} {filt_fix2}/{total_fix2} FIX2{desglose}"
                 partidos_pred_copy_fix2.append(cabecera_txt)
                 _st_fix2 = STATS_EQUIPO_FIX2.get(nombre_eq_fix2.upper().strip(), {})
-                _mural_html_fix2 = _mural_fix2(nombre_eq_fix2, _cruce_mercados_fix2())
-                _cab_html_fix2 = f"<div style='font-family:monospace;font-weight:900;background:#FFFFFF;color:#000;padding:2px 6px;margin:6px 0 2px 0;font-size:10px;border:1px solid #000'>{cabecera_txt}</div>"
                 _lado_et_fix2 = "Local" if len(_murales_pares_fix2) % 2 == 0 else "Visitante"
+                _mural_html_fix2 = _mural_fix2(nombre_eq_fix2, _cruce_mercados_fix2(), _lado_et_fix2)
+                _cab_html_fix2 = f"<div style='font-family:monospace;font-weight:900;background:#FFFFFF;color:#000;padding:2px 6px;margin:6px 0 2px 0;font-size:10px;border:1px solid #000'>{cabecera_txt}</div>"
                 def _ventanas_detalle_fix2(eq, lado=None):
                     try:
                         _up = str(eq).upper().strip()
