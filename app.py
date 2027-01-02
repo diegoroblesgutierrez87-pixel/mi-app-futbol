@@ -3699,19 +3699,6 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
 #########
 #######
 
-    # MURALES POR PARES FIX2: 1º/3º izquierda (local), 2º/4º derecha (visitante)
-    _pares_fix2 = locals().get("_murales_pares_fix2", [])
-    for _i_par_fix2 in range(0, len(_pares_fix2), 2):
-        _izq_fix2 = _pares_fix2[_i_par_fix2]
-        _der_fix2 = _pares_fix2[_i_par_fix2 + 1] if _i_par_fix2 + 1 < len(_pares_fix2) else ""
-        st.markdown(
-            "<div style='display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;align-items:flex-start;width:100%'>"
-            f"<div style='flex:0 0 calc(50% - 3px);width:calc(50% - 3px);min-width:0;box-sizing:border-box;overflow:hidden'>{_izq_fix2}</div>"
-            f"<div style='flex:0 0 calc(50% - 3px);width:calc(50% - 3px);min-width:0;box-sizing:border-box;overflow:hidden'>{_der_fix2}</div>"
-            "</div>",
-            unsafe_allow_html=True,
-        )
-
     if True: # FIX BOTON SIEMPRE VISIBLE AUNQUE NO CONCUERDE
         import html as _html
         # cabecera filtros - TODO lo de los desplegables
@@ -3784,6 +3771,19 @@ with st.expander("PREDICCION - PARTIDOS FUTUROS + HISTORIAL FIX 2", expanded=Fal
          COPIAR PREDICCION FIX2 ({len(partidos_sel_fix2)} partidos futuros)
         </button>
         """, height=55, scrolling=False)
+
+        # MURALES POR PARES FIX2: 1º/3º izquierda (local), 2º/4º derecha (visitante)
+        _pares_fix2 = locals().get("_murales_pares_fix2", [])
+        for _i_par_fix2 in range(0, len(_pares_fix2), 2):
+            _izq_fix2 = _pares_fix2[_i_par_fix2]
+            _der_fix2 = _pares_fix2[_i_par_fix2 + 1] if _i_par_fix2 + 1 < len(_pares_fix2) else ""
+            st.markdown(
+                "<div style='display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;align-items:flex-start;width:100%'>"
+                f"<div style='flex:0 0 calc(50% - 3px);width:calc(50% - 3px);min-width:0;box-sizing:border-box;overflow:hidden'>{_izq_fix2}</div>"
+                f"<div style='flex:0 0 calc(50% - 3px);width:calc(50% - 3px);min-width:0;box-sizing:border-box;overflow:hidden'>{_der_fix2}</div>"
+                "</div>",
+                unsafe_allow_html=True,
+            )
 
         def _gep_detalle_fix2(eq, lado=None):
             try:
